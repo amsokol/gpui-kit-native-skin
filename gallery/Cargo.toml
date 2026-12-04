@@ -1,0 +1,30 @@
+[package]
+name = "gallery"
+version = "0.1.0"
+edition = "2024"
+description = "Every control of gpui-kit-native-skin in every skin"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+futures-lite = "2.6.1"
+gpui = { workspace = true }
+gpui-kit-native-skin = { path = ".." }
+# The gallery is written as an application would be.
+gpui-rsx = "0.13.0"
+# The system accent color: XDG portal on Linux, UISettings on Windows, NSColor on macOS.
+mundy = {
+  version = "=0.2.3",
+  default-features = false,
+  features = [
+    "accent-color",
+    "async-io",
+  ]
+}
+
+[dev-dependencies]
+# The test platform behind `#[gpui::test]`.
+gpui = { workspace = true, features = ["test-support"] }
+
+[lints]
+workspace = true

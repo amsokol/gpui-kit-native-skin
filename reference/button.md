@@ -1,7 +1,7 @@
 # Button: how each system draws it
 
 Checked on 2026-12-04, against libadwaita 1.10.0, WinUI `winui3/release/2.7.0` and the
-Apple pages as they were that day. The values below are the ones in `src/button/look.rs`:
+Apple pages as they were that day. The values below are the ones in `src/look.rs`:
 change them together.
 
 This file holds links, not pictures: screenshots of the systems have no license that

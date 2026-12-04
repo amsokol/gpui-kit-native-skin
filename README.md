@@ -8,9 +8,10 @@ the system's own widgets.
 | Control | Reference |
 |---|---|
 | `Button` | [reference/button.md](reference/button.md) |
+| `Select` | [reference/select.md](reference/select.md) |
 
-Only Linux x86_64 has been looked at by hand. CI compiles and tests the library on
-Linux, Windows and macOS, each on x86_64 and Arm64. The macOS values are estimates:
+Only Linux x86_64 has been looked at by hand. CI, which compiles and tests the library
+on Linux, Windows and macOS, each on x86_64 and Arm64, is switched off for now. The macOS values are estimates:
 Apple publishes none.
 
 ## Use
@@ -24,7 +25,8 @@ gpui-kit-native-skin = { git = "https://github.com/amsokol/gpui-kit-native-skin"
 
 Call `gpui::init` first. The controls follow the light or dark mode of GPUI Kit's
 theme, and its `primary` color is their accent: set it from the system to get the
-system's accent.
+system's accent, as the gallery does in
+[gallery/src/accent.rs](gallery/src/accent.rs).
 
 ```rust
 use gpui_kit_native_skin::Button;
@@ -38,19 +40,32 @@ In `rsx!`:
 <Button("ok") primary label="OK" onClick={|_, _, _| {}} />
 ```
 
+A select takes its options and the chosen value, and gives back the new one:
+
+```rust
+use gpui_kit_native_skin::Select;
+
+Select::new("size")
+    .options([(1, "Small"), (2, "Large")])
+    .selected(1)
+    .on_change(|chosen, _, _| {});
+```
+
 Each control takes the skin of the system it runs on. `set_skin` chooses another for
 all of them, and a control's `skin` method for that one.
 
 An application with [cargo-deny](https://github.com/EmbarkStudios/cargo-deny) has to
-allow this git repository in `[sources].allow-git`.
+allow this git repository in `[sources].allow-git`. What has changed is in
+[CHANGELOG.md](CHANGELOG.md).
 
 ## Look at the controls
 
 ```bash
-cargo run --example gallery
+cargo run -p gallery
 ```
 
-It shows every skin on any system, in light and dark. The fonts are those of the system
+The gallery is an application in `gallery/`. Two selects in its title bar choose the platform and light or dark, so every skin can be
+seen on any system. The fonts are those of the system
 it runs on, so another system's skin is not exact there. On Linux, GPUI draws variable
 fonts, GNOME's among them, without bold unless the application patches `gpui-pre-wgpu`.
 

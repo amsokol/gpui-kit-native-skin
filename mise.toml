@@ -30,11 +30,11 @@ run = "cargo fmt --all --check"
 
 [tasks."lint:rust"]
 description = "clippy over every target, warnings denied"
-run = "cargo clippy --all-targets --locked -- -D warnings"
+run = "cargo clippy --workspace --all-targets --locked -- -D warnings"
 
 [tasks."deny:rust"]
 description = "Vulnerabilities, licenses and sources of Cargo.lock (deny.toml; needs the network)"
-run = "cargo deny --locked check --hide-inclusion-graph"
+run = "cargo deny --workspace --locked check --hide-inclusion-graph"
 
 [tasks."shear:rust"]
 description = "Fail on a dependency Cargo.toml names but the code never uses"
@@ -46,7 +46,7 @@ run = "markdownlint-cli2"
 
 [tasks.test]
 description = "The tests"
-run = "cargo test --locked"
+run = "cargo test --workspace --locked"
 
 [tasks.gate]
 description = "The check before a commit"

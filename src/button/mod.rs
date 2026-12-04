@@ -1,24 +1,18 @@
 //! A push button: [`gpui::base::Button`] behaves, this module draws.
 
-mod look;
 #[cfg(test)]
 mod tests;
 
 use std::rc::Rc;
 
 use gpui::base::Button as BaseButton;
-use gpui::component::{ActiveTheme as _, Icon, IconName, Sizable as _, tooltip::Tooltip};
+use gpui::component::{Icon, IconName, Sizable as _, tooltip::Tooltip};
 use gpui::prelude::*;
-use gpui::{
-    App, BoxShadow, ClickEvent, Div, ElementId, Hsla, SharedString, Stateful, StyleRefinement,
-    Window, div, point, px,
-};
+use gpui::{App, ClickEvent, ElementId, SharedString, StyleRefinement, Window, px};
 
-use self::look::{FocusRing, Look, Metrics, Palette, Side, look};
 use crate::Skin;
-
-/// What the lines over the border find their button by, to follow its pressed state.
-const GROUP: &str = "native-skin-button";
+use crate::draw::{GROUP, edge_line, focus_rings, palette, surface};
+use crate::look::{Look, look};
 
 type ClickHandler = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
@@ -118,14 +112,8 @@ impl Button {
     }
 
     fn look(&self, cx: &App) -> Look {
-        let theme = cx.theme();
-        let palette = Palette {
-            dark: theme.mode.is_dark(),
-            accent: theme.primary,
-            accent_foreground: theme.primary_foreground,
-        };
         let skin = self.skin.unwrap_or_else(|| crate::skin(cx));
-        look(skin, self.primary, palette)
+        look(skin, self.primary, palette(cx))
     }
 }
 
@@ -173,24 +161,7 @@ impl RenderOnce for Button {
                 }
             })
             .gap(px(metrics.gap))
-            .rounded(px(metrics.radius))
-            .when(metrics.border > 0., |this| {
-                this.border(px(metrics.border)).border_color(paint.border)
-            })
-            .bg(paint.background)
-            .text_color(paint.foreground)
-            .text_size(px(metrics.text_size))
-            .font_weight(metrics.text_weight)
-            .when(disabled, |this| this.opacity(look.disabled_opacity))
-            .when_some(look.shadow.filter(|_| !disabled), |this, color| {
-                this.shadow(vec![BoxShadow {
-                    color,
-                    offset: point(px(0.), px(0.5)),
-                    blur_radius: px(1.5),
-                    spread_radius: px(0.),
-                    inset: false,
-                }])
-            })
+            .map(|this| surface(this, &look, paint, disabled))
             .hover(|style| {
                 style
                     .bg(look.hover.background)
@@ -234,43 +205,3 @@ impl RenderOnce for Button {
             )
     }
 }
-
-/// A box over the button, `outset` pixels past its outer edge on every side.
-fn overlay(metrics: Metrics, outset: f32) -> Div {
-    // Absolute positions count from inside the border.
-    let inset = px(-(outset + metrics.border));
-    div()
-        .absolute()
-        .top(inset)
-        .right(inset)
-        .bottom(inset)
-        .left(inset)
-        .rounded(px((metrics.radius + outset).max(0.)))
-}
-
-/// The second border line of one side, gone while the button is pressed.
-fn edge_line(metrics: Metrics, side: Side, color: Hsla) -> Stateful<Div> {
-    overlay(metrics, 0.)
-        // Only an element with an id can follow a group's pressed state.
-        .id("edge")
-        .map(|this| match side {
-            Side::Top => this.border_t_1(),
-            Side::Bottom => this.border_b_1(),
-        })
-        .border_color(color)
-        .group_active(GROUP, |style| style.border_color(gpui::transparent_black()))
-}
-
-fn focus_rings(metrics: Metrics, ring: FocusRing) -> impl Iterator<Item = Div> {
-    let outer = overlay(metrics, ring.offset + ring.width)
-        .debug_selector(|| FOCUS_RING_SELECTOR.to_owned())
-        .border(px(ring.width))
-        .border_color(ring.color);
-    let inner = ring
-        .inner
-        .map(|color| overlay(metrics, 1.).border(px(1.)).border_color(color));
-    std::iter::once(outer).chain(inner)
-}
-
-/// How tests find the focus ring.
-const FOCUS_RING_SELECTOR: &str = "native-skin-focus-ring";

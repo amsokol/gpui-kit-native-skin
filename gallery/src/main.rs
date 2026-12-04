@@ -1,0 +1,217 @@
+//! Every control of the library, in the platform and the theme chosen in the title bar:
+//! `cargo run -p gallery`.
+
+// Tests may panic. clippy.toml covers `unwrap`, `expect`, `panic!` and indexing;
+// the rest of the no-panic lints (Cargo.toml) are allowed here, in test builds only.
+#![cfg_attr(
+    test,
+    allow(
+        clippy::disallowed_macros,
+        clippy::string_slice,
+        clippy::todo,
+        clippy::unimplemented,
+        clippy::unreachable,
+        reason = "tests may panic"
+    )
+)]
+
+mod accent;
+#[cfg(test)]
+mod tests;
+
+use std::time::{Duration, Instant};
+
+use gpui::component::{ActiveTheme as _, IconName, Theme, ThemeMode, TitleBar, label::Label};
+use gpui::prelude::*;
+use gpui::*;
+use gpui_kit_native_skin::{Button, Select, Skin, set_skin, skin};
+use gpui_rsx::{rsx, rsx_listener};
+
+/// Room for the controls of every skin, the tallest being 34 px.
+const TITLE_BAR_HEIGHT: f32 = 48.;
+
+/// On Linux the system's light or dark mode arrives shortly after startup, and GPUI
+/// reports "light" until then. Wait up to this long for "dark" before opening the window.
+const APPEARANCE_WAIT: Duration = Duration::from_millis(100);
+const APPEARANCE_POLL: Duration = Duration::from_millis(5);
+
+const FRUITS: [(Fruit, &str); 3] = [
+    (Fruit::Apple, "Apple"),
+    (Fruit::Banana, "Banana"),
+    (Fruit::Cherry, "Cherry"),
+];
+
+/// Something to choose in the select of the page.
+#[derive(Clone, Copy, PartialEq)]
+enum Fruit {
+    Apple,
+    Banana,
+    Cherry,
+}
+
+struct Gallery {
+    clicks: usize,
+    fruit: Fruit,
+}
+
+/// Sets the mode, and the system's accent, if it has one, over the theme's own colors.
+fn apply_theme(mode: ThemeMode, window: Option<&mut Window>, cx: &mut App) {
+    Theme::change(mode, window, cx);
+    if let Some(accent) = accent::current(cx) {
+        Theme::update(cx, |theme| {
+            theme.primary = accent.color();
+            theme.primary_foreground = accent.foreground();
+        });
+    }
+}
+
+/// The system's light or dark mode, to start in. On Linux "light" cannot be told apart
+/// from "not yet known", so a light system always waits the full [`APPEARANCE_WAIT`].
+async fn system_mode(cx: &mut AsyncApp) -> ThemeMode {
+    let read = |cx: &mut AsyncApp| ThemeMode::from(cx.update(|cx| cx.window_appearance()));
+    if cfg!(target_os = "linux") {
+        let deadline = Instant::now() + APPEARANCE_WAIT;
+        while !read(cx).is_dark() && Instant::now() < deadline {
+            cx.background_executor().timer(APPEARANCE_POLL).await;
+        }
+    }
+    read(cx)
+}
+
+fn open_gallery(mode: ThemeMode, cx: &mut App) {
+    let options = WindowOptions {
+        titlebar: Some(TitleBar::title_bar_options()),
+        window_decorations: Some(WindowDecorations::Client),
+        ..TitleBar::window_options()
+    };
+    let opened = gpui::open_window(options, cx, |window, cx| {
+        apply_theme(mode, Some(window), cx);
+        cx.new(|_| Gallery {
+            clicks: 0,
+            fruit: Fruit::Apple,
+        })
+    });
+    if let Err(error) = opened {
+        eprintln!("failed to open window: {error:?}");
+        std::process::exit(1);
+    }
+    cx.activate(true);
+}
+
+/// The title, and the choice of what the page shows.
+fn title_bar(cx: &App) -> impl IntoElement {
+    let mode = if cx.theme().mode.is_dark() {
+        ThemeMode::Dark
+    } else {
+        ThemeMode::Light
+    };
+    rsx! {
+        <TitleBar::new h={px(TITLE_BAR_HEIGHT)}>
+            <div class="flex-1 flex items-center justify-between">
+                <Label("Gallery") />
+                // Occluded, so that Windows takes no press here for a drag of the window.
+                <div class="flex items-center" pr_2 gap_2 occlude>
+                    <Select("platform") accessibility_label="Platform"
+                        options={[
+                            (Skin::Mac, "macOS"),
+                            (Skin::Windows, "Windows 11"),
+                            (Skin::Adwaita, "GNOME"),
+                        ]}
+                        selected={skin(cx)}
+                        on_change={|chosen: &Skin, _, cx| set_skin(cx, *chosen)} />
+                    <Select("theme") accessibility_label="Theme"
+                        options={[(ThemeMode::Light, "Light"), (ThemeMode::Dark, "Dark")]}
+                        selected={mode}
+                        on_change={|chosen: &ThemeMode, window, cx| {
+                            apply_theme(*chosen, Some(window), cx);
+                        }} />
+                </div>
+            </div>
+        </TitleBar::new>
+    }
+}
+
+/// One control's examples after its name.
+fn section(name: &'static str, examples: Div) -> Div {
+    rsx! {
+        <div class="flex items-center" gap_4 debug_selector={move || format!("row-{name}")}>
+            <div w_16><Label(name) /></div>
+            {examples}
+        </div>
+    }
+}
+
+fn buttons(cx: &mut Context<Gallery>) -> Div {
+    rsx! {
+        <div class="flex flex-wrap items-center" gap_3>
+            <Button("standard") label="Button"
+                onClick={rsx_listener!(cx, notify, |view, _, _, _| {
+                    view.clicks += 1;
+                })} />
+            <Button("primary") primary label="Primary" />
+            <Button("icon-label") icon={IconName::Check} label="With icon" />
+            <Button("icon") icon={IconName::Plus} accessibility_label="Add" tooltip="Add" />
+            <Button("disabled") disabled={true} label="Disabled" />
+            <Button("disabled-primary") primary disabled={true} label="Disabled" />
+        </div>
+    }
+}
+
+fn selects(fruit: Fruit, cx: &mut Context<Gallery>) -> Div {
+    let view = cx.entity();
+    rsx! {
+        <div class="flex flex-wrap items-center" gap_3>
+            <Select("fruit") accessibility_label="Fruit" options={FRUITS} selected={fruit}
+                on_change={move |chosen: &Fruit, _, cx| {
+                    view.update(cx, |view, cx| {
+                        view.fruit = *chosen;
+                        cx.notify();
+                    });
+                }} />
+            <Select("disabled-fruit") accessibility_label="Fruit" options={FRUITS}
+                selected={Fruit::Apple} disabled={true} />
+        </div>
+    }
+}
+
+impl Render for Gallery {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        rsx! {
+            <div class="size-full flex flex-col">
+                {title_bar(cx)}
+                <div class="flex flex-col" p_4 gap_6>
+                    {section("Button", buttons(cx))}
+                    {section("Select", selects(self.fruit, cx))}
+                    <Label(format!("Clicked {} times", self.clicks)) />
+                </div>
+            </div>
+        }
+    }
+}
+
+fn main() {
+    gpui::application()
+        .with_assets(gpui::assets::Assets)
+        .run(|cx: &mut App| {
+            gpui::init(cx);
+            cx.on_window_closed(|cx, _| {
+                if cx.windows().is_empty() {
+                    cx.quit();
+                }
+            })
+            .detach();
+
+            // Read before opening the window, so that it starts with the accent.
+            accent::init(cx);
+            accent::watch(cx, |cx| {
+                apply_theme(cx.theme().mode, None, cx);
+                cx.refresh_windows();
+            });
+
+            cx.spawn(async move |cx| {
+                let mode = system_mode(cx).await;
+                cx.update(|cx| open_gallery(mode, cx));
+            })
+            .detach();
+        });
+}

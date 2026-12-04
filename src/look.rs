@@ -1,4 +1,5 @@
-//! What a button looks like in each skin. The values and where they come from are in
+//! What a button looks like in each skin, and the closed face of a select, which each
+//! system draws as a button. The values and where they come from are in
 //! `reference/button.md`: change them together.
 
 use gpui::{FontWeight, Hsla, rgb, rgba, transparent_black};
@@ -85,20 +86,20 @@ pub(crate) fn look(skin: Skin, primary: bool, palette: Palette) -> Look {
 }
 
 /// An opaque color, `0xRRGGBB`.
-fn solid(value: u32) -> Hsla {
+pub(crate) fn solid(value: u32) -> Hsla {
     rgb(value).into()
 }
 
 /// A color written as XAML writes it, `0xAARRGGBB`.
-fn argb(value: u32) -> Hsla {
+pub(crate) fn argb(value: u32) -> Hsla {
     rgba(value.rotate_left(8)).into()
 }
 
-fn black(alpha: f32) -> Hsla {
+pub(crate) fn black(alpha: f32) -> Hsla {
     gpui::black().opacity(alpha)
 }
 
-fn white(alpha: f32) -> Hsla {
+pub(crate) fn white(alpha: f32) -> Hsla {
     gpui::white().opacity(alpha)
 }
 

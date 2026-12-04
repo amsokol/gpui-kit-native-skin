@@ -1,0 +1,88 @@
+# Select: how each system draws it
+
+macOS calls it a pop-up button, Windows a combo box, GNOME a drop-down.
+
+Checked on 2026-12-04, against libadwaita 1.10.0, WinUI `winui3/release/2.7.0` and the
+Apple pages as they were that day. The values below are the ones in
+`src/select/look.rs`: change them together. The closed select is drawn as the
+standard button of [button.md](button.md), with the differences listed here.
+
+## macOS
+
+Sources:
+
+- [Apple HIG: Pop-up buttons](https://developer.apple.com/design/human-interface-guidelines/pop-up-buttons):
+  use. It gives **no sizes or colors**.
+- [Apple Design Resources](https://developer.apple.com/design/resources/): the macOS UI
+  kits for Figma and Sketch show the states and the menu.
+
+**No value here comes from a source.** They are estimates of the look of macOS 11 to 15.
+
+| Part | Estimate |
+|---|---|
+| Closed | padding 10 and 5, an up-and-down chevron of 12 px |
+| List | over the button, the chosen option on it; radius 6, padding 5, border black or white 12%, shadow |
+| List colors | `#f6f6f6` with black 85% text; dark `#2c2c2e` with white 85% |
+| Option | 22 px, radius 4, 13 px text, a check before the chosen one |
+| Highlighted | accent, the theme's text color on it |
+
+## Windows 11
+
+Sources:
+
+- [Microsoft Learn: Combo box](https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/combo-box):
+  pictures and use.
+- [`ComboBox_themeresources.xaml`](https://github.com/microsoft/microsoft-ui-xaml/blob/winui3/release/2.7.0/src/controls/dev/ComboBox/ComboBox_themeresources.xaml):
+  sizes and which color each part takes.
+- [`Common_themeresources_any.xaml`](https://github.com/microsoft/microsoft-ui-xaml/blob/winui3/release/2.7.0/src/controls/dev/CommonStyles/Common_themeresources_any.xaml):
+  the color values.
+- [`CornerRadius_themeresources.xaml`](https://github.com/microsoft/microsoft-ui-xaml/blob/winui3/release/2.7.0/src/controls/dev/CommonStyles/CornerRadius_themeresources.xaml):
+  `OverlayCornerRadius` 8.
+
+| Part | Value |
+|---|---|
+| Closed | at least 64 px wide, padding 11 at both ends, a down chevron of 12 px in secondary text (light `#9E000000`, dark `#C5FFFFFF`) |
+| List | over the control, the chosen option on it; radius 8, content margin 4 above and below |
+| List colors | light `#F9F9F9`, border `#0F000000`; dark `#2C2C2C`, border `#33000000` |
+| Option | padding 11,5,11,7 (31 px), margin 5,2, radius 3, 14 px text |
+| Chosen | subtle fill secondary (`#09000000`, `#0FFFFFFF`) and a pill of 3 by 16 px, radius 1.5, in the accent button's shade |
+| Highlighted | the secondary fill; the chosen one takes the tertiary (`#06000000`, `#0AFFFFFF`) |
+
+Not as in the source:
+
+- The list is acrylic in WinUI. Here it is a solid color in its place.
+- The shadow of the list is an estimate.
+- The arrow is GPUI Kit's chevron, not the glyph of Segoe Fluent Icons.
+
+## GNOME (Adwaita)
+
+Sources:
+
+- [GNOME HIG: Drop-down lists](https://developer.gnome.org/hig/patterns/controls/drop-downs.html):
+  use.
+- [GtkDropDown](https://docs.gtk.org/gtk4/class.DropDown.html): the widget.
+- [`_dropdowns.scss`](https://github.com/GNOME/libadwaita/blob/1.10.0/src/stylesheet/widgets/_dropdowns.scss):
+  the closed face (6 px between label and arrow, a 16 px arrow).
+- [`_popovers.scss`](https://github.com/GNOME/libadwaita/blob/1.10.0/src/stylesheet/widgets/_popovers.scss)
+  and [`_menus.scss`](https://github.com/GNOME/libadwaita/blob/1.10.0/src/stylesheet/widgets/_menus.scss):
+  the list and its shadow.
+- [`_common.scss`](https://github.com/GNOME/libadwaita/blob/1.10.0/src/stylesheet/_common.scss):
+  menu margin 6, padding 12, radius 9; popover radius 15.
+- [`_colors.scss`](https://github.com/GNOME/libadwaita/blob/1.10.0/src/stylesheet/_colors.scss):
+  popover colors.
+
+| Part | Value |
+|---|---|
+| Closed | padding 10, 6 px to a down arrow of 16 px, otherwise a standard button |
+| List | below the control by 6 px, at least 120 px wide, radius 15, padding 6 |
+| List colors | `#ffffff` with `rgb(0 0 6 / 80%)` text; dark `#36363a` with white |
+| Shadow | `0 0 0 1px` black 5%, `0 1px 5px 1px` black 9%, `0 2px 14px 3px` black 5% |
+| Option | 32 px, padding 12, radius 9, a check after the chosen one |
+| Highlighted | text color at 10% |
+
+## Everywhere
+
+- The list does not scroll and has no search: keep it short.
+- Up and Down move without going round; Enter and Space choose; Escape, Tab or a press
+  outside closes without choosing.
+- No system's animation of the list is imitated.

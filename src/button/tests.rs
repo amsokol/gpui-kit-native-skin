@@ -8,7 +8,8 @@ use gpui::{
     Render, Styled as _, TestAppContext, VisualTestContext, Window, div, point, px,
 };
 
-use super::{Button, FOCUS_RING_SELECTOR};
+use super::Button;
+use crate::draw::FOCUS_RING_SELECTOR;
 use crate::{Skin, set_skin};
 
 struct Harness {

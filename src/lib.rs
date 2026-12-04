@@ -6,7 +6,7 @@
 //! follow the light or dark mode of GPUI Kit's theme, and its `primary` color is the
 //! accent.
 //!
-//! The controls are drawn, not the system's own widgets.
+//! The controls are drawn, not the system's own widgets: [`Button`] and [`Select`].
 
 // Tests may panic. clippy.toml covers `unwrap`, `expect`, `panic!` and indexing;
 // the rest of the no-panic lints (Cargo.toml) are allowed here, in test builds only.
@@ -23,7 +23,11 @@
 )]
 
 mod button;
+mod draw;
+mod look;
+mod select;
 mod skin;
 
 pub use button::Button;
+pub use select::Select;
 pub use skin::{Skin, set_skin, skin};

@@ -1,0 +1,90 @@
+//! What the controls draw alike: the face of a control, and the lines laid over it.
+
+use gpui::component::ActiveTheme as _;
+use gpui::prelude::*;
+use gpui::{App, BoxShadow, Div, Hsla, Stateful, div, point, px};
+
+use crate::look::{FocusRing, Look, Metrics, Paint, Palette, Side};
+
+/// The group of a control's root, by which the lines over its border follow its pressed
+/// state.
+pub(crate) const GROUP: &str = "native-skin-control";
+
+/// How tests find the focus ring.
+pub(crate) const FOCUS_RING_SELECTOR: &str = "native-skin-focus-ring";
+
+/// The colors the looks take from the application's theme.
+pub(crate) fn palette(cx: &App) -> Palette {
+    let theme = cx.theme();
+    Palette {
+        dark: theme.mode.is_dark(),
+        accent: theme.primary,
+        accent_foreground: theme.primary_foreground,
+    }
+}
+
+/// Gives `element` the shape, colors and text of a control in the state `paint`.
+pub(crate) fn surface<E: Styled + FluentBuilder>(
+    element: E,
+    look: &Look,
+    paint: Paint,
+    disabled: bool,
+) -> E {
+    let metrics = look.metrics;
+    element
+        .rounded(px(metrics.radius))
+        .when(metrics.border > 0., |this| {
+            this.border(px(metrics.border)).border_color(paint.border)
+        })
+        .bg(paint.background)
+        .text_color(paint.foreground)
+        .text_size(px(metrics.text_size))
+        .font_weight(metrics.text_weight)
+        .when(disabled, |this| this.opacity(look.disabled_opacity))
+        .when_some(look.shadow.filter(|_| !disabled), |this, color| {
+            this.shadow(vec![BoxShadow {
+                color,
+                offset: point(px(0.), px(0.5)),
+                blur_radius: px(1.5),
+                spread_radius: px(0.),
+                inset: false,
+            }])
+        })
+}
+
+/// A box over the control, `outset` pixels past its outer edge on every side.
+fn overlay(metrics: Metrics, outset: f32) -> Div {
+    // Absolute positions count from inside the border.
+    let inset = px(-(outset + metrics.border));
+    div()
+        .absolute()
+        .top(inset)
+        .right(inset)
+        .bottom(inset)
+        .left(inset)
+        .rounded(px((metrics.radius + outset).max(0.)))
+}
+
+/// The second border line of one side, gone while the control is pressed.
+pub(crate) fn edge_line(metrics: Metrics, side: Side, color: Hsla) -> Stateful<Div> {
+    overlay(metrics, 0.)
+        // Only an element with an id can follow a group's pressed state.
+        .id("edge")
+        .map(|this| match side {
+            Side::Top => this.border_t_1(),
+            Side::Bottom => this.border_b_1(),
+        })
+        .border_color(color)
+        .group_active(GROUP, |style| style.border_color(gpui::transparent_black()))
+}
+
+pub(crate) fn focus_rings(metrics: Metrics, ring: FocusRing) -> impl Iterator<Item = Div> {
+    let outer = overlay(metrics, ring.offset + ring.width)
+        .debug_selector(|| FOCUS_RING_SELECTOR.to_owned())
+        .border(px(ring.width))
+        .border_color(ring.color);
+    let inner = ring
+        .inner
+        .map(|color| overlay(metrics, 1.).border(px(1.)).border_color(color));
+    std::iter::once(outer).chain(inner)
+}

@@ -6,7 +6,7 @@ GNOME (Adwaita). Controls are added one at a time, as an application needs them.
 ## Commands
 
 ```bash
-cargo run --example gallery
+cargo run -p gallery
 mise run gate     # before a commit: fmt, clippy, cargo-deny, cargo-shear, markdownlint, tests
 mise run format   # format the Rust in place
 ```
@@ -18,12 +18,27 @@ mise run format   # format the Rust in place
   with the reason; ask the owner before adding one.
 - markdownlint skips `.claude/skills/`, which holds unmodified copies.
 
+## Layout
+
+A Cargo workspace: the library is the root package, and `gallery/` is the application
+that shows its controls and is used to try them. Shared versions are in
+`[workspace.dependencies]` and the lints in `[workspace.lints]`; a member takes both
+with `workspace = true`. An application takes the library alone, so what only the
+gallery needs, such as `gpui-rsx`, goes in `gallery/Cargo.toml`.
+
+## Changelog
+
+`CHANGELOG.md` records what changes for those who use the library or the gallery. Add
+to it in the same change as every new control, feature, fix of behavior or look, and
+removal, under "Unreleased". Don't change the version in `Cargo.toml` for it: the owner
+decides when to release.
+
 ## Controls
 
 - Behavior comes from `gpui::base` alone: clicks, focus, keyboard and accessibility.
   Don't write it here, and don't wrap `gpui::component`'s styled controls.
 - A look is data: a pure function of `Skin` and the application's colors
-  (`src/button/look.rs`), so that every skin is compiled and tested on Linux. Branch on
+  (`src/look.rs`), so that every skin is compiled and tested on Linux. Branch on
   the system only through `Skin`, never with `#[cfg]`.
 - Name the builder methods as GPUI Kit's control does, so that one can replace the other.
 - Every control has `reference/<control>.md`: links to where each system's look is shown
@@ -32,7 +47,7 @@ mise run format   # format the Rust in place
 - Keep no screenshots or pictures of the systems in the repository (the owner's choice:
   no license to distribute them).
 - A new control comes with tests of its look and behavior, a row in
-  `examples/gallery.rs` and in the table of `README.md`.
+  `gallery/src/main.rs` and in the table of `README.md`.
 - Nobody can see the window from here. Ask the owner to look at the gallery, and don't
   claim that a control looks right.
 - Read no environment variables: the application decides what to force.
@@ -44,6 +59,9 @@ x86_64 can be run here.
 
 - GPUI clips only to rectangles, draws one border color per element and has no outline.
   A second edge or a focus ring is a child laid over the control (`overlay`).
+- **CI is switched off for now** (the owner, 2026-12-04: much coding still to come), by
+  `gh workflow disable CI`; the file stays. Turn it on only when the owner asks
+  (`gh workflow enable CI`). Until then nothing checks the five other platforms.
 - `.github/workflows/ci.yml` is the only check of the five other platforms. Don't claim
   that something works there beyond what it ran. Pin each action to the commit of a
   release at least 2 days old.
@@ -52,7 +70,8 @@ x86_64 can be run here.
 
 ## Lints
 
-`Cargo.toml` (`[lints]`) and `clippy.toml` hold the rules: `clippy::pedantic` (except
+`Cargo.toml` (`[workspace.lints]`) and `clippy.toml` hold the rules: `clippy::pedantic`
+(except
 `wildcard_imports`), no `unsafe` code, no unreachable `pub`, no `let _ =` on a
 `#[must_use]` value, no `dbg!` or `println!` outside tests, and no panics (below).
 
@@ -62,14 +81,15 @@ x86_64 can be run here.
 
 ## No panics in production code
 
-Clippy denies panicking macros and calls (`[lints.clippy]` in `Cargo.toml`, settings in
+Clippy denies panicking macros and calls (`[workspace.lints.clippy]` in `Cargo.toml`,
+settings in
 `clippy.toml`): `panic!`, `todo!`, `unimplemented!`, `unreachable!`, the `assert!` and
 `debug_assert!` families, `unwrap`, `expect`, indexing and string slicing. Return a
 `Result` or handle the case. The skills' examples use `.expect(…)`; don't copy that.
 
 - Never add `#[allow]` or `#[expect]` for these lints in production code. If one looks
   unavoidable, or a dependency's macro triggers `disallowed_macros`, ask the owner.
-- Tests may panic. Each crate root (`src/lib.rs`, each example excepted) has a
+- Tests may panic. Each crate root with tests (`src/lib.rs`, `gallery/src/main.rs`) has a
   `cfg_attr(test, allow(…))` for this. A file in `tests/` needs the same lints in an
   `#![allow(…)]` at its top.
 - The lints don't catch every panic: integer overflow, division by zero, and panics
@@ -90,6 +110,9 @@ How they apply here:
 - The skills write `gpui_kit::`. This project aliases the crate as `gpui`, so write
   `gpui::` instead. The alias is required: GPUI derives and `rsx!` emit `gpui::` paths.
 - The library is written with builder chains; `rsx!` is for the gallery.
+- In an `rsx!` class, a spacing number means pixels: `w-16` is 16 px, not 64. For the
+  rem scale, call the method as an attribute: `<div class="flex" w_16>`. Nothing fails
+  when this is wrong.
 - The design guides ask for sizes in rem. The skins instead use each system's pixel
   values: that is their purpose.
 
