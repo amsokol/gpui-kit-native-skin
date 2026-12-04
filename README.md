@@ -1,0 +1,74 @@
+# gpui-kit-native-skin
+
+Controls for [GPUI Kit](https://gpui-kit.com) 0.12.0 that look like those of macOS,
+Windows 11 and GNOME (Adwaita). The unstyled controls of `gpui::base` do the behavior
+(clicks, focus, keyboard, accessibility); this library draws them. They are drawn, not
+the system's own widgets.
+
+| Control | Reference |
+|---|---|
+| `Button` | [reference/button.md](reference/button.md) |
+
+Only Linux x86_64 has been looked at by hand. CI compiles and tests the library on
+Linux, Windows and macOS, each on x86_64 and Arm64. The macOS values are estimates:
+Apple publishes none.
+
+## Use
+
+```toml
+[dependencies]
+# The library expects GPUI Kit under this name, at the same version.
+gpui = { package = "gpui-kit", version = "=0.12.0" }
+gpui-kit-native-skin = { git = "https://github.com/amsokol/gpui-kit-native-skin", rev = "…" }
+```
+
+Call `gpui::init` first. The controls follow the light or dark mode of GPUI Kit's
+theme, and its `primary` color is their accent: set it from the system to get the
+system's accent.
+
+```rust
+use gpui_kit_native_skin::Button;
+
+Button::new("ok").primary().label("OK").on_click(|_, _, _| {});
+```
+
+In `rsx!`:
+
+```rust
+<Button("ok") primary label="OK" onClick={|_, _, _| {}} />
+```
+
+Each control takes the skin of the system it runs on. `set_skin` chooses another for
+all of them, and a control's `skin` method for that one.
+
+An application with [cargo-deny](https://github.com/EmbarkStudios/cargo-deny) has to
+allow this git repository in `[sources].allow-git`.
+
+## Look at the controls
+
+```bash
+cargo run --example gallery
+```
+
+It shows every skin on any system, in light and dark. The fonts are those of the system
+it runs on, so another system's skin is not exact there. On Linux, GPUI draws variable
+fonts, GNOME's among them, without bold unless the application patches `gpui-pre-wgpu`.
+
+## Build
+
+Rust comes from `rust-toolchain.toml`, the other tools from `mise.toml`. On Debian and
+Ubuntu GPUI needs:
+
+```bash
+sudo apt-get install -y libfontconfig1-dev libwayland-dev libx11-dev libxcb1-dev \
+  libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev \
+  libxkbcommon-dev libxkbcommon-x11-dev
+```
+
+```bash
+mise run gate     # before a commit
+```
+
+## License
+
+Apache-2.0. The skills in `.claude/skills/` are copies from GPUI Kit (Apache-2.0).

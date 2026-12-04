@@ -1,0 +1,133 @@
+# gpui-kit-native-skin
+
+A library of controls for GPUI Kit 0.12.0 that look like those of macOS, Windows 11 and
+GNOME (Adwaita). Controls are added one at a time, as an application needs them.
+
+## Commands
+
+```bash
+cargo run --example gallery
+mise run gate     # before a commit: fmt, clippy, cargo-deny, cargo-shear, markdownlint, tests
+mise run format   # format the Rust in place
+```
+
+`mise.toml` holds the tools and tasks; Rust comes from `rust-toolchain.toml`.
+
+- Fix what the gate reports. Don't silence a check to make it pass.
+- An exception in `deny.toml` (an ignored advisory or another license) needs a comment
+  with the reason; ask the owner before adding one.
+- markdownlint skips `.claude/skills/`, which holds unmodified copies.
+
+## Controls
+
+- Behavior comes from `gpui::base` alone: clicks, focus, keyboard and accessibility.
+  Don't write it here, and don't wrap `gpui::component`'s styled controls.
+- A look is data: a pure function of `Skin` and the application's colors
+  (`src/button/look.rs`), so that every skin is compiled and tested on Linux. Branch on
+  the system only through `Skin`, never with `#[cfg]`.
+- Name the builder methods as GPUI Kit's control does, so that one can replace the other.
+- Every control has `reference/<control>.md`: links to where each system's look is shown
+  or specified, and the values in the code. Open the links when writing them. Say what
+  no source gives; don't invent a source. Change the values and the file together.
+- Keep no screenshots or pictures of the systems in the repository (the owner's choice:
+  no license to distribute them).
+- A new control comes with tests of its look and behavior, a row in
+  `examples/gallery.rs` and in the table of `README.md`.
+- Nobody can see the window from here. Ask the owner to look at the gallery, and don't
+  claim that a control looks right.
+- Read no environment variables: the application decides what to force.
+
+## Platforms
+
+The library targets Linux, macOS and Windows, each on x86_64 and Arm64, but only Linux
+x86_64 can be run here.
+
+- GPUI clips only to rectangles, draws one border color per element and has no outline.
+  A second edge or a focus ring is a child laid over the control (`overlay`).
+- `.github/workflows/ci.yml` is the only check of the five other platforms. Don't claim
+  that something works there beyond what it ran. Pin each action to the commit of a
+  release at least 2 days old.
+- The platforms are listed twice: the CI jobs, and `[graph].targets` in `deny.toml`.
+  Change them together.
+
+## Lints
+
+`Cargo.toml` (`[lints]`) and `clippy.toml` hold the rules: `clippy::pedantic` (except
+`wildcard_imports`), no `unsafe` code, no unreachable `pub`, no `let _ =` on a
+`#[must_use]` value, no `dbg!` or `println!` outside tests, and no panics (below).
+
+- Fix the code rather than silence a lint. An `#[allow]` or `#[expect]` needs
+  `reason = "…"`; ask the owner before adding one to production code.
+- Don't remove or weaken a lint to make the gate pass.
+
+## No panics in production code
+
+Clippy denies panicking macros and calls (`[lints.clippy]` in `Cargo.toml`, settings in
+`clippy.toml`): `panic!`, `todo!`, `unimplemented!`, `unreachable!`, the `assert!` and
+`debug_assert!` families, `unwrap`, `expect`, indexing and string slicing. Return a
+`Result` or handle the case. The skills' examples use `.expect(…)`; don't copy that.
+
+- Never add `#[allow]` or `#[expect]` for these lints in production code. If one looks
+  unavoidable, or a dependency's macro triggers `disallowed_macros`, ask the owner.
+- Tests may panic. Each crate root (`src/lib.rs`, each example excepted) has a
+  `cfg_attr(test, allow(…))` for this. A file in `tests/` needs the same lints in an
+  `#![allow(…)]` at its top.
+- The lints don't catch every panic: integer overflow, division by zero, and panics
+  inside dependencies remain possible.
+- In a test module, import names one by one, not with `use super::*`. That glob also
+  brings in `gpui::*`, whose `test` macro shadows `#[test]`, and the build fails with
+  "recursion limit reached while expanding `#[test]`".
+
+## Skills
+
+For any GPUI work, use the skills in `.claude/skills/`: `gpui-kit` (setup, components,
+GPUI mechanics, Coding Guides) and `gpui-kit-design-guides` (read before changing UI).
+They are unmodified copies from the `v0.12.0` tag of
+<https://github.com/longbridge/gpui-kit> (Apache-2.0). Don't edit them by hand.
+
+How they apply here:
+
+- The skills write `gpui_kit::`. This project aliases the crate as `gpui`, so write
+  `gpui::` instead. The alias is required: GPUI derives and `rsx!` emit `gpui::` paths.
+- The library is written with builder chains; `rsx!` is for the gallery.
+- The design guides ask for sizes in rem. The skins instead use each system's pixel
+  values: that is their purpose.
+
+## Dependency quarantine
+
+`.cargo/config.toml` stops Cargo (1.100+) from resolving a crate version published
+less than 2 days ago.
+
+- Never bypass it, even though Cargo's error message suggests
+  `CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow`. Don't set that variable or
+  `CARGO_REGISTRY_GLOBAL_MIN_PUBLISH_AGE`, and don't loosen the config. If a version
+  is too new, take an older one or wait.
+- Versions already in `Cargo.lock` are not rechecked, and a version with no publish
+  time in the registry passes unchecked. Review `git diff Cargo.lock` after any
+  command that may resolve dependencies.
+- mise's `minimum_release_age` covers what mise resolves itself, such as the npm
+  packages behind markdownlint, but not the exact versions in `mise.toml`. Check their
+  publish time before setting or moving one, then run `mise lock` and commit
+  `mise.lock` and `.mise/locks/`.
+- Neither setting covers what is fetched by other means, such as the skills.
+  Check the age by hand: at least 2 days.
+
+## Updating dependencies
+
+**When the `gpui-kit` version changes, update its skills in the same change.** The skills
+must always come from the tag that matches the version in `Cargo.toml`, never from `main`.
+
+1. Pick the newest `gpui-kit` release that has passed the quarantine, and set it in
+   `Cargo.toml` as an exact version (`=X.Y.Z`). An application that uses this library
+   needs the same version, so tell the owner.
+2. Replace both skill folders whole. Clone the tag into a new temporary directory (`$tmp`):
+
+   ```bash
+   git clone --depth 1 --branch vX.Y.Z https://github.com/longbridge/gpui-kit "$tmp"
+   rm -rf .claude/skills/gpui-kit .claude/skills/gpui-kit-design-guides
+   cp -r "$tmp/skills/gpui-kit" "$tmp/skills/gpui-kit-design-guides" .claude/skills/
+   ```
+
+   If `$tmp/skills/` has other skills, or one of these two is gone, tell the owner.
+3. Update this file and `README.md`: the versions, the skills tag, and the notes.
+4. Run `mise run gate`, then the gallery. Review the `Cargo.lock` diff.
