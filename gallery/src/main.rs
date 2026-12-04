@@ -16,6 +16,7 @@
 )]
 
 mod accent;
+mod system_font;
 #[cfg(test)]
 mod tests;
 
@@ -54,9 +55,12 @@ struct Gallery {
     fruit: Fruit,
 }
 
-/// Sets the mode, and the system's accent, if it has one, over the theme's own colors.
+/// Sets the mode, and over the theme's own values the system's font and, if it has one,
+/// its accent. This is the window's theme, which the controls take.
 fn apply_theme(mode: ThemeMode, window: Option<&mut Window>, cx: &mut App) {
     Theme::change(mode, window, cx);
+    let family = system_font::family(cx);
+    Theme::update(cx, |theme| theme.font_family = family);
     if let Some(accent) = accent::current(cx) {
         Theme::update(cx, |theme| {
             theme.primary = accent.color();
@@ -189,6 +193,12 @@ impl Render for Gallery {
     }
 }
 
+/// Applies the theme again, after the accent color or the font changed.
+fn reapply_theme(cx: &mut App) {
+    apply_theme(cx.theme().mode, None, cx);
+    cx.refresh_windows();
+}
+
 fn main() {
     gpui::application()
         .with_assets(gpui::assets::Assets)
@@ -203,14 +213,16 @@ fn main() {
 
             // Read before opening the window, so that it starts with the accent.
             accent::init(cx);
-            accent::watch(cx, |cx| {
-                apply_theme(cx.theme().mode, None, cx);
-                cx.refresh_windows();
-            });
+            accent::watch(cx, reapply_theme);
 
             cx.spawn(async move |cx| {
                 let mode = system_mode(cx).await;
-                cx.update(|cx| open_gallery(mode, cx));
+                let font = system_font::read(cx).await;
+                cx.update(|cx| {
+                    system_font::set(cx, &font);
+                    open_gallery(mode, cx);
+                    system_font::watch(cx, reapply_theme);
+                });
             })
             .detach();
         });

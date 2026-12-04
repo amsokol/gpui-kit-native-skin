@@ -10,7 +10,7 @@ use gpui::{
 
 use super::Button;
 use crate::draw::FOCUS_RING_SELECTOR;
-use crate::{Skin, set_skin};
+use crate::{Skin, set_adwaita_text_size, set_skin};
 
 struct Harness {
     disabled: bool,
@@ -113,5 +113,14 @@ fn the_look_follows_the_theme_and_the_skins(cx: &mut TestAppContext) {
 
         let own = Button::new("own").skin(Skin::Windows);
         assert_eq!(own.look(cx).metrics.radius, 4.);
+
+        set_adwaita_text_size(cx, Some(px(14.)));
+        assert_eq!(primary.look(cx).metrics.text_size, 14.);
+        assert_eq!(own.look(cx).metrics.text_size, 14.);
+        let adwaita = Button::new("adwaita");
+        set_adwaita_text_size(cx, Some(px(18.)));
+        assert_eq!(adwaita.look(cx).metrics.text_size, 18.);
+        // Windows keeps its own size.
+        assert_eq!(own.look(cx).metrics.text_size, 14.);
     });
 }

@@ -13,6 +13,7 @@ use gpui::{App, ClickEvent, ElementId, SharedString, StyleRefinement, Window, px
 use crate::Skin;
 use crate::draw::{GROUP, edge_line, focus_rings, palette, surface};
 use crate::look::{Look, look};
+use crate::skin::text_size;
 
 type ClickHandler = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
@@ -113,7 +114,9 @@ impl Button {
 
     fn look(&self, cx: &App) -> Look {
         let skin = self.skin.unwrap_or_else(|| crate::skin(cx));
-        look(skin, self.primary, palette(cx))
+        let mut look = look(skin, self.primary, palette(cx));
+        look.metrics.text_size = text_size(skin, look.metrics.text_size, cx);
+        look
     }
 }
 

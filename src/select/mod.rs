@@ -19,6 +19,7 @@ use gpui::{
 use self::look::{Mark, MenuLook, RowPaint, TriggerLook, menu_look, menu_offset, trigger_look};
 use crate::Skin;
 use crate::draw::{GROUP, edge_line, focus_rings, palette, surface};
+use crate::skin::text_size;
 
 type ChangeHandler<T> = Rc<dyn Fn(&T, &mut Window, &mut App)>;
 /// Closes the list with the option at this position chosen.
@@ -194,8 +195,10 @@ fn close(state: &Entity<State>, window: &mut Window, cx: &mut App) {
 impl<T: Clone + PartialEq + 'static> RenderOnce for Select<T> {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let skin = self.skin.unwrap_or_else(|| crate::skin(cx));
-        let trigger = trigger_look(skin, palette(cx));
-        let menu = menu_look(skin, palette(cx));
+        let mut trigger = trigger_look(skin, palette(cx));
+        trigger.face.metrics.text_size = text_size(skin, trigger.face.metrics.text_size, cx);
+        let mut menu = menu_look(skin, palette(cx));
+        menu.text_size = text_size(skin, menu.text_size, cx);
         let state = window.use_keyed_state(self.id.clone(), cx, State::new);
         let (is_open, highlighted, trigger_focus, list_focus, trigger_bounds) = {
             let state = state.read(cx);

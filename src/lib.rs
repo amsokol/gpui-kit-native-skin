@@ -2,9 +2,12 @@
 //! macOS, Windows 11 and GNOME (Adwaita).
 //!
 //! The behavior (clicks, focus, keyboard, accessibility) is that of the unstyled
-//! controls of `gpui::base`; this crate draws them. Call `gpui::init` first: the colors
-//! follow the light or dark mode of GPUI Kit's theme, and its `primary` color is the
-//! accent.
+//! controls of `gpui::base`; this crate draws them. Call `gpui::init` first.
+//!
+//! The crate holds controls only and reads nothing from the system. They take what the
+//! window gives them: light or dark from GPUI Kit's theme, the accent from its `primary`
+//! color, the font family from the text around them, and for GNOME the text size from
+//! [`set_adwaita_text_size`].
 //!
 //! The controls are drawn, not the system's own widgets: [`Button`] and [`Select`].
 
@@ -30,4 +33,4 @@ mod skin;
 
 pub use button::Button;
 pub use select::Select;
-pub use skin::{Skin, set_skin, skin};
+pub use skin::{Skin, set_adwaita_text_size, set_skin, skin};

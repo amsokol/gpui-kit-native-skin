@@ -105,7 +105,8 @@ Sources:
 Geometry: radius 9, at least 24 px plus 5 px padding above and below (34 px high), side
 padding 17 px (9 px with an icon and text, 5 px with an icon alone), 4 px between icon
 and text plus 2 px on each side of the label, bold, icon 16 px. The text size is GNOME's
-default, 11 pt (14.67 px).
+default, 11 pt (14.67 px), unless the application gives the user's size with
+`set_adwaita_text_size`.
 
 The window text color is `rgb(0 0 6 / 80%)` in light and white in dark.
 

@@ -21,6 +21,8 @@ workspace = true
 # is a second member; both are default ones, so `cargo run` opens the gallery.
 [workspace]
 members = ["gallery"]
+# The gallery's patched copy of a dependency: not a member, so our checks leave it be.
+exclude = ["gallery/vendor"]
 default-members = [".", "gallery"]
 
 [workspace.dependencies]
@@ -65,3 +67,9 @@ missing_docs = "deny"
 unreachable_pub = "deny"
 # `forbid`: no `#[allow]` can turn it back on.
 unsafe_code = "forbid"
+
+# The gallery's patch, not the library's: Cargo reads `[patch]` from the workspace root
+# alone, and ignores it in a dependency, so those who use the library don't get it.
+# GPUI's Linux text system, to draw variable fonts at the requested weight (CLAUDE.md).
+[patch.crates-io]
+gpui-pre-wgpu = { path = "gallery/vendor/gpui-pre-wgpu" }

@@ -3,7 +3,7 @@
 //! The look is data chosen by a [`Skin`], not `#[cfg]` blocks: every branch compiles
 //! and is tested on every system.
 
-use gpui::{App, Global};
+use gpui::{App, Global, Pixels};
 
 /// The system whose controls are imitated.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -48,11 +48,34 @@ pub fn skin(cx: &App) -> Skin {
         .map_or_else(Skin::current, |chosen| chosen.0)
 }
 
+struct AdwaitaTextSize(Option<Pixels>);
+
+impl Global for AdwaitaTextSize {}
+
+/// Sets the size of the text of the controls in the [`Skin::Adwaita`] skin, and redraws
+/// the windows. GNOME draws its controls in the size of the user's interface font, which
+/// the application reads: the library reads nothing from the system. `None` gives back
+/// GNOME's default, 11 pt. The other skins keep the sizes of their systems.
+///
+/// The font family is not set here: controls draw in the one of the text around them.
+pub fn set_adwaita_text_size(cx: &mut App, size: Option<Pixels>) {
+    cx.set_global(AdwaitaTextSize(size));
+    cx.refresh_windows();
+}
+
+/// The text size of a control of `skin` whose own is `own`.
+pub(crate) fn text_size(skin: Skin, own: f32, cx: &App) -> f32 {
+    cx.try_global::<AdwaitaTextSize>()
+        .and_then(|size| size.0)
+        .filter(|_| skin == Skin::Adwaita)
+        .map_or(own, f32::from)
+}
+
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use gpui::{TestAppContext, px};
 
-    use super::{Skin, set_skin, skin};
+    use super::{Skin, set_adwaita_text_size, set_skin, skin, text_size};
 
     #[gpui::test]
     fn the_systems_skin_until_one_is_set(cx: &mut TestAppContext) {
@@ -62,6 +85,20 @@ mod tests {
                 set_skin(cx, chosen);
                 assert_eq!(skin(cx), chosen);
             }
+        });
+    }
+
+    #[gpui::test]
+    fn the_applications_text_size_is_for_adwaita_alone(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            let sizes = |cx: &gpui::App| {
+                [Skin::Mac, Skin::Windows, Skin::Adwaita].map(|skin| text_size(skin, 13., cx))
+            };
+            assert_eq!(sizes(cx), [13., 13., 13.]);
+            set_adwaita_text_size(cx, Some(px(14.)));
+            assert_eq!(sizes(cx), [13., 13., 14.]);
+            set_adwaita_text_size(cx, None);
+            assert_eq!(sizes(cx), [13., 13., 13.]);
         });
     }
 }

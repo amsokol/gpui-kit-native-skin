@@ -15,6 +15,10 @@ everything is under "Unreleased".
   drop-down of GNOME, with the list of each; mouse and keyboard.
 - `Skin`, `skin` and `set_skin`: the system's skin by default, or one chosen for all
   controls.
+- `set_adwaita_text_size`: the application gives the GNOME skin the size of the user's
+  interface font.
 - The gallery, an application in `gallery/` that shows the controls (`cargo run`). Two
   selects in its title bar choose the platform and light or dark. It starts in the
   system's mode, and its accented controls take the system's accent color and follow it.
+  On Linux it shows the desktop's interface font, with bold from a patched copy of
+  `gpui-pre-wgpu` that is the gallery's own.

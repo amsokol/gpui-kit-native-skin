@@ -23,10 +23,21 @@ gpui = { package = "gpui-kit", version = "=0.12.0" }
 gpui-kit-native-skin = { git = "https://github.com/amsokol/gpui-kit-native-skin", rev = "…" }
 ```
 
-Call `gpui::init` first. The controls follow the light or dark mode of GPUI Kit's
-theme, and its `primary` color is their accent: set it from the system to get the
-system's accent, as the gallery does in
-[gallery/src/accent.rs](gallery/src/accent.rs).
+Call `gpui::init` first.
+
+The library holds controls only. It reads nothing from the system and sets up no
+window: the controls take what the application's window gives them.
+
+| What | Taken from | To follow the system, as the gallery does |
+|---|---|---|
+| Light or dark | the mode of GPUI Kit's theme | read the window's appearance |
+| Accent | the theme's `primary` | [gallery/src/accent.rs](gallery/src/accent.rs) |
+| Font family | the text around the control | [gallery/src/system_font.rs](gallery/src/system_font.rs) |
+| GNOME's text size | `set_adwaita_text_size` | the same file |
+
+A control that is bold in its system asks for a bold font. On Linux, GPUI 0.12.0 draws
+variable fonts without bold. The library does not patch that; an application may, as
+the gallery does with `gallery/vendor/gpui-pre-wgpu.patch`.
 
 ```rust
 use gpui_kit_native_skin::Button;
@@ -66,8 +77,7 @@ cargo run -p gallery
 
 The gallery is an application in `gallery/`. Two selects in its title bar choose the platform and light or dark, so every skin can be
 seen on any system. The fonts are those of the system
-it runs on, so another system's skin is not exact there. On Linux, GPUI draws variable
-fonts, GNOME's among them, without bold unless the application patches `gpui-pre-wgpu`.
+it runs on, so another system's skin is not exact there.
 
 ## Build
 

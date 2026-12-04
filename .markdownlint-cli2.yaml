@@ -18,3 +18,5 @@ ignores:
   # Unmodified copies of the GPUI Kit skills (CLAUDE.md, "Skills").
   - ".claude/skills/**"
   - "target/**"
+  # The gallery's copy of a dependency (CLAUDE.md, "Patched dependency").
+  - "gallery/vendor/**"

@@ -26,6 +26,36 @@ that shows its controls and is used to try them. Shared versions are in
 with `workspace = true`. An application takes the library alone, so what only the
 gallery needs, such as `gpui-rsx`, goes in `gallery/Cargo.toml`.
 
+## Scope
+
+The library holds controls, nothing else.
+
+- A control takes what the window gives it: the theme's mode and colors, the font of the
+  text around it, and settings the application passes in. It reads nothing from the
+  system.
+- Windows, title bars, themes, window state and reading the system's settings belong to
+  the application. The gallery does that in `gallery/`, as an application would.
+- The library patches no dependency. A control asks for what its system draws (bold,
+  say) even where GPUI falls short; an application may patch GPUI itself, as the
+  gallery does (below).
+
+## Patched dependency
+
+The gallery's, not the library's. `gallery/vendor/gpui-pre-wgpu/` is `gpui-pre-wgpu`
+0.3.15, GPUI's text system and renderer on Linux, with one fix. Unpatched, it draws
+every variable font at its default weight, so GNOME's UI font may have no bold.
+`gallery/tests/font_weights.rs` fails without the fix.
+
+- `[patch.crates-io]` is in the root `Cargo.toml` because Cargo reads it nowhere else.
+  It builds the copy for this workspace alone, never for those who use the library.
+- `gallery/vendor/gpui-pre-wgpu.patch` is the whole change to the registry's package.
+  Edit nothing else there. The copy is the one `gpui-kit-rsx-app` has.
+- The copy is not a workspace member, so the gate doesn't check it, and `cargo-deny`
+  may not report an advisory for it. Keep upstream's style and its notice.
+- When `gpui-kit` is updated, remove the `[patch]` and run
+  `cargo test -p gallery --test font_weights`. If it passes, delete `gallery/vendor/`;
+  if not, replace the copy with the new version and apply the patch again.
+
 ## Changelog
 
 `CHANGELOG.md` records what changes for those who use the library or the gallery. Add
