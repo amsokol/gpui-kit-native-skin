@@ -69,7 +69,11 @@ decides when to release.
   Don't write it here, and don't wrap `gpui::component`'s styled controls.
 - A look is data: a pure function of `Skin` and the application's colors
   (`src/look.rs`), so that every skin is compiled and tested on Linux. Branch on
-  the system only through `Skin`, never with `#[cfg]`.
+  the system only through `Skin`, never with `#[cfg(target_os)]`.
+- Each skin is a feature (`macos`, `windows`, `adwaita`), all on by default. Put
+  `#[cfg(feature = "…")]` on the `match` arm of a skin and on its function, such as
+  `windows`, in every look. Unit tests name every skin, so they build with all three
+  alone; the gate lints the library with each smaller set and runs `tests/features.rs`.
 - Name the builder methods as GPUI Kit's control does, so that one can replace the other.
 - Every control has `reference/<control>.md`: links to where each system's look is shown
   or specified, and the values in the code. Open the links when writing them. Say what

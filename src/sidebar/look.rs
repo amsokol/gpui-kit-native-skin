@@ -52,8 +52,11 @@ pub(crate) struct SidebarLook {
 
 pub(crate) fn sidebar_look(skin: Skin, palette: Palette) -> SidebarLook {
     match skin {
+        #[cfg(feature = "macos")]
         Skin::Mac => mac(palette),
+        #[cfg(feature = "windows")]
         Skin::Windows => windows(palette),
+        #[cfg(feature = "adwaita")]
         Skin::Adwaita => adwaita(palette),
     }
 }
@@ -75,6 +78,7 @@ fn still(paint: ItemPaint) -> ItemStates {
 }
 
 /// Estimates: Apple publishes no values for these (`reference/sidebar.md`).
+#[cfg(feature = "macos")]
 fn mac(palette: Palette) -> SidebarLook {
     // The sidebar is translucent in macOS; these are solid colors in its place.
     let (background, separator, text, gray) = if palette.dark {
@@ -100,6 +104,7 @@ fn mac(palette: Palette) -> SidebarLook {
     }
 }
 
+#[cfg(feature = "windows")]
 fn windows(palette: Palette) -> SidebarLook {
     let (text, pressed_text, secondary, tertiary) = if palette.dark {
         (
@@ -147,6 +152,7 @@ fn windows(palette: Palette) -> SidebarLook {
     }
 }
 
+#[cfg(feature = "adwaita")]
 fn adwaita(palette: Palette) -> SidebarLook {
     let (background, separator, text) = if palette.dark {
         (solid(0x002e_2e32), argb(0x5c00_0006), white(1.))

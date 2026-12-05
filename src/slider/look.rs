@@ -74,8 +74,11 @@ pub(crate) struct SliderLook {
 
 pub(crate) fn slider_look(skin: Skin, palette: Palette) -> SliderLook {
     match skin {
+        #[cfg(feature = "macos")]
         Skin::Mac => mac(palette),
+        #[cfg(feature = "windows")]
         Skin::Windows => windows(palette),
+        #[cfg(feature = "adwaita")]
         Skin::Adwaita => adwaita(palette),
     }
 }
@@ -93,6 +96,7 @@ fn faded(paint: SliderPaint, background: Hsla) -> SliderPaint {
 }
 
 /// Estimates: Apple publishes no values for these (`reference/slider.md`).
+#[cfg(feature = "macos")]
 fn mac(palette: Palette) -> SliderLook {
     let Palette {
         dark,
@@ -132,6 +136,7 @@ fn mac(palette: Palette) -> SliderLook {
     }
 }
 
+#[cfg(feature = "windows")]
 fn windows(palette: Palette) -> SliderLook {
     let button = look(Skin::Windows, false, palette);
     // The fill and the dot take the colors of an accent button.
@@ -186,6 +191,7 @@ fn windows(palette: Palette) -> SliderLook {
     }
 }
 
+#[cfg(feature = "adwaita")]
 fn adwaita(palette: Palette) -> SliderLook {
     let Palette {
         dark,

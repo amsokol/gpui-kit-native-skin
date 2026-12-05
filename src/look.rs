@@ -101,8 +101,11 @@ pub(crate) struct Look {
 /// The look of a button of `skin`, `primary` or not.
 pub(crate) fn look(skin: Skin, primary: bool, palette: Palette) -> Look {
     match skin {
+        #[cfg(feature = "macos")]
         Skin::Mac => mac(primary, palette),
+        #[cfg(feature = "windows")]
         Skin::Windows => windows(primary, palette),
+        #[cfg(feature = "adwaita")]
         Skin::Adwaita => adwaita(primary, palette),
     }
 }
@@ -134,6 +137,7 @@ fn paint(background: Hsla, foreground: Hsla, border: Hsla) -> Paint {
 }
 
 /// Estimates: Apple publishes no values for these (`reference/button.md`).
+#[cfg(feature = "macos")]
 fn mac(primary: bool, palette: Palette) -> Look {
     let Palette {
         dark,
@@ -186,6 +190,7 @@ fn mac(primary: bool, palette: Palette) -> Look {
     }
 }
 
+#[cfg(feature = "windows")]
 fn windows(primary: bool, palette: Palette) -> Look {
     let Palette { dark, accent, .. } = palette;
     let clear = transparent_black();
@@ -283,6 +288,7 @@ fn windows(primary: bool, palette: Palette) -> Look {
     }
 }
 
+#[cfg(feature = "adwaita")]
 fn adwaita(primary: bool, palette: Palette) -> Look {
     let Palette {
         dark,

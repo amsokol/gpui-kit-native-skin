@@ -9,10 +9,24 @@
 //! color, the font family from the text around them, and for GNOME the text size from
 //! [`set_adwaita_text_size`].
 //!
+//! Each skin is a feature, `macos`, `windows` and `adwaita`, all on by default. At least
+//! one is needed.
+//!
 //! The controls are drawn, not the system's own widgets: [`Breadcrumb`], [`Button`],
 //! [`Checkbox`], [`Progress`], [`Radio`] in a [`RadioGroup`], [`Select`], [`Sidebar`],
 //! [`Slider`] and [`Switch`].
 
+// A skin left out leaves behind the helpers, values, imports and parameters that it alone
+// used. The build with every skin, the default one, still reports them.
+#![cfg_attr(
+    not(all(feature = "macos", feature = "windows", feature = "adwaita")),
+    allow(
+        dead_code,
+        unused_imports,
+        unused_variables,
+        reason = "a skin left out leaves what it alone used"
+    )
+)]
 // Tests may panic. clippy.toml covers `unwrap`, `expect`, `panic!` and indexing;
 // the rest of the no-panic lints (Cargo.toml) are allowed here, in test builds only.
 #![cfg_attr(
@@ -26,6 +40,12 @@
         reason = "tests may panic"
     )
 )]
+
+#[cfg(not(any(feature = "macos", feature = "windows", feature = "adwaita")))]
+compile_error!(
+    "gpui-kit-native-skin needs a skin: enable at least one of the features `macos`, \
+     `windows` and `adwaita`"
+);
 
 mod breadcrumb;
 mod button;

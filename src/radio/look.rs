@@ -53,13 +53,17 @@ pub(crate) fn radio_look(skin: Skin, labeled: bool, palette: Palette) -> RadioLo
     let mut circle = checkbox_look(skin, labeled, palette);
     circle.radius = circle.size / 2.;
     match skin {
+        #[cfg(feature = "macos")]
         Skin::Mac => mac(&circle),
+        #[cfg(feature = "windows")]
         Skin::Windows => windows(&circle),
+        #[cfg(feature = "adwaita")]
         Skin::Adwaita => adwaita(&circle),
     }
 }
 
 /// Estimates: Apple publishes no values for these (`reference/radio.md`).
+#[cfg(feature = "macos")]
 fn mac(circle: &CheckboxLook) -> RadioLook {
     RadioLook {
         circle: *circle,
@@ -72,6 +76,7 @@ fn mac(circle: &CheckboxLook) -> RadioLook {
     }
 }
 
+#[cfg(feature = "windows")]
 fn windows(circle: &CheckboxLook) -> RadioLook {
     let mut circle = *circle;
     // Unlike a check mark, the dot keeps its color when pressed and disabled.
@@ -95,6 +100,7 @@ fn windows(circle: &CheckboxLook) -> RadioLook {
     }
 }
 
+#[cfg(feature = "adwaita")]
 fn adwaita(circle: &CheckboxLook) -> RadioLook {
     let mut circle = *circle;
     // A check button in a group has round ends, and so has its ring.

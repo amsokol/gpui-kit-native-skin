@@ -78,8 +78,11 @@ impl SwitchLook {
 
 pub(crate) fn switch_look(skin: Skin, palette: Palette) -> SwitchLook {
     match skin {
+        #[cfg(feature = "macos")]
         Skin::Mac => mac(palette),
+        #[cfg(feature = "windows")]
         Skin::Windows => windows(palette),
+        #[cfg(feature = "adwaita")]
         Skin::Adwaita => adwaita(palette),
     }
 }
@@ -109,6 +112,7 @@ fn round(size: f32) -> Thumb {
 }
 
 /// Estimates: Apple publishes no values for these (`reference/switch.md`).
+#[cfg(feature = "macos")]
 fn mac(palette: Palette) -> SwitchLook {
     let Palette {
         dark,
@@ -154,6 +158,7 @@ fn mac(palette: Palette) -> SwitchLook {
     }
 }
 
+#[cfg(feature = "windows")]
 fn windows(palette: Palette) -> SwitchLook {
     let button = look(Skin::Windows, false, palette);
     // The switch that is on takes the colors of an accent button.
@@ -231,6 +236,7 @@ fn windows(palette: Palette) -> SwitchLook {
     }
 }
 
+#[cfg(feature = "adwaita")]
 fn adwaita(palette: Palette) -> SwitchLook {
     let Palette {
         dark,

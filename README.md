@@ -32,6 +32,17 @@ gpui-kit-native-skin = { git = "https://github.com/amsokol/gpui-kit-native-skin"
 
 Call `gpui::init` first.
 
+Each skin is a feature: `macos`, `windows` and `adwaita`, all on by default. To build
+only some of them, turn the default ones off:
+
+```toml
+gpui-kit-native-skin = { git = "…", rev = "…", default-features = false, features = ["adwaita"] }
+```
+
+A skin left out is not built, and `Skin` lacks its variant. Where the system's own skin
+is left out, controls take the first that is built of GNOME's, Windows' and the Mac's.
+At least one feature is needed.
+
 The library holds controls only. It reads nothing from the system and sets up no
 window: the controls take what the application's window gives them.
 

@@ -47,13 +47,17 @@ pub(crate) struct TooltipLook {
 
 pub(crate) fn tooltip_look(skin: Skin, palette: Palette) -> TooltipLook {
     match skin {
+        #[cfg(feature = "macos")]
         Skin::Mac => mac(palette),
+        #[cfg(feature = "windows")]
         Skin::Windows => windows(palette),
+        #[cfg(feature = "adwaita")]
         Skin::Adwaita => adwaita(),
     }
 }
 
 /// Estimates: Apple publishes no values for these (`reference/tooltip.md`).
+#[cfg(feature = "macos")]
 fn mac(palette: Palette) -> TooltipLook {
     let (background, foreground, border) = if palette.dark {
         (solid(0x002b_2b2b), white(0.85), white(0.1))
@@ -75,6 +79,7 @@ fn mac(palette: Palette) -> TooltipLook {
     }
 }
 
+#[cfg(feature = "windows")]
 fn windows(palette: Palette) -> TooltipLook {
     let (background, foreground, border) = if palette.dark {
         (solid(0x002c_2c2c), argb(0xffff_ffff), argb(0x3300_0000))
@@ -98,6 +103,7 @@ fn windows(palette: Palette) -> TooltipLook {
 }
 
 /// The same in light and dark.
+#[cfg(feature = "adwaita")]
 fn adwaita() -> TooltipLook {
     TooltipLook {
         background: argb(0xcc00_0006),

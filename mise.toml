@@ -32,6 +32,17 @@ run = "cargo fmt --all --check"
 description = "clippy over every target, warnings denied"
 run = "cargo clippy --workspace --all-targets --locked -- -D warnings"
 
+[tasks."lint:features"]
+description = "clippy on the library with each set of skins but the full one"
+run = [
+  "cargo clippy -p gpui-kit-native-skin --lib --no-default-features --features macos --locked -- -D warnings",
+  "cargo clippy -p gpui-kit-native-skin --lib --no-default-features --features windows --locked -- -D warnings",
+  "cargo clippy -p gpui-kit-native-skin --lib --no-default-features --features adwaita --locked -- -D warnings",
+  "cargo clippy -p gpui-kit-native-skin --lib --no-default-features --features macos,windows --locked -- -D warnings",
+  "cargo clippy -p gpui-kit-native-skin --lib --no-default-features --features macos,adwaita --locked -- -D warnings",
+  "cargo clippy -p gpui-kit-native-skin --lib --no-default-features --features windows,adwaita --locked -- -D warnings",
+]
+
 [tasks."deny:rust"]
 description = "Vulnerabilities, licenses and sources of Cargo.lock (deny.toml; needs the network)"
 run = "cargo deny --workspace --locked check --hide-inclusion-graph"
@@ -48,15 +59,28 @@ run = "markdownlint-cli2"
 description = "The tests"
 run = "cargo test --workspace --locked"
 
+[tasks."test:features"]
+description = "The skin a build takes, with each set of skins but the full one"
+run = [
+  "cargo test -p gpui-kit-native-skin --no-default-features --features macos --test features --locked",
+  "cargo test -p gpui-kit-native-skin --no-default-features --features windows --test features --locked",
+  "cargo test -p gpui-kit-native-skin --no-default-features --features adwaita --test features --locked",
+  "cargo test -p gpui-kit-native-skin --no-default-features --features macos,windows --test features --locked",
+  "cargo test -p gpui-kit-native-skin --no-default-features --features macos,adwaita --test features --locked",
+  "cargo test -p gpui-kit-native-skin --no-default-features --features windows,adwaita --test features --locked",
+]
+
 [tasks.gate]
 description = "The check before a commit"
 depends = [
   "fmt:rust",
   "lint:rust",
+  "lint:features",
   "deny:rust",
   "shear:rust",
   "lint:markdown",
   "test",
+  "test:features",
 ]
 
 [tasks.format]

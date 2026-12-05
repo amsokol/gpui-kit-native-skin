@@ -78,6 +78,7 @@ pub(crate) struct MenuLook {
 pub(crate) fn trigger_look(skin: Skin, palette: Palette) -> TriggerLook {
     let face = look(skin, false, palette);
     match skin {
+        #[cfg(feature = "macos")]
         Skin::Mac => TriggerLook {
             face,
             padding_left: 10.,
@@ -88,6 +89,7 @@ pub(crate) fn trigger_look(skin: Skin, palette: Palette) -> TriggerLook {
             arrow_size: 12.,
             arrow_color: None,
         },
+        #[cfg(feature = "windows")]
         Skin::Windows => TriggerLook {
             face,
             padding_left: 11.,
@@ -102,6 +104,7 @@ pub(crate) fn trigger_look(skin: Skin, palette: Palette) -> TriggerLook {
                 argb(0x9e00_0000)
             }),
         },
+        #[cfg(feature = "adwaita")]
         Skin::Adwaita => TriggerLook {
             face,
             padding_left: 10.,
@@ -117,8 +120,11 @@ pub(crate) fn trigger_look(skin: Skin, palette: Palette) -> TriggerLook {
 
 pub(crate) fn menu_look(skin: Skin, palette: Palette) -> MenuLook {
     match skin {
+        #[cfg(feature = "macos")]
         Skin::Mac => mac(palette),
+        #[cfg(feature = "windows")]
         Skin::Windows => windows(palette),
+        #[cfg(feature = "adwaita")]
         Skin::Adwaita => adwaita(palette),
     }
 }
@@ -154,6 +160,7 @@ fn row(background: Hsla, foreground: Hsla) -> RowPaint {
 }
 
 /// Estimates: Apple publishes no values for these (`reference/select.md`).
+#[cfg(feature = "macos")]
 fn mac(palette: Palette) -> MenuLook {
     let (background, text, border) = if palette.dark {
         (solid(0x002c_2c2e), white(0.85), white(0.12))
@@ -184,6 +191,7 @@ fn mac(palette: Palette) -> MenuLook {
     }
 }
 
+#[cfg(feature = "windows")]
 fn windows(palette: Palette) -> MenuLook {
     // The flyout is acrylic in Windows; these are solid colors in its place.
     let (background, text, border, hover, chosen_hover) = if palette.dark {
@@ -232,6 +240,7 @@ fn windows(palette: Palette) -> MenuLook {
     }
 }
 
+#[cfg(feature = "adwaita")]
 fn adwaita(palette: Palette) -> MenuLook {
     let (background, text) = if palette.dark {
         (solid(0x0036_363a), white(1.))

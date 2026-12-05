@@ -87,8 +87,11 @@ pub(crate) struct CheckboxLook {
 /// The look of a check box of `skin`, with a label or without.
 pub(crate) fn checkbox_look(skin: Skin, labeled: bool, palette: Palette) -> CheckboxLook {
     match skin {
+        #[cfg(feature = "macos")]
         Skin::Mac => mac(palette),
+        #[cfg(feature = "windows")]
         Skin::Windows => windows(palette),
+        #[cfg(feature = "adwaita")]
         Skin::Adwaita => adwaita(labeled, palette),
     }
 }
@@ -107,6 +110,7 @@ fn faded(paint: CheckboxPaint, background: Hsla) -> CheckboxPaint {
 }
 
 /// Estimates: Apple publishes no values for these (`reference/checkbox.md`).
+#[cfg(feature = "macos")]
 fn mac(palette: Palette) -> CheckboxLook {
     let Palette {
         dark,
@@ -152,6 +156,7 @@ fn mac(palette: Palette) -> CheckboxLook {
     }
 }
 
+#[cfg(feature = "windows")]
 fn windows(palette: Palette) -> CheckboxLook {
     let button = look(Skin::Windows, false, palette);
     // A marked box takes the colors of an accent button.
@@ -217,6 +222,7 @@ fn windows(palette: Palette) -> CheckboxLook {
     }
 }
 
+#[cfg(feature = "adwaita")]
 fn adwaita(labeled: bool, palette: Palette) -> CheckboxLook {
     let Palette {
         dark,

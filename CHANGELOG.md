@@ -13,6 +13,9 @@ everything is under "Unreleased".
 
 ### Added
 
+- The features `macos`, `windows` and `adwaita`, one for each skin, all on by default.
+  Without the system's own skin, controls take the first that is built of GNOME's,
+  Windows' and the Mac's.
 - `Breadcrumb` and `BreadcrumbItem`, drawn as the path control of macOS, the
   `BreadcrumbBar` of Windows 11 and the path bar of GNOME Files; mouse and keyboard.
 - `Button`, drawn for macOS, Windows 11 and GNOME (Adwaita): standard and primary, with

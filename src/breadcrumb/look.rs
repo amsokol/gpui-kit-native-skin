@@ -74,8 +74,11 @@ pub(crate) struct BreadcrumbLook {
 
 pub(crate) fn breadcrumb_look(skin: Skin, palette: Palette) -> BreadcrumbLook {
     match skin {
+        #[cfg(feature = "macos")]
         Skin::Mac => mac(palette),
+        #[cfg(feature = "windows")]
         Skin::Windows => windows(palette),
+        #[cfg(feature = "adwaita")]
         Skin::Adwaita => adwaita(palette),
     }
 }
@@ -85,6 +88,7 @@ fn paint(text: Hsla, background: Hsla) -> ItemPaint {
 }
 
 /// Estimates: Apple publishes no values for these (`reference/breadcrumb.md`).
+#[cfg(feature = "macos")]
 fn mac(palette: Palette) -> BreadcrumbLook {
     let (current, muted) = if palette.dark {
         (white(0.85), white(0.55))
@@ -114,6 +118,7 @@ fn mac(palette: Palette) -> BreadcrumbLook {
     }
 }
 
+#[cfg(feature = "windows")]
 fn windows(palette: Palette) -> BreadcrumbLook {
     // `TextFillColor` Primary, Secondary, Tertiary and Disabled.
     let colors = if palette.dark {
@@ -148,6 +153,7 @@ fn windows(palette: Palette) -> BreadcrumbLook {
     }
 }
 
+#[cfg(feature = "adwaita")]
 fn adwaita(palette: Palette) -> BreadcrumbLook {
     // The window's text color, which the fills are shares of.
     let text = if palette.dark {

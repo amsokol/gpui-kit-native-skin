@@ -106,6 +106,7 @@ pub(crate) fn progress_look(skin: Skin, palette: Palette) -> ProgressLook {
     let Palette { dark, accent, .. } = palette;
     match skin {
         // Estimates: Apple publishes no values for these.
+        #[cfg(feature = "macos")]
         Skin::Mac => ProgressLook {
             height: 6.,
             radius: 3.,
@@ -116,6 +117,7 @@ pub(crate) fn progress_look(skin: Skin, palette: Palette) -> ProgressLook {
             motion: Motion::Sweep,
             bare: false,
         },
+        #[cfg(feature = "windows")]
         Skin::Windows => ProgressLook {
             // `ProgressBarMinHeight`, `ProgressBarCornerRadius`.
             height: 3.,
@@ -134,6 +136,7 @@ pub(crate) fn progress_look(skin: Skin, palette: Palette) -> ProgressLook {
             motion: Motion::TwoBars,
             bare: true,
         },
+        #[cfg(feature = "adwaita")]
         Skin::Adwaita => ProgressLook {
             height: 8.,
             radius: 4.,

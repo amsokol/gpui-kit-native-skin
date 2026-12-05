@@ -7,6 +7,14 @@ repository = "https://github.com/amsokol/gpui-kit-native-skin"
 license = "Apache-2.0"
 publish = false
 
+# One feature for each skin: a skin left out is not built, and `Skin` lacks its variant.
+# At least one is needed.
+[features]
+default = ["macos", "windows", "adwaita"]
+macos = []
+windows = []
+adwaita = []
+
 [dependencies]
 gpui = { workspace = true }
 
