@@ -23,6 +23,8 @@ everything is under "Unreleased".
   and GNOME's navigation sidebar; mouse and keyboard.
 - `Switch`, drawn as the switch of macOS, the toggle switch of Windows 11 and the switch
   of GNOME, with a label and a tooltip; mouse and keyboard.
+- `Checkbox`, drawn as the checkbox of macOS, the check box of Windows 11 and the check
+  button of GNOME, with a label, a tooltip and an indeterminate state; mouse and keyboard.
 - `Skin`, `skin` and `set_skin`: the system's skin by default, or one chosen for all
   controls.
 - `set_adwaita_text_size`: the application gives the GNOME skin the size of the user's

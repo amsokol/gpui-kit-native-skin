@@ -8,6 +8,7 @@ the system's own widgets.
 | Control | Reference |
 |---|---|
 | `Button` | [reference/button.md](reference/button.md), its tooltip in [reference/tooltip.md](reference/tooltip.md) |
+| `Checkbox` | [reference/checkbox.md](reference/checkbox.md) |
 | `Select` | [reference/select.md](reference/select.md) |
 | `Sidebar` | [reference/sidebar.md](reference/sidebar.md) |
 | `Switch` | [reference/switch.md](reference/switch.md) |
@@ -51,6 +52,18 @@ In `rsx!`:
 
 ```rust
 <Button("ok") primary label="OK" onClick={|_, _, _| {}} />
+```
+
+A check box takes its value and gives back the new one. `indeterminate` shows a dash, for
+a "select all" over a list selected in part:
+
+```rust
+use gpui_kit_native_skin::Checkbox;
+
+Checkbox::new("terms")
+    .label("I agree")
+    .checked(true)
+    .on_change(|checked, _, _| {});
 ```
 
 A select takes its options and the chosen value, and gives back the new one:

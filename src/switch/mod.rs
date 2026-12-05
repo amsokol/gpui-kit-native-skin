@@ -11,13 +11,12 @@ use gpui::base::{ElementExt as _, Switch as BaseSwitch, SwitchTrack, spring};
 use gpui::component::ActiveTheme as _;
 use gpui::prelude::*;
 use gpui::{
-    App, BoxShadow, Div, ElementId, FontWeight, SharedString, StyleRefinement, Window, div, point,
-    px,
+    App, BoxShadow, ElementId, FontWeight, SharedString, StyleRefinement, Window, div, point, px,
 };
 
-use self::look::{FocusArea, SwitchLook, SwitchPaint, SwitchStates, Thumb, switch_look};
+use self::look::{SwitchLook, SwitchPaint, SwitchStates, Thumb, switch_look};
 use crate::Skin;
-use crate::draw::{GROUP, focus_rings, palette};
+use crate::draw::{GROUP, focus_rings, palette, ring_around};
 use crate::skin::text_size;
 use crate::tooltip::{Control, tooltip};
 
@@ -211,7 +210,7 @@ impl RenderOnce for Switch {
                     .line_height(px(look.height))
                     .child(label)
             }))
-            .children(around.map(|area| ring_around(&look, area)))
+            .children(around.map(|area| ring_around(look.focus, area)))
     }
 }
 
@@ -315,17 +314,4 @@ fn thumb(
                     .bg(states.pressed.thumb)
             })
         })
-}
-
-/// The focus ring around the whole control, label included.
-fn ring_around(look: &SwitchLook, area: FocusArea) -> Div {
-    // The rings go `reach` past their parent, so the parent makes up the rest.
-    let reach = look.focus.offset + look.focus.width;
-    div()
-        .absolute()
-        .top(px(reach - area.y))
-        .bottom(px(reach - area.y))
-        .left(px(reach - area.x))
-        .right(px(reach - area.x))
-        .children(focus_rings(area.radius, 0., look.focus))
 }

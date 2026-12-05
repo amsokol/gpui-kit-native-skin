@@ -4,7 +4,7 @@ use gpui::component::ActiveTheme as _;
 use gpui::prelude::*;
 use gpui::{App, BoxShadow, Div, Hsla, Stateful, div, point, px};
 
-use crate::look::{FocusRing, Look, Metrics, Paint, Palette, Side};
+use crate::look::{FocusArea, FocusRing, Look, Metrics, Paint, Palette, Side};
 
 /// The group of a control's root, by which the lines over its border follow its pressed
 /// state.
@@ -91,4 +91,17 @@ pub(crate) fn focus_rings(radius: f32, border: f32, ring: FocusRing) -> impl Ite
             .border_color(color)
     });
     std::iter::once(outer).chain(inner)
+}
+
+/// The focus ring around a whole control, label included, as a child of its root.
+pub(crate) fn ring_around(ring: FocusRing, area: FocusArea) -> Div {
+    // The rings go `reach` past their parent, so the parent makes up the rest.
+    let reach = ring.offset + ring.width;
+    div()
+        .absolute()
+        .top(px(reach - area.y))
+        .bottom(px(reach - area.y))
+        .left(px(reach - area.x))
+        .right(px(reach - area.x))
+        .children(focus_rings(area.radius, 0., ring))
 }

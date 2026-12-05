@@ -4,7 +4,9 @@
 use gpui::{Hsla, transparent_black};
 
 use crate::Skin;
-use crate::look::{FocusRing, Palette, argb, black, look, solid, white};
+use crate::look::{
+    DISABLED_OPACITY, FocusArea, FocusRing, Palette, argb, black, faded_on_top, look, solid, white,
+};
 
 /// The colors of a switch in one state.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -37,15 +39,6 @@ pub(crate) struct ThumbShadow {
     pub(crate) color: Hsla,
     pub(crate) offset_y: f32,
     pub(crate) blur: f32,
-}
-
-/// A focus ring around the whole control: how far its outer edge is past the control, to
-/// the sides and above and below, and the corner radius of what it rings.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub(crate) struct FocusArea {
-    pub(crate) x: f32,
-    pub(crate) y: f32,
-    pub(crate) radius: f32,
 }
 
 /// Everything needed to draw one switch, in pixels.
@@ -99,17 +92,12 @@ fn paint(track: Hsla, border: Hsla, thumb: Hsla) -> SwitchPaint {
     }
 }
 
-/// How much of itself a disabled switch of macOS and GNOME keeps.
-const DISABLED_OPACITY: f32 = 0.5;
-
-/// `paint` as the systems fade a disabled switch: as one picture over the window. GPUI
-/// fades each part on its own, which would show the track through the thumb, so the
-/// thumb takes the color it would have over the window's background, and stays opaque.
+/// `paint` as macOS and GNOME fade a disabled switch.
 fn faded(paint: SwitchPaint, background: Hsla) -> SwitchPaint {
     SwitchPaint {
         track: paint.track.opacity(DISABLED_OPACITY),
         border: paint.border.opacity(DISABLED_OPACITY),
-        thumb: background.blend(paint.thumb.opacity(DISABLED_OPACITY)),
+        thumb: faded_on_top(paint.thumb, background),
     }
 }
 

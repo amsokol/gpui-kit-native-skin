@@ -9,8 +9,8 @@
 //! color, the font family from the text around them, and for GNOME the text size from
 //! [`set_adwaita_text_size`].
 //!
-//! The controls are drawn, not the system's own widgets: [`Button`], [`Select`],
-//! [`Sidebar`] and [`Switch`].
+//! The controls are drawn, not the system's own widgets: [`Button`], [`Checkbox`],
+//! [`Select`], [`Sidebar`] and [`Switch`].
 
 // Tests may panic. clippy.toml covers `unwrap`, `expect`, `panic!` and indexing;
 // the rest of the no-panic lints (Cargo.toml) are allowed here, in test builds only.
@@ -27,6 +27,7 @@
 )]
 
 mod button;
+mod checkbox;
 mod draw;
 mod look;
 mod select;
@@ -36,6 +37,7 @@ mod switch;
 mod tooltip;
 
 pub use button::Button;
+pub use checkbox::Checkbox;
 pub use select::Select;
 pub use sidebar::Sidebar;
 pub use skin::{Skin, set_adwaita_text_size, set_skin, skin};

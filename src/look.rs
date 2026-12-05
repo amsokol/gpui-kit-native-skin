@@ -44,6 +44,26 @@ pub(crate) struct FocusRing {
     pub(crate) inner: Option<Hsla>,
 }
 
+/// A focus ring around a whole control: how far its outer edge is past the control, to
+/// the sides and above and below, and the corner radius of what it rings.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct FocusArea {
+    pub(crate) x: f32,
+    pub(crate) y: f32,
+    pub(crate) radius: f32,
+}
+
+/// How much of itself a disabled switch or check box of macOS and GNOME keeps.
+pub(crate) const DISABLED_OPACITY: f32 = 0.5;
+
+/// A part that lies on another part of a disabled control, such as a thumb on its track.
+/// The systems fade a disabled control as one picture over the window. GPUI fades each
+/// part on its own, which would show the part below through this one, so it takes the
+/// color it would have over the window's background, and stays opaque.
+pub(crate) fn faded_on_top(color: Hsla, background: Hsla) -> Hsla {
+    background.blend(color.opacity(DISABLED_OPACITY))
+}
+
 /// The size and shape of a button, in pixels.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct Metrics {

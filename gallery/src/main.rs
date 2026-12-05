@@ -27,7 +27,7 @@ use gpui::component::{
 };
 use gpui::prelude::*;
 use gpui::*;
-use gpui_kit_native_skin::{Button, Select, Sidebar, Skin, Switch, set_skin, skin};
+use gpui_kit_native_skin::{Button, Checkbox, Select, Sidebar, Skin, Switch, set_skin, skin};
 use gpui_rsx::{rsx, rsx_listener};
 
 /// Room for the controls of every skin, the tallest being 34 px.
@@ -40,8 +40,9 @@ const APPEARANCE_POLL: Duration = Duration::from_millis(5);
 
 const SIDEBAR_WIDTH: f32 = 200.;
 
-const PAGES: [(Page, &str); 4] = [
+const PAGES: [(Page, &str); 5] = [
     (Page::Button, "Button"),
+    (Page::Checkbox, "Checkbox"),
     (Page::Select, "Select"),
     (Page::Sidebar, "Sidebar"),
     (Page::Switch, "Switch"),
@@ -61,10 +62,20 @@ enum Fruit {
     Cherry,
 }
 
+/// The values of the check boxes.
+#[derive(Clone, Copy)]
+struct Checks {
+    terms: bool,
+    /// Under "Sync everything", as is `calendar`.
+    mail: bool,
+    calendar: bool,
+}
+
 /// A control with a page of its own.
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Page {
     Button,
+    Checkbox,
     Select,
     Sidebar,
     Switch,
@@ -79,6 +90,8 @@ struct Gallery {
     /// Whether the switches of the Switch page are on.
     wifi: bool,
     quiet: bool,
+    /// What is checked on the Checkbox page.
+    checks: Checks,
 }
 
 impl Gallery {
@@ -90,6 +103,11 @@ impl Gallery {
             sample: Fruit::Apple,
             wifi: true,
             quiet: false,
+            checks: Checks {
+                terms: false,
+                mail: true,
+                calendar: false,
+            },
         }
     }
 }
@@ -250,6 +268,45 @@ fn switches(wifi: bool, quiet: bool, cx: &mut Context<Gallery>) -> Div {
     }
 }
 
+fn checkboxes(checks: Checks, cx: &mut Context<Gallery>) -> Div {
+    let Checks {
+        terms,
+        mail,
+        calendar,
+    } = checks;
+    rsx! {
+        <div class="flex flex-wrap items-start" gap_6>
+            <Checkbox("terms") label="I agree" checked={terms}
+                on_change={rsx_listener!(cx, notify, |view, checked: &bool, _, _| {
+                    view.checks.terms = *checked;
+                })} />
+            <div class="flex flex-col items-start" gap_2>
+                <Checkbox("sync-all") label="Sync everything" checked={mail && calendar}
+                    indeterminate={mail != calendar}
+                    on_change={rsx_listener!(cx, notify, |view, checked: &bool, _, _| {
+                        view.checks.mail = *checked;
+                        view.checks.calendar = *checked;
+                    })} />
+                <Checkbox("sync-mail") label="Mail" checked={mail} ml_6
+                    on_change={rsx_listener!(cx, notify, |view, checked: &bool, _, _| {
+                        view.checks.mail = *checked;
+                    })} />
+                <Checkbox("sync-calendar") label="Calendar" checked={calendar} ml_6
+                    on_change={rsx_listener!(cx, notify, |view, checked: &bool, _, _| {
+                        view.checks.calendar = *checked;
+                    })} />
+            </div>
+            <div class="flex flex-col items-start" gap_2>
+                <Checkbox("disabled-checked") label="Disabled" checked={true} disabled={true} />
+                <Checkbox("disabled-mixed") label="Disabled" indeterminate={true}
+                    disabled={true} />
+                <Checkbox("disabled-empty") label="Disabled" disabled={true} />
+            </div>
+            <Checkbox("bare") accessibility_label="Pin" tooltip="Pin" />
+        </div>
+    }
+}
+
 /// The chosen control's page.
 fn page(gallery: &Gallery, cx: &mut Context<Gallery>) -> Div {
     let shown = gallery.page;
@@ -260,6 +317,7 @@ fn page(gallery: &Gallery, cx: &mut Context<Gallery>) -> Div {
                 <Label(format!("Clicked {} times", gallery.clicks)) />
             </div>
         },
+        Page::Checkbox => section("Checkbox", checkboxes(gallery.checks, cx)),
         Page::Select => section("Select", selects(gallery.fruit, cx)),
         Page::Sidebar => section("Sidebar", sidebars(gallery.sample, cx)),
         Page::Switch => section("Switch", switches(gallery.wifi, gallery.quiet, cx)),
