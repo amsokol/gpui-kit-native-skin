@@ -66,7 +66,10 @@ decides when to release.
 ## Controls
 
 - Behavior comes from `gpui::base` alone: clicks, focus, keyboard and accessibility.
-  Don't write it here, and don't wrap `gpui::component`'s styled controls.
+  Don't write it here, and don't wrap `gpui::component`'s styled controls. One exception
+  (the owner, 2026-12-05): `gpui::base` has no menu, so `src/menu/commands.rs` has the
+  keys, highlight and closing of a menu of commands.
+- Menus draw their panel and rows with `src/menu/`, the list of a select too.
 - A look is data: a pure function of `Skin` and the application's colors
   (`src/look.rs`), so that every skin is compiled and tested on Linux. Branch on
   the system only through `Skin`, never with `#[cfg(target_os)]`.

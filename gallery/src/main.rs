@@ -22,14 +22,15 @@ mod tests;
 
 use std::time::{Duration, Instant};
 
+use gpui::base::input::InputState;
 use gpui::component::{
     ActiveTheme as _, IconName, Theme, ThemeMode, TitleBar, label::Label, window_corner_radii,
 };
 use gpui::prelude::*;
 use gpui::*;
 use gpui_kit_native_skin::{
-    Breadcrumb, BreadcrumbItem, Button, Checkbox, Progress, Radio, RadioGroup, Select, Sidebar,
-    Skin, Slider, Spinner, Switch, Tooltip, TooltipExt as _, set_skin, skin,
+    Breadcrumb, BreadcrumbItem, Button, Checkbox, Input, Progress, Radio, RadioGroup, Select,
+    Sidebar, Skin, Slider, Spinner, Switch, Tooltip, TooltipExt as _, set_skin, skin,
 };
 use gpui_rsx::{rsx, rsx_listener};
 
@@ -46,10 +47,11 @@ const SIDEBAR_WIDTH: f32 = 200.;
 /// The path of the Breadcrumb page, from its root.
 const FOLDERS: [&str; 3] = ["Home", "Documents", "Reports"];
 
-const PAGES: [(Page, &str); 11] = [
+const PAGES: [(Page, &str); 12] = [
     (Page::Breadcrumb, "Breadcrumb"),
     (Page::Button, "Button"),
     (Page::Checkbox, "Checkbox"),
+    (Page::Input, "Input"),
     (Page::Progress, "Progress"),
     (Page::Radio, "Radio"),
     (Page::Select, "Select"),
@@ -83,12 +85,35 @@ struct Checks {
     calendar: bool,
 }
 
+/// The text of the fields of the Input page.
+#[derive(Clone)]
+struct Fields {
+    name: Entity<InputState>,
+    city: Entity<InputState>,
+    password: Entity<InputState>,
+    disabled: Entity<InputState>,
+}
+
+impl Fields {
+    fn new(window: &mut Window, cx: &mut App) -> Self {
+        let mut field =
+            |build: fn(InputState) -> InputState| cx.new(|cx| build(InputState::new(window, cx)));
+        Self {
+            name: field(|state| state.placeholder("Name")),
+            city: field(|state| state.default_value("Lisbon")),
+            password: field(|state| state.masked(true).default_value("secret")),
+            disabled: field(|state| state.default_value("Disabled")),
+        }
+    }
+}
+
 /// A control with a page of its own.
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Page {
     Breadcrumb,
     Button,
     Checkbox,
+    Input,
     Progress,
     Radio,
     Select,
@@ -120,10 +145,12 @@ struct Gallery {
     done: f32,
     /// How many [`FOLDERS`] the path of the Breadcrumb page shows.
     depth: usize,
+    /// The fields of the Input page.
+    fields: Fields,
 }
 
 impl Gallery {
-    fn new() -> Self {
+    fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         Self {
             page: Page::Button,
             clicks: 0,
@@ -142,6 +169,7 @@ impl Gallery {
             brightness: 70.,
             done: 40.,
             depth: FOLDERS.len(),
+            fields: Fields::new(window, cx),
         }
     }
 }
@@ -181,7 +209,7 @@ fn open_gallery(mode: ThemeMode, cx: &mut App) {
     };
     let opened = gpui::open_window(options, cx, |window, cx| {
         apply_theme(mode, Some(window), cx);
-        cx.new(|_| Gallery::new())
+        cx.new(|cx| Gallery::new(window, cx))
     });
     if let Err(error) = opened {
         eprintln!("failed to open window: {error:?}");
@@ -276,6 +304,19 @@ fn buttons(cx: &mut Context<Gallery>) -> Div {
             <Button("icon") icon={IconName::Plus} accessibility_label="Add" tooltip="Add" />
             <Button("disabled") disabled={true} label="Disabled" />
             <Button("disabled-primary") primary disabled={true} label="Disabled" />
+        </div>
+    }
+}
+
+/// Fields with a placeholder, with text, with a password and disabled.
+fn inputs(fields: &Fields) -> Div {
+    let width = px(160.);
+    rsx! {
+        <div class="flex flex-wrap items-center" gap_3>
+            {Input::new(&fields.name).w(width)}
+            {Input::new(&fields.city).aria_label("City").w(width)}
+            {Input::new(&fields.password).aria_label("Password").w(width)}
+            {Input::new(&fields.disabled).aria_label("Disabled").disabled(true).w(width)}
         </div>
     }
 }
@@ -490,6 +531,7 @@ fn page(gallery: &Gallery, cx: &mut Context<Gallery>) -> Div {
         },
         Page::Breadcrumb => section("Breadcrumb", breadcrumbs(gallery.depth, cx)),
         Page::Checkbox => section("Checkbox", checkboxes(gallery.checks, cx)),
+        Page::Input => section("Input", inputs(&gallery.fields)),
         Page::Progress => section("Progress", progress_bars(gallery.done, cx)),
         Page::Radio => section("Radio", radios(gallery.size, gallery.align, cx)),
         Page::Select => section("Select", selects(gallery.fruit, cx)),

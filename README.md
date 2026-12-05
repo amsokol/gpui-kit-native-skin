@@ -10,6 +10,7 @@ the system's own widgets.
 | `Breadcrumb` | [reference/breadcrumb.md](reference/breadcrumb.md) |
 | `Button` | [reference/button.md](reference/button.md) |
 | `Checkbox` | [reference/checkbox.md](reference/checkbox.md) |
+| `Input` | [reference/input.md](reference/input.md), [its menu](reference/menu.md) |
 | `Progress` | [reference/progress.md](reference/progress.md) |
 | `Radio`, `RadioGroup` | [reference/radio.md](reference/radio.md) |
 | `Select` | [reference/select.md](reference/select.md) |
@@ -104,6 +105,22 @@ Checkbox::new("terms")
     .label("I agree")
     .checked(true)
     .on_change(|checked, _, _| {});
+```
+
+A field for one line of text takes an `InputState` of GPUI Kit, as GPUI Kit's `Input`
+does. The application creates it and holds it: it has the text, the placeholder and
+whether it is a password, and it reports changes, Enter and focus as `InputEvent`s. The
+field is as wide as its parent. A right click opens the system's menu of a field, drawn
+by the library, to cut, copy, paste and select; `set_input_menu_labels` translates it:
+
+```rust
+use gpui::base::input::InputState;
+use gpui::prelude::*;
+use gpui_kit_native_skin::Input;
+
+let name = cx.new(|cx| InputState::new(window, cx).placeholder("Name"));
+// In `render`:
+Input::new(&name).aria_label("Name");
 ```
 
 A radio group takes its buttons and which one is checked, and gives back the index chosen.

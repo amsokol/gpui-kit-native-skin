@@ -16,9 +16,11 @@ use gpui::{
     Role, SharedString, Stateful, StyleRefinement, Subscription, Window, div, px,
 };
 
-use self::look::{Mark, MenuLook, RowPaint, TriggerLook, menu_look, menu_offset, trigger_look};
+use self::look::{TriggerLook, menu_offset, placement, trigger_look};
 use crate::Skin;
 use crate::draw::{GROUP, edge_line, focus_rings, palette, surface};
+use crate::menu::look::{Mark, MenuLook, menu_look};
+use crate::menu::{panel, row};
 use crate::skin::text_size;
 
 type ChangeHandler<T> = Rc<dyn Fn(&T, &mut Window, &mut App)>;
@@ -242,6 +244,7 @@ impl<T: Clone + PartialEq + 'static> RenderOnce for Select<T> {
             && window.last_input_was_keyboard();
 
         let offset = menu_offset(
+            placement(skin),
             &menu,
             trigger.face.metrics.height,
             u16::try_from(chosen.unwrap_or(0)).unwrap_or(u16::MAX),
@@ -432,27 +435,9 @@ impl List {
             }
         };
 
-        div()
-            .id("list")
+        panel("list", &menu, min_width)
             .role(Role::ListBox)
             .track_focus(&focus)
-            .flex()
-            .flex_col()
-            .gap(px(menu.row_spacing))
-            .px(px(menu.padding_x))
-            .py(px(menu.padding_y))
-            .min_w(min_width.max(px(menu.min_width)))
-            .rounded(px(menu.radius))
-            .bg(menu.background)
-            .when_some(menu.border, |this, color| {
-                this.border_1().border_color(color)
-            })
-            .shadow(menu.shadows)
-            .text_size(px(menu.text_size))
-            .font_weight(menu.text_weight)
-            .line_height(gpui::relative(1.25))
-            .whitespace_nowrap()
-            .cursor_default()
             .on_action(up)
             .on_action(down)
             .on_action(move |_: &Confirm, window, cx| choose(highlighted, window, cx))
@@ -474,10 +459,7 @@ impl List {
         let menu = &self.menu;
         let chosen = self.chosen == Some(index);
         let highlighted = self.highlighted == index;
-        let RowPaint {
-            background,
-            foreground,
-        } = match (chosen, highlighted) {
+        let paint = match (chosen, highlighted) {
             (false, false) => menu.row,
             (true, false) => menu.chosen,
             (false, true) => menu.highlighted,
@@ -492,8 +474,7 @@ impl List {
         let state = self.state.clone();
         let choose = self.choose.clone();
 
-        div()
-            .id(("option", index))
+        row(("option", index), menu, paint)
             .debug_selector(|| format!("{OPTION_SELECTOR}-{index}"))
             .role(Role::ListBoxOption)
             .aria_label(label.clone())
@@ -502,16 +483,6 @@ impl List {
                 highlighted,
                 StatefulInteractiveElement::aria_active_descendant,
             )
-            .relative()
-            .flex()
-            .items_center()
-            .gap(px(menu.mark_gap))
-            .h(px(menu.row_height))
-            .pl(px(menu.row_padding))
-            .pr(px(menu.row_padding_end))
-            .rounded(px(menu.row_radius))
-            .bg(background)
-            .text_color(foreground)
             .on_hover(move |hovered, _, cx| {
                 if *hovered {
                     state.update(cx, |state, cx| {

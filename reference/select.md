@@ -4,7 +4,8 @@ macOS calls it a pop-up button, Windows a combo box, GNOME a drop-down.
 
 Windows and GNOME checked on 2026-12-04, against libadwaita 1.10.0 and WinUI
 `winui3/release/2.7.0`; macOS on 2026-12-05. The values below are the ones in
-`src/select/look.rs`: change them together. The closed select is drawn as the
+`src/select/look.rs` (the closed select) and `src/menu/look.rs` (the list): change them
+together. The closed select is drawn as the
 standard button of [button.md](button.md), with the differences listed here.
 
 ## macOS

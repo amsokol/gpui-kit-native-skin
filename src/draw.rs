@@ -45,7 +45,7 @@ pub(crate) fn surface<E: Styled + FluentBuilder>(
 }
 
 /// A box over the control, `outset` pixels past its outer edge on every side.
-fn overlay(radius: f32, border: f32, outset: f32) -> Div {
+pub(crate) fn overlay(radius: f32, border: f32, outset: f32) -> Div {
     // Absolute positions count from inside the border.
     let inset = px(-(outset + border));
     div()

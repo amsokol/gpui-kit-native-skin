@@ -30,7 +30,7 @@ fn press(cx: &mut VisualTestContext, key: &'static str) {
 #[gpui::test]
 fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
     cx.update(gpui::init);
-    let (gallery, cx) = cx.add_window_view(|_, _| Gallery::new());
+    let (gallery, cx) = cx.add_window_view(Gallery::new);
     // The Checkbox page has a column of three with the space between them.
     let controls = [
         (34., 32., 24.),
@@ -49,6 +49,8 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
         (20., 32., 32.),
         // The high area.
         (100., 100., 100.),
+        // Four fields side by side.
+        (34., 32., 24.),
     ];
     for ((page, row), (adwaita, windows, mac)) in [
         (Page::Button, "row-Button"),
@@ -61,6 +63,7 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
         (Page::Progress, "row-Progress"),
         (Page::Spinner, "row-Spinner"),
         (Page::Tooltip, "row-Tooltip"),
+        (Page::Input, "row-Input"),
     ]
     .into_iter()
     .zip(controls)
@@ -88,7 +91,7 @@ fn a_folder_of_the_path_cuts_it_off_there(cx: &mut TestAppContext) {
         gpui::init(cx);
         set_skin(cx, Skin::Mac);
     });
-    let (gallery, cx) = cx.add_window_view(|_, _| Gallery::new());
+    let (gallery, cx) = cx.add_window_view(Gallery::new);
     gallery.update(cx, |gallery, cx| {
         gallery.page = Page::Breadcrumb;
         cx.notify();
@@ -106,11 +109,11 @@ fn a_folder_of_the_path_cuts_it_off_there(cx: &mut TestAppContext) {
 #[gpui::test]
 fn a_click_in_the_sidebar_shows_that_controls_page(cx: &mut TestAppContext) {
     cx.update(gpui::init);
-    let (gallery, cx) = cx.add_window_view(|_, _| Gallery::new());
+    let (gallery, cx) = cx.add_window_view(Gallery::new);
     draw(cx);
     assert!(cx.debug_bounds("page-Button").is_some());
 
-    let select = cx.debug_bounds("native-skin-sidebar-item-5").unwrap();
+    let select = cx.debug_bounds("native-skin-sidebar-item-6").unwrap();
     cx.simulate_click(select.center(), Modifiers::default());
     draw(cx);
     gallery.read_with(cx, |gallery, _| assert_eq!(gallery.page, Page::Select));
@@ -121,7 +124,7 @@ fn a_click_in_the_sidebar_shows_that_controls_page(cx: &mut TestAppContext) {
 #[gpui::test]
 fn the_sidebar_page_has_room_for_its_whole_sample(cx: &mut TestAppContext) {
     cx.update(gpui::init);
-    let (gallery, cx) = cx.add_window_view(|_, _| Gallery::new());
+    let (gallery, cx) = cx.add_window_view(Gallery::new);
     gallery.update(cx, |gallery, cx| {
         gallery.page = Page::Sidebar;
         cx.notify();
@@ -148,7 +151,7 @@ fn the_title_bar_chooses_the_platform_and_the_theme(cx: &mut TestAppContext) {
     });
     let (_, cx) = cx.add_window_view(|window, cx| {
         apply_theme(ThemeMode::Light, Some(window), cx);
-        Gallery::new()
+        Gallery::new(window, cx)
     });
     draw(cx);
 
