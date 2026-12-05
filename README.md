@@ -8,7 +8,7 @@ the system's own widgets.
 | Control | Reference |
 |---|---|
 | `Breadcrumb` | [reference/breadcrumb.md](reference/breadcrumb.md) |
-| `Button` | [reference/button.md](reference/button.md), its tooltip in [reference/tooltip.md](reference/tooltip.md) |
+| `Button` | [reference/button.md](reference/button.md) |
 | `Checkbox` | [reference/checkbox.md](reference/checkbox.md) |
 | `Progress` | [reference/progress.md](reference/progress.md) |
 | `Radio`, `RadioGroup` | [reference/radio.md](reference/radio.md) |
@@ -17,6 +17,7 @@ the system's own widgets.
 | `Slider` | [reference/slider.md](reference/slider.md) |
 | `Spinner` | [reference/spinner.md](reference/spinner.md) |
 | `Switch` | [reference/switch.md](reference/switch.md) |
+| `Tooltip` | [reference/tooltip.md](reference/tooltip.md) |
 
 Only Linux x86_64 has been looked at by hand. CI, which compiles and tests the library
 on Linux, Windows and macOS, each on x86_64 and Arm64, is switched off for now. The macOS values are estimates:
@@ -171,6 +172,20 @@ Switch::new("wifi")
     .label("Wi-Fi")
     .checked(true)
     .on_change(|checked, _, _| {});
+```
+
+The controls have a `tooltip` method. For an element of the application's own,
+`native_tooltip` places the tooltip by that element, and `Tooltip::build` takes the place
+of that of GPUI Kit's `Tooltip`, below or above the pointer:
+
+```rust
+use gpui::prelude::*;
+use gpui_kit_native_skin::{Tooltip, TooltipExt as _};
+
+gpui::div().id("add").native_tooltip("Add");
+gpui::div()
+    .id("remove")
+    .tooltip(|window, cx| Tooltip::new("Remove").build(window, cx));
 ```
 
 Each control takes the skin of the system it runs on. `set_skin` chooses another for

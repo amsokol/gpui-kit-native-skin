@@ -14,7 +14,7 @@
 //!
 //! The controls are drawn, not the system's own widgets: [`Breadcrumb`], [`Button`],
 //! [`Checkbox`], [`Progress`], [`Radio`] in a [`RadioGroup`], [`Select`], [`Sidebar`],
-//! [`Slider`], [`Spinner`] and [`Switch`].
+//! [`Slider`], [`Spinner`], [`Switch`] and [`Tooltip`].
 
 // A skin left out leaves behind the helpers, values, imports and parameters that it alone
 // used. The build with every skin, the default one, still reports them.
@@ -73,3 +73,4 @@ pub use skin::{Skin, set_adwaita_text_size, set_skin, skin};
 pub use slider::Slider;
 pub use spinner::Spinner;
 pub use switch::Switch;
+pub use tooltip::{Tooltip, TooltipExt};

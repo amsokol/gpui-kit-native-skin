@@ -5,11 +5,10 @@ mod look;
 #[cfg(test)]
 mod tests;
 
-use std::cell::OnceCell;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use gpui::base::{ElementExt as _, Radio as BaseRadio, RadioGroup as BaseRadioGroup};
+use gpui::base::{Radio as BaseRadio, RadioGroup as BaseRadioGroup};
 use gpui::prelude::*;
 use gpui::{
     App, Axis, BoxShadow, ElementId, FontWeight, SharedString, Stateful, StyleRefinement, Window,
@@ -20,7 +19,7 @@ use self::look::{RadioLook, radio_look};
 use crate::Skin;
 use crate::draw::{GROUP, focus_rings, palette, ring_around};
 use crate::skin::text_size;
-use crate::tooltip::{Control, tooltip};
+use crate::tooltip::{Tooltip, TooltipExt as _};
 
 /// How tests find the circle.
 const CIRCLE_SELECTOR: &str = "native-skin-radio-circle";
@@ -202,20 +201,7 @@ impl RenderOnce for Radio {
             radio = radio.on_change(move |next, _, window, cx| handler(&next, window, cx));
         }
         if let Some(text) = self.tooltip {
-            // The radio button as this frame draws it, for its tooltip.
-            let control = Rc::new(OnceCell::new());
-            let drawn = control.clone();
-            radio = radio
-                .on_prepaint(move |bounds, window, _| {
-                    drawn.get_or_init(|| Control {
-                        bounds,
-                        font: window.text_style().font_family,
-                    });
-                })
-                .tooltip(move |window, cx| {
-                    let control = control.get().cloned().unwrap_or_default();
-                    tooltip(skin, text.clone(), control, window, cx)
-                });
+            radio = radio.native_tooltip(Tooltip::new(text).skin(skin));
         }
         radio.style().refine(&self.style);
 

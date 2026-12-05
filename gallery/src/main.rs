@@ -29,7 +29,7 @@ use gpui::prelude::*;
 use gpui::*;
 use gpui_kit_native_skin::{
     Breadcrumb, BreadcrumbItem, Button, Checkbox, Progress, Radio, RadioGroup, Select, Sidebar,
-    Skin, Slider, Spinner, Switch, set_skin, skin,
+    Skin, Slider, Spinner, Switch, Tooltip, TooltipExt as _, set_skin, skin,
 };
 use gpui_rsx::{rsx, rsx_listener};
 
@@ -46,7 +46,7 @@ const SIDEBAR_WIDTH: f32 = 200.;
 /// The path of the Breadcrumb page, from its root.
 const FOLDERS: [&str; 3] = ["Home", "Documents", "Reports"];
 
-const PAGES: [(Page, &str); 10] = [
+const PAGES: [(Page, &str); 11] = [
     (Page::Breadcrumb, "Breadcrumb"),
     (Page::Button, "Button"),
     (Page::Checkbox, "Checkbox"),
@@ -57,6 +57,7 @@ const PAGES: [(Page, &str); 10] = [
     (Page::Slider, "Slider"),
     (Page::Spinner, "Spinner"),
     (Page::Switch, "Switch"),
+    (Page::Tooltip, "Tooltip"),
 ];
 
 const FRUITS: [(Fruit, &str); 3] = [
@@ -95,6 +96,7 @@ enum Page {
     Slider,
     Spinner,
     Switch,
+    Tooltip,
 }
 
 struct Gallery {
@@ -451,6 +453,31 @@ fn spinners() -> Div {
     }
 }
 
+/// Tooltips of elements of the application's own: placed by the element, built as GPUI
+/// Kit's are, and on a high element, where GNOME's goes by the pointer.
+fn tooltips(cx: &App) -> Div {
+    let border = cx.theme().border;
+    rsx! {
+        <div class="flex items-center" gap_6>
+            {gpui::div().id("placed").child("Hover me").native_tooltip("Placed by the element")}
+            {gpui::div()
+                .id("built")
+                .child("Built as in GPUI Kit")
+                .tooltip(|window, cx| Tooltip::new("Placed by the pointer").build(window, cx))}
+            {gpui::div()
+                .id("high")
+                .flex()
+                .items_center()
+                .justify_center()
+                .size(px(100.))
+                .border_1()
+                .border_color(border)
+                .child("High")
+                .native_tooltip("By the pointer on GNOME")}
+        </div>
+    }
+}
+
 /// The chosen control's page.
 fn page(gallery: &Gallery, cx: &mut Context<Gallery>) -> Div {
     let shown = gallery.page;
@@ -470,6 +497,7 @@ fn page(gallery: &Gallery, cx: &mut Context<Gallery>) -> Div {
         Page::Slider => section("Slider", sliders(gallery.volume, gallery.brightness, cx)),
         Page::Spinner => section("Spinner", spinners()),
         Page::Switch => section("Switch", switches(gallery.wifi, gallery.quiet, cx)),
+        Page::Tooltip => section("Tooltip", tooltips(cx)),
     };
     rsx! {
         <div class="flex-1 flex flex-col" p_4

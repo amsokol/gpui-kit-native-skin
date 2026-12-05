@@ -3,10 +3,9 @@
 #[cfg(test)]
 mod tests;
 
-use std::cell::OnceCell;
 use std::rc::Rc;
 
-use gpui::base::{Button as BaseButton, ElementExt as _};
+use gpui::base::Button as BaseButton;
 use gpui::component::{Icon, IconName, Sizable as _};
 use gpui::prelude::*;
 use gpui::{App, ClickEvent, ElementId, SharedString, StyleRefinement, Window, px};
@@ -15,7 +14,7 @@ use crate::Skin;
 use crate::draw::{GROUP, edge_line, focus_rings, palette, surface};
 use crate::look::{Look, look};
 use crate::skin::text_size;
-use crate::tooltip::{Control, tooltip};
+use crate::tooltip::{Tooltip, TooltipExt as _};
 
 type ClickHandler = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
@@ -193,20 +192,7 @@ impl RenderOnce for Button {
             button = button.on_click(move |event, window, cx| handler(event, window, cx));
         }
         if let Some(text) = self.tooltip {
-            // The button as this frame draws it, for its tooltip.
-            let control = Rc::new(OnceCell::new());
-            let drawn = control.clone();
-            button = button
-                .on_prepaint(move |bounds, window, _| {
-                    drawn.get_or_init(|| Control {
-                        bounds,
-                        font: window.text_style().font_family,
-                    });
-                })
-                .tooltip(move |window, cx| {
-                    let control = control.get().cloned().unwrap_or_default();
-                    tooltip(skin, text.clone(), control, window, cx)
-                });
+            button = button.native_tooltip(Tooltip::new(text).skin(skin));
         }
         button.style().refine(&self.style);
 

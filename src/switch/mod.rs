@@ -4,10 +4,9 @@ pub(crate) mod look;
 #[cfg(test)]
 mod tests;
 
-use std::cell::OnceCell;
 use std::rc::Rc;
 
-use gpui::base::{ElementExt as _, Switch as BaseSwitch, SwitchTrack, spring};
+use gpui::base::{Switch as BaseSwitch, SwitchTrack, spring};
 use gpui::component::ActiveTheme as _;
 use gpui::prelude::*;
 use gpui::{
@@ -18,7 +17,7 @@ use self::look::{SwitchLook, SwitchPaint, SwitchStates, Thumb, switch_look};
 use crate::Skin;
 use crate::draw::{GROUP, focus_rings, palette, ring_around};
 use crate::skin::text_size;
-use crate::tooltip::{Control, tooltip};
+use crate::tooltip::{Tooltip, TooltipExt as _};
 
 /// How tests find the track.
 const TRACK_SELECTOR: &str = "native-skin-switch-track";
@@ -177,20 +176,7 @@ impl RenderOnce for Switch {
             switch = switch.on_change(move |next, _, window, cx| handler(&next, window, cx));
         }
         if let Some(text) = self.tooltip {
-            // The switch as this frame draws it, for its tooltip.
-            let control = Rc::new(OnceCell::new());
-            let drawn = control.clone();
-            switch = switch
-                .on_prepaint(move |bounds, window, _| {
-                    drawn.get_or_init(|| Control {
-                        bounds,
-                        font: window.text_style().font_family,
-                    });
-                })
-                .tooltip(move |window, cx| {
-                    let control = control.get().cloned().unwrap_or_default();
-                    tooltip(skin, text.clone(), control, window, cx)
-                });
+            switch = switch.native_tooltip(Tooltip::new(text).skin(skin));
         }
         switch.style().refine(&self.style);
 

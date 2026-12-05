@@ -6,6 +6,11 @@ everything is under "Unreleased".
 
 ## Unreleased
 
+### Changed
+
+- The tooltips of GNOME go below the pointer on a control higher than 48 px, and stay
+  within 32 px of it along a wide one, as GTK places them.
+
 ### Fixed
 
 - `Select`: Tab and Shift+Tab from the open list went to the first and the last control of
@@ -38,6 +43,8 @@ everything is under "Unreleased".
   an indeterminate state that moves.
 - `Spinner`, drawn as the spinning progress indicator of macOS, the `ProgressRing` of
   Windows 11 and the spinner of GNOME, in a size and color of the skin or of its own.
+- `Tooltip` and `TooltipExt::native_tooltip`, the tooltip of the controls for any element
+  with an id. `Tooltip::build` takes the place of that of GPUI Kit's `Tooltip`.
 - `Skin`, `skin` and `set_skin`: the system's skin by default, or one chosen for all
   controls.
 - `set_adwaita_text_size`: the application gives the GNOME skin the size of the user's

@@ -1,11 +1,12 @@
 # Tooltip: how each system draws it
 
-macOS calls it a help tag, Windows and GNOME a tooltip. Here it is the text of
-`Button::tooltip`.
+macOS calls it a help tag, Windows and GNOME a tooltip. Here it is the text of the
+`tooltip` method of a control, of `TooltipExt::native_tooltip` and of `Tooltip::build`.
 
-Checked on 2026-12-05, against libadwaita 1.10.0, GTK 4.20.0, WinUI
-`winui3/release/2.7.0` and the Apple pages as they were that day. The values below are
-the ones in `src/tooltip/look.rs`: change them together.
+Checked on 2026-12-05, against libadwaita 1.10.0, GTK 4.20.0,
+gsettings-desktop-schemas 49.0, WinUI `winui3/release/2.7.0` and the Apple pages as they
+were that day. The values below are the ones in `src/tooltip/look.rs`: change them
+together.
 
 ## macOS
 
@@ -64,6 +65,8 @@ Sources:
   and the place.
 - [`gtktooltipwindow.ui`](https://github.com/GNOME/gtk/blob/4.20.0/gtk/ui/gtktooltipwindow.ui):
   the text wraps, 50 characters at most.
+- [`org.gnome.desktop.interface`](https://github.com/GNOME/gsettings-desktop-schemas/blob/49.0/schemas/org.gnome.desktop.interface.gschema.xml.in):
+  the pointer is 24 px by default (`cursor-size`).
 
 | Part | Value |
 |---|---|
@@ -73,12 +76,17 @@ Sources:
 | Width | the text wraps past 50 characters |
 | Delay | 500 ms; 60 ms for the next one while one was just shown |
 | Place | below the control grown by 4 px, centered; above it without room |
+| Along a wide control | the middle of the tooltip is at most 32 px from the pointer |
+| On a high control | higher than 48 px: below a 24 px square that starts 4 px left of and above the pointer |
 
 Not as in the system:
 
 - The next tooltip waits 500 ms like the first.
-- GTK keeps the tooltip within 32 px of the pointer along a wide control, and places it
-  by the pointer for a control higher than 56 px. Here it is centered on the control.
+- GTK reads the size of the pointer from the system. Here it is the default, 24 px.
+- `Tooltip::build` is not told which element it is for, so its tooltip goes by the
+  pointer, as on a high control.
+- `native_tooltip` on an element that scrolls its own content takes the element's bounds
+  shifted by the scroll, and the tooltip goes with them.
 - GTK counts the 50 characters by the font's average width. Here a character is half of
   the text size, an estimate.
 
@@ -88,5 +96,7 @@ Not as in the system:
   press, a scroll or the pointer leaving. For macOS and Windows no source for their
   delay was found.
 - A tooltip stays inside the window; the systems' may reach past it.
+- `Tooltip::build` takes the theme's font; the tooltips of the controls and of
+  `native_tooltip` take the font of the text around their element.
 - It appears at once; Windows fades it in.
 - The keyboard focus shows none; Windows shows it.

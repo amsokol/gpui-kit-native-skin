@@ -4,10 +4,9 @@ pub(crate) mod look;
 #[cfg(test)]
 mod tests;
 
-use std::cell::OnceCell;
 use std::rc::Rc;
 
-use gpui::base::{Checkbox as BaseCheckbox, CheckboxState, ElementExt as _};
+use gpui::base::{Checkbox as BaseCheckbox, CheckboxState};
 use gpui::prelude::*;
 use gpui::{
     App, BoxShadow, ElementId, FontWeight, SharedString, Stateful, StyleRefinement, Window, div,
@@ -18,7 +17,7 @@ use self::look::{CheckboxLook, checkbox_look};
 use crate::Skin;
 use crate::draw::{GROUP, focus_rings, palette, ring_around};
 use crate::skin::text_size;
-use crate::tooltip::{Control, tooltip};
+use crate::tooltip::{Tooltip, TooltipExt as _};
 
 /// How tests find the box.
 const BOX_SELECTOR: &str = "native-skin-checkbox-box";
@@ -194,20 +193,7 @@ impl RenderOnce for Checkbox {
             });
         }
         if let Some(text) = self.tooltip {
-            // The check box as this frame draws it, for its tooltip.
-            let control = Rc::new(OnceCell::new());
-            let drawn = control.clone();
-            checkbox = checkbox
-                .on_prepaint(move |bounds, window, _| {
-                    drawn.get_or_init(|| Control {
-                        bounds,
-                        font: window.text_style().font_family,
-                    });
-                })
-                .tooltip(move |window, cx| {
-                    let control = control.get().cloned().unwrap_or_default();
-                    tooltip(skin, text.clone(), control, window, cx)
-                });
+            checkbox = checkbox.native_tooltip(Tooltip::new(text).skin(skin));
         }
         checkbox.style().refine(&self.style);
 
