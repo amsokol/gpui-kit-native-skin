@@ -4,12 +4,14 @@ use std::{cell::Cell, rc::Rc};
 
 use gpui::component::{ActiveTheme as _, IconName};
 use gpui::{
-    Context, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke, Modifiers, ParentElement as _,
-    Render, Styled as _, TestAppContext, VisualTestContext, Window, div, point, px,
+    Context, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke, Modifiers, MouseButton,
+    ParentElement as _, Render, Styled as _, TestAppContext, VisualTestContext, Window, div, point,
+    px,
 };
 
 use super::Button;
-use crate::draw::FOCUS_RING_SELECTOR;
+use crate::draw::{FOCUS_RING_SELECTOR, palette};
+use crate::look::look;
 use crate::{Skin, set_adwaita_text_size, set_skin};
 
 struct Harness {
@@ -123,4 +125,34 @@ fn the_look_follows_the_theme_and_the_skins(cx: &mut TestAppContext) {
         // Windows keeps its own size.
         assert_eq!(own.look(cx).metrics.text_size, 14.);
     });
+}
+
+#[gpui::test]
+fn the_second_line_of_windows_goes_while_the_button_is_pressed(cx: &mut TestAppContext) {
+    let (cx, _) = open(cx, false);
+    cx.update(|window, cx| {
+        set_skin(cx, Skin::Windows);
+        window.refresh();
+    });
+    draw(cx);
+    let line = cx.update(|_, cx| look(Skin::Windows, false, palette(cx)).edge);
+    let (_, line) = line.unwrap();
+    let painted = |cx: &mut VisualTestContext| {
+        cx.update(|window, _| {
+            window
+                .painted_quads()
+                .iter()
+                .any(|quad| quad.border_color == line)
+        })
+    };
+    let at = point(px(10.), px(10.));
+    cx.simulate_mouse_move(at, None, Modifiers::default());
+    draw(cx);
+    assert!(painted(cx));
+    cx.simulate_mouse_down(at, MouseButton::Left, Modifiers::default());
+    draw(cx);
+    assert!(!painted(cx));
+    cx.simulate_mouse_up(at, MouseButton::Left, Modifiers::default());
+    draw(cx);
+    assert!(painted(cx));
 }

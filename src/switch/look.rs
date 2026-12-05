@@ -4,6 +4,7 @@
 use gpui::{FontWeight, Hsla, transparent_black};
 
 use crate::Skin;
+use crate::glass::GlassKnob;
 use crate::look::{
     DISABLED_OPACITY, FocusArea, FocusRing, Palette, argb, black, faded_on_top, look, solid, white,
 };
@@ -55,6 +56,8 @@ pub(crate) struct SwitchLook {
     pub(crate) off: SwitchStates,
     pub(crate) on: SwitchStates,
     pub(crate) thumb_shadow: Option<ThumbShadow>,
+    /// What the thumb turns into while pressed, in place of `thumb_pressed`.
+    pub(crate) glass: Option<GlassKnob>,
     /// Between the track and the label.
     pub(crate) gap: f32,
     pub(crate) text_size: f32,
@@ -74,6 +77,12 @@ impl SwitchLook {
     pub(crate) fn thumb_left(&self, thumb: Thumb, position: f32) -> f32 {
         let inset = (self.height - thumb.height) / 2.;
         inset + position * (self.width - 2. * inset - thumb.width)
+    }
+
+    /// The same for the glass, which stands around the center of the thumb at rest and is
+    /// larger than the track is high.
+    pub(crate) fn glass_left(&self, glass: GlassKnob, position: f32) -> f32 {
+        self.thumb_left(self.thumb, position) + (self.thumb.width - glass.width) / 2.
     }
 }
 
@@ -159,6 +168,7 @@ fn mac(palette: Palette) -> SwitchLook {
             offset_y: 3.,
             blur: 36.,
         }),
+        glass: Some(GlassKnob::new(dark, 50., 31.)),
         gap: 8.,
         text_size: 13.,
         text_weight: FontWeight::MEDIUM,
@@ -232,6 +242,7 @@ fn windows(palette: Palette) -> SwitchLook {
         off,
         on,
         thumb_shadow: None,
+        glass: None,
         gap: 12.,
         text_size: 14.,
         text_weight: FontWeight::NORMAL,
@@ -292,6 +303,7 @@ fn adwaita(palette: Palette) -> SwitchLook {
             offset_y: 2.,
             blur: 4.,
         }),
+        glass: None,
         gap: 12.,
         // 11 pt, GNOME's default.
         text_size: 14.67,
@@ -348,6 +360,18 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn the_glass_of_the_mac_stands_around_the_center_of_the_thumb() {
+        let glasses = SKINS.map(|skin| switch_look(skin, palette(false)).glass.is_some());
+        assert_eq!(glasses, [true, false, false]);
+        let look = switch_look(Skin::Mac, palette(false));
+        let glass = look.glass.unwrap();
+        assert_eq!((glass.width, glass.height), (50., 31.));
+        // As in the kit, off and on.
+        assert!((look.glass_left(glass, 0.) + 7.).abs() < f32::EPSILON);
+        assert!((look.glass_left(glass, 1.) - 11.).abs() < f32::EPSILON);
     }
 
     #[test]

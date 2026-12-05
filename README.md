@@ -22,7 +22,29 @@ the system's own widgets.
 Only Linux x86_64 has been looked at by hand. CI, which compiles and tests the library
 on Linux, Windows and macOS, each on x86_64 and Arm64, is switched off for now. The Mac
 skin shows macOS 27, with the values of Apple's UI kit for it, and has not been compared
-with a Mac. Its Liquid Glass is not drawn yet.
+with a Mac. Its Liquid Glass is imitated, as GPUI can't blur what lies under an element:
+the pressed thumbs of `Switch` and `Slider` are clear, with light and a rim, and the
+list of `Select` has the light on an opaque background.
+
+## Features
+
+Each platform's skin is a Cargo feature. All three are on by default:
+
+| Feature | Skin | Its `Skin` variant |
+|---|---|---|
+| `macos` | macOS 27 | `Skin::Mac` |
+| `windows` | Windows 11 | `Skin::Windows` |
+| `adwaita` | GNOME (Adwaita) | `Skin::Adwaita` |
+
+To build only some of them, turn the default features off and name the ones wanted:
+
+```toml
+gpui-kit-native-skin = { git = "…", rev = "…", default-features = false, features = ["adwaita"] }
+```
+
+A skin left out is not built, and `Skin` lacks its variant. Where the system's own skin
+is left out, controls take the first that is built of GNOME's, Windows' and the Mac's.
+At least one feature is needed.
 
 ## Use
 
@@ -34,17 +56,6 @@ gpui-kit-native-skin = { git = "https://github.com/amsokol/gpui-kit-native-skin"
 ```
 
 Call `gpui::init` first.
-
-Each skin is a feature: `macos`, `windows` and `adwaita`, all on by default. To build
-only some of them, turn the default ones off:
-
-```toml
-gpui-kit-native-skin = { git = "…", rev = "…", default-features = false, features = ["adwaita"] }
-```
-
-A skin left out is not built, and `Skin` lacks its variant. Where the system's own skin
-is left out, controls take the first that is built of GNOME's, Windows' and the Mac's.
-At least one feature is needed.
 
 The library holds controls only. It reads nothing from the system and sets up no
 window: the controls take what the application's window gives them.

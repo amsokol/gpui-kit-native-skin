@@ -33,10 +33,37 @@ Estimates, which the kit doesn't give:
 - Disabled: the control at 50% over the window. The kit draws its disabled switch as the
   one at rest.
 
+### Liquid Glass
+
+While the mouse is pressed on the switch, the thumb is a piece of glass of 50 by 31 px
+around the center it had at rest. The slider's thumb is the same glass, at its size.
+GPUI can neither blur nor bend what lies under an element, and has no blend modes, so
+the glass is imitated (`src/glass.rs`):
+
+| Layer of the kit | Here |
+|---|---|
+| Glass: distortion 0.12, chromatic aberration 0.4, depth 0.4 | not drawn: the knob is clear |
+| Inner shadows, plus lighter `#666666`, 0 ±4, blur 0.5, spread -4 | white 40% |
+| Inner shadows, plus lighter `#171717`, 0 ±1, spread -0.25 | white 9% |
+| Inner shadow, plus darker `#f2f2f2`, 0 20, blur 20, spread -20 | black 5% |
+| Inner shadows, plus lighter `#333333`, 0 ±40, blur 10, spread -40 | white 20% |
+| Rim outside, 1 px, plus darker `#d9d9d9`; dark black 20% | black 15%; dark black 20% |
+| Rim outside, 0.5 px, white 45% (light only) | the same, over the first |
+| Shadow: a line of 1 px, blur 3, 9 px lower (slider: 7 px, at 50%) | not drawn (below) |
+
+A plus-lighter gray is taken as white of that share, and a plus-darker gray as black of
+what it lacks to white: estimates, close where the share is small.
+
+The kit shows the glass in its pressed state only. When the system lets go of it, and
+whether the keyboard shows it, was not found: here it shows while the mouse is down, and
+the white thumb then slides to its place.
+
+Neither glass has a shadow (the owner): seen sharp through clear glass, it looked like a
+second knob.
+
 Not as in the system:
 
-- Pressed, the system's thumb turns into a larger piece of Liquid Glass (50 by 31 px).
-  It is not drawn yet.
+- The glass bends and blurs nothing, and does not move like a drop.
 - The disabled thumb takes the color it would have over the window's background. On another
   surface it is a little off.
 - The thumb cannot be dragged.

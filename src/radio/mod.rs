@@ -17,7 +17,7 @@ use gpui::{
 
 use self::look::{RadioLook, radio_look};
 use crate::Skin;
-use crate::draw::{GROUP, focus_rings, palette, ring_around};
+use crate::draw::{GROUP, focus_rings, palette, ring_around, while_pressed};
 use crate::skin::text_size;
 use crate::tooltip::{Tooltip, TooltipExt as _};
 
@@ -298,13 +298,13 @@ fn dot(look: &RadioLook, disabled: bool) -> impl IntoElement + use<> {
 
 /// The dot that shows only while an empty circle is pressed.
 fn pressed_empty_dot(size: f32, color: gpui::Hsla) -> impl IntoElement {
-    div()
+    let dot = div()
         .id("pressed-dot")
         .flex_shrink_0()
         .size(px(size))
         .rounded_full()
-        .bg(transparent_black())
-        .group_active(GROUP, move |style| style.bg(color))
+        .bg(transparent_black());
+    while_pressed(dot, move |style| style.bg(color))
 }
 
 /// Asks for one more frame when the group is new, or a button of it has changed whether

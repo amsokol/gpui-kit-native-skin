@@ -51,6 +51,7 @@ mod breadcrumb;
 mod button;
 mod checkbox;
 mod draw;
+mod glass;
 mod look;
 mod progress;
 mod radio;

@@ -9,8 +9,9 @@ use gpui::{
     TestAppContext, VisualTestContext, Window, div, point, px,
 };
 
+use super::look::slider_look;
 use super::{CONTROL_SELECTOR, DOT_SELECTOR, FILL_SELECTOR, Slider, THUMB_SELECTOR};
-use crate::draw::FOCUS_RING_SELECTOR;
+use crate::draw::{FOCUS_RING_SELECTOR, palette};
 use crate::{Button, Skin, set_skin};
 
 /// Each skin, with how far its thumb's center stays from the sides of the control.
@@ -338,6 +339,41 @@ fn each_skin_has_a_height_and_a_thumb_of_its_own(cx: &mut TestAppContext) {
             skin == Skin::Windows
         );
     }
+}
+
+/// Whether the outer line of the Mac's glass is painted.
+fn rim_painted(cx: &mut VisualTestContext) -> bool {
+    cx.update(|window, cx| {
+        let color = slider_look(Skin::Mac, palette(cx))
+            .glass
+            .and_then(|glass| glass.rim.into_iter().flatten().next())
+            .map(|(color, _)| color)
+            .unwrap();
+        window
+            .painted_quads()
+            .iter()
+            .any(|quad| quad.border_color == color)
+    })
+}
+
+#[gpui::test]
+fn the_pressed_thumb_of_the_mac_is_glass(cx: &mut TestAppContext) {
+    let (_, cx, _) = open_window(cx, Skin::Mac);
+    let at_rest = bounds(cx, THUMB_SELECTOR);
+    assert!(!rim_painted(cx));
+    cx.simulate_mouse_down(at_rest.center(), MouseButton::Left, Modifiers::default());
+    draw(cx);
+    assert!(rim_painted(cx));
+    let glass = bounds(cx, THUMB_SELECTOR);
+    assert_eq!((glass.size.width, glass.size.height), (px(25.), px(20.)));
+    // Layout rounds to whole pixels of the screen.
+    assert!((glass.center().x - at_rest.center().x).abs() <= px(0.5));
+    assert_eq!(glass.center().y, at_rest.center().y);
+
+    cx.simulate_mouse_up(at_rest.center(), MouseButton::Left, Modifiers::default());
+    draw(cx);
+    assert_eq!(bounds(cx, THUMB_SELECTOR).size, at_rest.size);
+    assert!(!rim_painted(cx));
 }
 
 #[gpui::test]

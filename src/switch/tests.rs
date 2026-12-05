@@ -8,8 +8,9 @@ use gpui::{
     px,
 };
 
+use super::look::switch_look;
 use super::{LABEL_SELECTOR, Switch, THUMB_SELECTOR, TRACK_SELECTOR};
-use crate::draw::FOCUS_RING_SELECTOR;
+use crate::draw::{FOCUS_RING_SELECTOR, palette};
 use crate::{Button, Skin, set_skin};
 
 const SKINS: [Skin; 3] = [Skin::Mac, Skin::Windows, Skin::Adwaita];
@@ -198,6 +199,46 @@ fn the_windows_thumb_grows_under_the_pointer_and_when_pressed(cx: &mut TestAppCo
         MouseButton::Left,
         Modifiers::default(),
     );
+}
+
+/// Whether a line of the glass's rim is painted.
+fn rim_painted(cx: &mut VisualTestContext, skin: Skin) -> bool {
+    cx.update(|window, cx| {
+        let color = switch_look(skin, palette(cx))
+            .glass
+            .and_then(|glass| glass.rim.into_iter().flatten().next())
+            .map(|(color, _)| color)
+            .unwrap();
+        window
+            .painted_quads()
+            .iter()
+            .any(|quad| quad.border_color == color)
+    })
+}
+
+#[gpui::test]
+fn the_pressed_thumb_of_the_mac_is_glass(cx: &mut TestAppContext) {
+    let (_, cx, _) = open_window(cx, Skin::Mac, false);
+    assert!(!rim_painted(cx, Skin::Mac));
+    let at = cx.debug_bounds(TRACK_SELECTOR).unwrap().center();
+    cx.simulate_mouse_down(at, MouseButton::Left, Modifiers::default());
+    draw(cx);
+    // 50 wide around the center of the thumb of 32 that stood 2 px in.
+    assert_eq!(thumb(cx), (-7., 50.));
+    let glass = cx.debug_bounds(THUMB_SELECTOR).unwrap();
+    let track = cx.debug_bounds(TRACK_SELECTOR).unwrap();
+    assert_eq!(glass.size.height, px(31.));
+    assert_eq!(glass.center().y, track.center().y);
+    assert!(rim_painted(cx, Skin::Mac));
+
+    cx.simulate_mouse_up(
+        point(px(300.), px(300.)),
+        MouseButton::Left,
+        Modifiers::default(),
+    );
+    draw(cx);
+    assert_eq!(thumb(cx), (2., 32.));
+    assert!(!rim_painted(cx, Skin::Mac));
 }
 
 #[gpui::test]

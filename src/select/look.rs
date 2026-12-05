@@ -5,6 +5,7 @@ use gpui::component::IconName;
 use gpui::{BoxShadow, FontWeight, Hsla, point, px, transparent_black};
 
 use crate::Skin;
+use crate::glass::inset;
 use crate::look::{Look, Palette, argb, black, look, solid, white};
 
 /// The closed face of a select: a standard button with an arrow.
@@ -165,14 +166,19 @@ fn row(background: Hsla, foreground: Hsla) -> RowPaint {
     }
 }
 
-/// The values of Apple's macOS 27 UI kit; the list's background stands in for its glass
-/// (`reference/select.md`).
+/// The values of Apple's macOS 27 UI kit; of its glass the list has the light inside, and
+/// an opaque background in place of the rest (`reference/select.md`).
 #[cfg(feature = "macos")]
 fn mac(palette: Palette) -> MenuLook {
-    let (background, text, ring) = if palette.dark {
-        (solid(0x002c_2c2e), white(0.96), black(0.8))
+    let (background, text, ring, glow) = if palette.dark {
+        (solid(0x002c_2c2e), white(0.96), black(0.8), white(0.16))
     } else {
-        (solid(0x00f6_f6f6), solid(0x0036_3636), black(0.2))
+        (
+            solid(0x00f6_f6f6),
+            solid(0x0036_3636),
+            black(0.2),
+            white(0.06),
+        )
     };
     let plain = row(transparent_black(), text);
     MenuLook {
@@ -181,7 +187,16 @@ fn mac(palette: Palette) -> MenuLook {
         radius: 12.,
         padding_x: 5.,
         padding_y: 5.,
-        shadows: vec![shadow(black(0.3), 4., 24., 0.), shadow(ring, 0., 0., 0.5)],
+        shadows: vec![
+            shadow(black(0.3), 4., 24., 0.),
+            shadow(ring, 0., 0., 0.5),
+            // The light of the glass.
+            inset(white(0.05), -4., 8., -4.),
+            inset(white(0.05), 4., 8., -4.),
+            inset(white(0.15), -0.5, 0., 0.),
+            inset(white(0.15), 0.5, 0., 0.),
+            inset(glow, 0., 0., 1.),
+        ],
         row_height: 24.,
         row_spacing: 0.,
         row_radius: 8.,
@@ -327,6 +342,17 @@ mod tests {
                 let menu = menu_look(skin, palette(dark));
                 assert_ne!(menu.highlighted, menu.row, "{skin:?} {dark}");
             }
+        }
+    }
+
+    #[test]
+    fn only_the_list_of_the_mac_has_light_inside() {
+        for dark in [false, true] {
+            let lights = SKINS.map(|skin| {
+                let menu = menu_look(skin, palette(dark));
+                menu.shadows.iter().filter(|shadow| shadow.inset).count()
+            });
+            assert_eq!(lights, [5, 0, 0]);
         }
     }
 

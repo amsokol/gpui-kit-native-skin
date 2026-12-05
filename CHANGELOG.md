@@ -15,6 +15,8 @@ everything is under "Unreleased".
   is gray, with a ring for the keyboard. The list of a `Select` has a new shape, the
   progress bar is 10 px high and fades toward its back while it moves, and the tooltip
   has square corners. `Breadcrumb` is as before: the kit has none.
+- The Mac skin imitates Liquid Glass where macOS 27 has it: the thumbs of the switch and
+  the slider are clear glass while pressed, and the list of a `Select` has its light.
 - The tooltips of GNOME go below the pointer on a control higher than 48 px, and stay
   within 32 px of it along a wide one, as GTK places them.
 
@@ -22,6 +24,9 @@ everything is under "Unreleased".
 
 - `Select`: Tab and Shift+Tab from the open list went to the first and the last control of
   the window, not to the select's neighbors.
+- Windows' skin: the second border line of `Button` and `Select` goes while they are
+  pressed. It stayed.
+- Windows' skin: an empty radio button shows its dot while pressed. It showed none.
 
 ### Added
 

@@ -9,11 +9,15 @@ use std::rc::Rc;
 use gpui::base::{Switch as BaseSwitch, SwitchTrack, spring};
 use gpui::component::ActiveTheme as _;
 use gpui::prelude::*;
-use gpui::{App, BoxShadow, ElementId, SharedString, StyleRefinement, Window, div, point, px};
+use gpui::{
+    App, BoxShadow, ElementId, SharedString, StyleRefinement, Window, div, point, px,
+    transparent_black,
+};
 
 use self::look::{SwitchLook, SwitchPaint, SwitchStates, Thumb, switch_look};
 use crate::Skin;
-use crate::draw::{GROUP, focus_rings, palette, ring_around};
+use crate::draw::{GROUP, focus_rings, palette, ring_around, while_pressed};
+use crate::glass::glass;
 use crate::skin::text_size;
 use crate::tooltip::{Tooltip, TooltipExt as _};
 
@@ -257,7 +261,19 @@ fn thumb(
     };
     let (width, height, left, top) = place(look.thumb);
     let hover = place(look.thumb_hover);
-    let pressed = place(look.thumb_pressed);
+    // The glass takes the place of the pressed thumb, around the center at rest.
+    let knob = look.glass.filter(|_| !disabled);
+    let pressed = knob.map_or_else(
+        || place(look.thumb_pressed),
+        |knob| {
+            (
+                px(knob.width),
+                px(knob.height),
+                px(look.glass_left(knob, position) - look.border),
+                px((look.height - knob.height) / 2. - look.border),
+            )
+        },
+    );
     div()
         // Only an element with an id can follow a group's pressed state.
         .id("thumb")
@@ -290,12 +306,18 @@ fn thumb(
             })
             .group_active(GROUP, move |style| {
                 let (width, height, left, top) = pressed;
-                style
-                    .w(width)
-                    .h(height)
-                    .left(left)
-                    .top(top)
-                    .bg(states.pressed.thumb)
+                let style = style.w(width).h(height).left(left).top(top);
+                if knob.is_some() {
+                    style.bg(transparent_black()).shadow(Vec::new())
+                } else {
+                    style.bg(states.pressed.thumb)
+                }
             })
         })
+        .children(knob.map(|knob| {
+            // Clear until pressed, not hidden: a hidden element of GPUI never learns of
+            // the press.
+            let glass = glass(&knob).id("glass").opacity(0.);
+            while_pressed(glass, |style| style.opacity(1.))
+        }))
 }

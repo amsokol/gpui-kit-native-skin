@@ -20,6 +20,7 @@ use gpui::{
 use self::look::{SliderLook, SliderPaint, slider_look};
 use crate::Skin;
 use crate::draw::{GROUP, focus_rings, palette, ring_around};
+use crate::glass::glass;
 use crate::look::Side;
 
 /// The group of the thumb, which its dot follows under the pointer.
@@ -403,6 +404,12 @@ fn thumb(
 ) -> SliderThumb {
     let State { paint, .. } = state;
     let hover = look.states.hover;
+    // Pressed, the thumb of the Mac is clear glass of a size of its own.
+    let knob = look.glass.filter(|_| state.pressed);
+    let (width, height, radius) = knob
+        .map_or((look.thumb, look.thumb_height, look.thumb_radius), |knob| {
+            (knob.width, knob.height, knob.height / 2.)
+        });
     let mut shadows = vec![BoxShadow {
         color: paint.thumb_ring,
         offset: point(px(0.), px(0.)),
@@ -426,17 +433,17 @@ fn thumb(
         .debug_selector(|| THUMB_SELECTOR.to_owned())
         .group(THUMB_GROUP)
         .absolute()
-        .top(px((look.height - look.thumb_height) / 2.))
+        .top(px((look.height - height) / 2.))
         .inset_s(relative(position), cx)
-        .ms(px(-look.thumb / 2.), cx)
-        .w(px(look.thumb))
-        .h(px(look.thumb_height))
+        .ms(px(-width / 2.), cx)
+        .w(px(width))
+        .h(px(height))
         .flex()
         .items_center()
         .justify_center()
-        .rounded(px(look.thumb_radius))
-        .bg(paint.thumb)
-        .shadow(shadows)
+        .rounded(px(radius))
+        .when(knob.is_none(), |this| this.bg(paint.thumb).shadow(shadows))
+        .children(knob.map(|knob| glass(&knob)))
         .when_some(look.thumb_border, |this, border| {
             this.border_1().border_color(border.color)
         })

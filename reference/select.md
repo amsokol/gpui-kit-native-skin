@@ -25,11 +25,18 @@ Sources:
 | List colors | `#f6f6f6` with `#363636` text; dark `#2c2c2e` with white 96% |
 | Option | 24 px, radius 8, 13 px medium, a check before the chosen one |
 | Highlighted | accent, the theme's text color on it |
+| Light inside the list | white 5% 0 ±4 blur 8 spread -4; white 15% 0 ±0.5; a line of 1 px, white 6%, dark 16% |
+
+The system's menu is Liquid Glass. The kit fills it with `#e6e6e6` at 55% (dark `#5a5a5a`
+at 50%) over a blur of 20, with distortion 0.3 and depth 0.9. GPUI can't blur what lies
+under an element, and without a blur such a fill would show the window's text sharp
+under that of the list. So the background is opaque, an estimate, and of the glass the
+list has only the light inside: the kit's plus-lighter grays, taken as white of that
+share.
 
 Not as in the system:
 
-- The system's menu is Liquid Glass. Here it has an opaque background, an estimate; the
-  glass is not drawn yet.
+- The list's glass lets nothing through.
 - The closed button's chevron is the application's icon of 12 px, not Apple's symbol.
 
 ## Windows 11

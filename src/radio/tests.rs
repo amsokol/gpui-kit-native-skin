@@ -3,13 +3,14 @@
 use std::{cell::RefCell, rc::Rc};
 
 use gpui::{
-    Context, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke, Modifiers, MouseButton,
+    Background, Context, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke, Modifiers, MouseButton,
     ParentElement as _, Render, Styled as _, TestAppContext, VisualTestContext, Window, div, point,
     px,
 };
 
+use super::look::radio_look;
 use super::{CIRCLE_SELECTOR, DOT_SELECTOR, LABEL_SELECTOR, Radio, RadioGroup};
-use crate::draw::FOCUS_RING_SELECTOR;
+use crate::draw::{FOCUS_RING_SELECTOR, palette};
 use crate::{Button, Skin, set_skin};
 
 const SKINS: [Skin; 3] = [Skin::Mac, Skin::Windows, Skin::Adwaita];
@@ -211,6 +212,43 @@ fn each_skin_has_a_circle_and_a_dot_of_its_own_size(cx: &mut TestAppContext) {
         );
         assert_eq!(dot.center(), circle.center(), "{skin:?}");
     }
+}
+
+#[gpui::test]
+fn an_empty_circle_of_windows_shows_a_dot_while_pressed(cx: &mut TestAppContext) {
+    let (_, cx, _) = open_window(cx, Skin::Windows);
+    // The first button of the group, which none is chosen in.
+    let circle = cx.debug_bounds(CIRCLE_SELECTOR).unwrap();
+    let look = cx.update(|_, cx| radio_look(Skin::Windows, true, palette(cx)));
+    let size = look.pressed_empty_dot.unwrap();
+    let color = Background::from(look.circle.on.rest.mark);
+    // A quad of the dot's width and color within the circle.
+    let painted = |cx: &mut VisualTestContext| {
+        cx.update(|window, _| {
+            let scale = window.scale_factor();
+            window.painted_quads().iter().any(|quad| {
+                let left = quad.bounds.origin.x.as_f32() / scale;
+                let top = quad.bounds.origin.y.as_f32() / scale;
+                quad.background == color
+                    && (quad.bounds.size.width.as_f32() / scale - size).abs() <= 1.
+                    && circle.contains(&point(px(left + 1.), px(top + 1.)))
+            })
+        })
+    };
+    cx.simulate_mouse_move(circle.center(), None, Modifiers::default());
+    draw(cx);
+    assert!(!painted(cx));
+    cx.simulate_mouse_down(circle.center(), MouseButton::Left, Modifiers::default());
+    draw(cx);
+    assert!(painted(cx));
+    // Let go elsewhere, so that nothing is chosen.
+    cx.simulate_mouse_up(
+        point(px(300.), px(300.)),
+        MouseButton::Left,
+        Modifiers::default(),
+    );
+    draw(cx);
+    assert!(!painted(cx));
 }
 
 #[gpui::test]

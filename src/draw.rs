@@ -2,7 +2,7 @@
 
 use gpui::component::ActiveTheme as _;
 use gpui::prelude::*;
-use gpui::{App, Div, Hsla, Stateful, div, px};
+use gpui::{App, Div, Hsla, Stateful, StyleRefinement, div, px};
 
 use crate::look::{FocusArea, FocusRing, Look, Metrics, Paint, Palette, Side};
 
@@ -57,17 +57,28 @@ fn overlay(radius: f32, border: f32, outset: f32) -> Div {
         .rounded(px((radius + outset).max(0.)))
 }
 
+/// Gives `child` the style it has while its control is pressed. GPUI tells an element of
+/// the press only if it has a hitbox, which a style for the pointer gives it, even an empty
+/// one: `group_active` alone changes nothing.
+pub(crate) fn while_pressed(
+    child: Stateful<Div>,
+    style: impl FnOnce(StyleRefinement) -> StyleRefinement,
+) -> Stateful<Div> {
+    child
+        .group_hover(GROUP, |style| style)
+        .group_active(GROUP, style)
+}
+
 /// The second border line of one side, gone while the control is pressed.
 pub(crate) fn edge_line(metrics: Metrics, side: Side, color: Hsla) -> Stateful<Div> {
-    overlay(metrics.radius, metrics.border, 0.)
-        // Only an element with an id can follow a group's pressed state.
+    let line = overlay(metrics.radius, metrics.border, 0.)
         .id("edge")
         .map(|this| match side {
             Side::Top => this.border_t_1(),
             Side::Bottom => this.border_b_1(),
         })
-        .border_color(color)
-        .group_active(GROUP, |style| style.border_color(gpui::transparent_black()))
+        .border_color(color);
+    while_pressed(line, |style| style.border_color(gpui::transparent_black()))
 }
 
 /// The rings around an element of this corner radius and border width, as its children.

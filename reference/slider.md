@@ -28,10 +28,12 @@ Sources:
 | Disabled | the filled part black 2%, dark white 3%; the thumb as at rest, without shadow |
 | Keyboard focus | the ring of [button.md](button.md), around the thumb |
 
+Pressed, the thumb is a piece of Liquid Glass of 25 by 20 px around the same center. It is
+imitated as [switch.md](switch.md#liquid-glass) says, without the kit's shadow.
+
 Not as in the system:
 
-- Pressed, the system's thumb turns into a piece of Liquid Glass (25 by 20 px). It is not
-  drawn yet.
+- The glass bends and blurs nothing, and does not move like a drop.
 - The kit lets the thumb reach 8 px past the ends of the track; here the track is inset
   from the control by that much, so the thumb stays inside.
 - A disabled thumb has a line of black 10% in place of the shadow, so that it shows on a

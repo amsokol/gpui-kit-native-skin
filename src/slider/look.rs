@@ -4,6 +4,7 @@
 use gpui::{Hsla, transparent_black};
 
 use crate::Skin;
+use crate::glass::GlassKnob;
 use crate::look::{
     DISABLED_OPACITY, FocusArea, FocusRing, Palette, Side, argb, black, faded_on_top, look, solid,
     white,
@@ -67,6 +68,8 @@ pub(crate) struct SliderLook {
     pub(crate) thumb_radius: f32,
     pub(crate) thumb_border: Option<ThumbBorder>,
     pub(crate) thumb_shadow: Option<ThumbShadow>,
+    /// What the thumb turns into while pressed, around the same center.
+    pub(crate) glass: Option<GlassKnob>,
     pub(crate) dot: Option<Dot>,
     pub(crate) states: SliderStates,
     pub(crate) focus: FocusRing,
@@ -129,6 +132,7 @@ fn mac(palette: Palette) -> SliderLook {
             offset_y: 0.5,
             blur: 6.,
         }),
+        glass: Some(GlassKnob::new(dark, 25., 20.)),
         dot: None,
         states: SliderStates {
             rest,
@@ -174,6 +178,7 @@ fn windows(palette: Palette) -> SliderLook {
             edge,
         }),
         thumb_shadow: None,
+        glass: None,
         // The template's dot of 12 px, at the scale each of its states gives it.
         dot: Some(Dot {
             rest: 12. * 0.86,
@@ -241,6 +246,7 @@ fn adwaita(palette: Palette) -> SliderLook {
             offset_y: 2.,
             blur: 4.,
         }),
+        glass: None,
         dot: None,
         states: SliderStates {
             rest,
@@ -292,6 +298,16 @@ mod tests {
                 (28., (20., 20.), 14., 12.)
             ]
         );
+    }
+
+    #[test]
+    fn only_the_mac_turns_its_thumb_into_glass() {
+        let glasses = SKINS.map(|skin| {
+            slider_look(skin, palette(false))
+                .glass
+                .map(|glass| (glass.width, glass.height))
+        });
+        assert_eq!(glasses, [Some((25., 20.)), None, None]);
     }
 
     #[test]
