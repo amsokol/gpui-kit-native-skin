@@ -22,7 +22,7 @@ mod tests;
 
 use std::time::{Duration, Instant};
 
-use gpui::base::input::InputState;
+use gpui::base::input::{InputState, TextareaState};
 use gpui::component::{
     ActiveTheme as _, IconName, Theme, ThemeMode, TitleBar, label::Label, window_corner_radii,
 };
@@ -30,7 +30,7 @@ use gpui::prelude::*;
 use gpui::*;
 use gpui_kit_native_skin::{
     Breadcrumb, BreadcrumbItem, Button, Checkbox, Input, Progress, Radio, RadioGroup, Select,
-    Sidebar, Skin, Slider, Spinner, Switch, Tooltip, TooltipExt as _, set_skin, skin,
+    Sidebar, Skin, Slider, Spinner, Switch, Textarea, Tooltip, TooltipExt as _, set_skin, skin,
 };
 use gpui_rsx::{rsx, rsx_listener};
 
@@ -47,7 +47,7 @@ const SIDEBAR_WIDTH: f32 = 200.;
 /// The path of the Breadcrumb page, from its root.
 const FOLDERS: [&str; 3] = ["Home", "Documents", "Reports"];
 
-const PAGES: [(Page, &str); 12] = [
+const PAGES: [(Page, &str); 13] = [
     (Page::Breadcrumb, "Breadcrumb"),
     (Page::Button, "Button"),
     (Page::Checkbox, "Checkbox"),
@@ -59,6 +59,7 @@ const PAGES: [(Page, &str); 12] = [
     (Page::Slider, "Slider"),
     (Page::Spinner, "Spinner"),
     (Page::Switch, "Switch"),
+    (Page::Textarea, "Textarea"),
     (Page::Tooltip, "Tooltip"),
 ];
 
@@ -85,24 +86,42 @@ struct Checks {
     calendar: bool,
 }
 
-/// The text of the fields of the Input page.
+/// The text of the fields of the Input and Textarea pages.
 #[derive(Clone)]
 struct Fields {
     name: Entity<InputState>,
     city: Entity<InputState>,
     password: Entity<InputState>,
     disabled: Entity<InputState>,
+    notes: Entity<TextareaState>,
+    grows: Entity<TextareaState>,
+    locked: Entity<TextareaState>,
 }
 
 impl Fields {
     fn new(window: &mut Window, cx: &mut App) -> Self {
         let mut field =
             |build: fn(InputState) -> InputState| cx.new(|cx| build(InputState::new(window, cx)));
+        let name = field(|state| state.placeholder("Name"));
+        let city = field(|state| state.default_value("Lisbon"));
+        let password = field(|state| state.masked(true).default_value("secret"));
+        let disabled = field(|state| state.default_value("Disabled"));
+        let mut area = |build: fn(TextareaState) -> TextareaState| {
+            cx.new(|cx| build(TextareaState::new(window, cx)))
+        };
         Self {
-            name: field(|state| state.placeholder("Name")),
-            city: field(|state| state.default_value("Lisbon")),
-            password: field(|state| state.masked(true).default_value("secret")),
-            disabled: field(|state| state.default_value("Disabled")),
+            name,
+            city,
+            password,
+            disabled,
+            notes: area(|state| {
+                state.rows(4).default_value(
+                    "Notes wrap at the words.\nScroll to see the rest of them.\n\
+                     The third line.\nThe fourth.\nThe fifth.\nThe last.",
+                )
+            }),
+            grows: area(|state| state.auto_grow(2, 4).placeholder("Grows with its text")),
+            locked: area(|state| state.rows(2).default_value("Disabled")),
         }
     }
 }
@@ -121,6 +140,7 @@ enum Page {
     Slider,
     Spinner,
     Switch,
+    Textarea,
     Tooltip,
 }
 
@@ -304,6 +324,18 @@ fn buttons(cx: &mut Context<Gallery>) -> Div {
             <Button("icon") icon={IconName::Plus} accessibility_label="Add" tooltip="Add" />
             <Button("disabled") disabled={true} label="Disabled" />
             <Button("disabled-primary") primary disabled={true} label="Disabled" />
+        </div>
+    }
+}
+
+/// A field of four lines with more to scroll, one that grows and a disabled one.
+fn textareas(fields: &Fields) -> Div {
+    let width = px(200.);
+    rsx! {
+        <div class="flex flex-wrap items-center" gap_3>
+            {Textarea::new(&fields.notes).aria_label("Notes").w(width)}
+            {Textarea::new(&fields.grows).w(width)}
+            {Textarea::new(&fields.locked).aria_label("Disabled").disabled(true).w(width)}
         </div>
     }
 }
@@ -539,6 +571,7 @@ fn page(gallery: &Gallery, cx: &mut Context<Gallery>) -> Div {
         Page::Slider => section("Slider", sliders(gallery.volume, gallery.brightness, cx)),
         Page::Spinner => section("Spinner", spinners()),
         Page::Switch => section("Switch", switches(gallery.wifi, gallery.quiet, cx)),
+        Page::Textarea => section("Textarea", textareas(&gallery.fields)),
         Page::Tooltip => section("Tooltip", tooltips(cx)),
     };
     rsx! {

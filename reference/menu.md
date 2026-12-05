@@ -1,7 +1,7 @@
 # Menus: how each system draws them
 
-The menu of commands that a right click opens. So far only `Input` has one; the library
-has no menu for the application's own elements.
+The menu of commands that a right click opens. So far only `Input` and `Textarea` have
+one; the library has no menu for the application's own elements.
 
 All checked on 2026-12-05, against libadwaita 1.10.0, GTK 4.20.0 and WinUI
 `winui3/release/2.7.0`. The values below are the ones in `src/menu/look.rs`: change them
@@ -17,9 +17,11 @@ the pointer are those of the list of a select, in [select.md](select.md).
 | GNOME | Cut, Copy, Paste, Delete, a line, Select All |
 
 Cut and Copy need a selection, and a password gives neither. Delete needs a selection.
-Cut, Paste, Delete and Undo need a field that can be changed. Paste and Undo are offered
-whether or not there is anything to paste or undo: GPUI Kit doesn't tell. The text is
-English until `set_input_menu_labels`.
+Cut, Paste, Delete and Undo need a field that can be changed. Paste needs text on the
+clipboard, read as the menu opens. Select All needs text in the field, a placeholder not
+counting, as in GTK; for Windows and macOS this was not checked. Undo is offered whether
+or not there is anything to undo: GPUI Kit doesn't tell. The text is English until
+`set_input_menu_labels`.
 
 ## macOS
 
@@ -104,6 +106,6 @@ Not as in the system:
   to the field, and the command is done there.
 - No submenus and no icons, and no suggestions of a spell checker.
 - A field inside a popup has no menu: GPUI Kit's field doesn't ask for one there.
-- A right click on the padding at either end of a field opens nothing: GPUI Kit's field
-  asks for the menu from its text alone.
+- A right click on the padding at either end of an `Input` opens nothing: GPUI Kit's
+  field asks for the menu from its text alone. A `Textarea` opens it there too.
 - A screen reader is not told that a command can't be done: GPUI has no way to say it.

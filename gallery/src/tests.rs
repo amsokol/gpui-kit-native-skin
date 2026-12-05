@@ -51,6 +51,8 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
         (100., 100., 100.),
         // Four fields side by side.
         (34., 32., 24.),
+        // The field of four lines is the tallest.
+        (91., 86., 75.),
     ];
     for ((page, row), (adwaita, windows, mac)) in [
         (Page::Button, "row-Button"),
@@ -64,6 +66,7 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
         (Page::Spinner, "row-Spinner"),
         (Page::Tooltip, "row-Tooltip"),
         (Page::Input, "row-Input"),
+        (Page::Textarea, "row-Textarea"),
     ]
     .into_iter()
     .zip(controls)

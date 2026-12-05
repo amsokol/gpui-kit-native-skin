@@ -14,7 +14,7 @@
 //!
 //! The controls are drawn, not the system's own widgets: [`Breadcrumb`], [`Button`],
 //! [`Checkbox`], [`Input`], [`Progress`], [`Radio`] in a [`RadioGroup`], [`Select`],
-//! [`Sidebar`], [`Slider`], [`Spinner`], [`Switch`] and [`Tooltip`].
+//! [`Sidebar`], [`Slider`], [`Spinner`], [`Switch`], [`Textarea`] and [`Tooltip`].
 
 // A skin left out leaves behind the helpers, values, imports and parameters that it alone
 // used. The build with every skin, the default one, still reports them.
@@ -57,12 +57,14 @@ mod look;
 mod menu;
 mod progress;
 mod radio;
+mod scroll;
 mod select;
 mod sidebar;
 mod skin;
 mod slider;
 mod spinner;
 mod switch;
+mod textarea;
 mod tooltip;
 
 pub use breadcrumb::{Breadcrumb, BreadcrumbItem};
@@ -77,4 +79,5 @@ pub use skin::{Skin, set_adwaita_text_size, set_skin, skin};
 pub use slider::Slider;
 pub use spinner::Spinner;
 pub use switch::Switch;
+pub use textarea::Textarea;
 pub use tooltip::{Tooltip, TooltipExt};

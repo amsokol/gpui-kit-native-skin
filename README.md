@@ -18,6 +18,7 @@ the system's own widgets.
 | `Slider` | [reference/slider.md](reference/slider.md) |
 | `Spinner` | [reference/spinner.md](reference/spinner.md) |
 | `Switch` | [reference/switch.md](reference/switch.md) |
+| `Textarea` | [reference/textarea.md](reference/textarea.md), [its scrollbar](reference/scrollbar.md), [its menu](reference/menu.md) |
 | `Tooltip` | [reference/tooltip.md](reference/tooltip.md) |
 
 Only Linux x86_64 has been looked at by hand. CI, which compiles and tests the library
@@ -121,6 +122,21 @@ use gpui_kit_native_skin::Input;
 let name = cx.new(|cx| InputState::new(window, cx).placeholder("Name"));
 // In `render`:
 Input::new(&name).aria_label("Name");
+```
+
+A field for several lines takes a `TextareaState`. It wraps the lines at the words, is as
+tall as the state's `rows` or grows between the two numbers of `auto_grow`, and shows a
+scrollbar drawn as the system's when the text is longer. Enter starts a new line. In the
+Windows skin Tab leaves the field; in the others it indents, and Ctrl+Tab leaves:
+
+```rust
+use gpui::base::input::TextareaState;
+use gpui::prelude::*;
+use gpui_kit_native_skin::Textarea;
+
+let notes = cx.new(|cx| TextareaState::new(window, cx).auto_grow(2, 6));
+// In `render`:
+Textarea::new(&notes).aria_label("Notes");
 ```
 
 A radio group takes its buttons and which one is checked, and gives back the index chosen.

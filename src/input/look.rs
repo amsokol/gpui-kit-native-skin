@@ -48,6 +48,19 @@ pub(crate) struct InputLook {
     pub(crate) focus_edge: Option<Hsla>,
 }
 
+impl InputLook {
+    /// The height of a line in a field of several, in whole pixels.
+    pub(crate) fn line_height(&self) -> f32 {
+        (self.text_size * 1.3).round()
+    }
+
+    /// From the edge of a field of several lines to its first and last, so that one line
+    /// of it is as tall as a field of one.
+    pub(crate) fn padding_vertical(&self) -> f32 {
+        ((self.height - self.line_height()) / 2.).max(0.)
+    }
+}
+
 /// The look of a text field of `skin`.
 pub(crate) fn input_look(skin: Skin, palette: Palette) -> InputLook {
     match skin {

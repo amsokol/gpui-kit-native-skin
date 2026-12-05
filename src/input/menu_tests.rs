@@ -172,6 +172,44 @@ fn without_a_selection_there_is_nothing_to_cut(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn without_text_on_the_clipboard_there_is_nothing_to_paste(cx: &mut TestAppContext) {
+    let (cx, state) = open(cx, Skin::Mac, ada, false);
+    // Nothing at all, and then a text with nothing in it.
+    for empty in [false, true] {
+        if empty {
+            copy_to_clipboard(cx, "");
+        }
+        right_press(cx);
+        command(cx, 2);
+        assert!(is_open(cx), "{empty}");
+        keys(cx, "escape");
+    }
+    copy_to_clipboard(cx, "x");
+    right_press(cx);
+    command(cx, 2);
+    assert!(!is_open(cx));
+    assert!(value(cx, &state).contains('x'));
+}
+
+#[gpui::test]
+fn an_empty_field_has_nothing_to_select(cx: &mut TestAppContext) {
+    // A placeholder is no text of the field's.
+    let (cx, state) = open(cx, Skin::Windows, |state| state.placeholder("Name"), false);
+    right_press(cx);
+    command(cx, 4);
+    assert!(is_open(cx));
+    keys(cx, "escape");
+
+    copy_to_clipboard(cx, "x");
+    right_press(cx);
+    command(cx, 2);
+    assert_eq!(value(cx, &state), "x");
+    right_press(cx);
+    command(cx, 4);
+    assert!(!is_open(cx));
+}
+
+#[gpui::test]
 fn a_password_is_not_copied(cx: &mut TestAppContext) {
     let (cx, state) = open(cx, Skin::Windows, |state| ada(state).masked(true), false);
     copy_to_clipboard(cx, "old");

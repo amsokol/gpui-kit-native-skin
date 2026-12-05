@@ -57,8 +57,14 @@ pub fn set_input_menu_labels(cx: &mut App, labels: InputMenuLabels) {
     cx.refresh_windows();
 }
 
-/// The menu of a field of `skin` that can do what `can` says.
-pub(super) fn entries(skin: Skin, can: InputContextMenuCapabilities, cx: &App) -> Vec<Entry> {
+/// The menu of a field of `skin` that can do what `can` says, and `has_value` if it holds
+/// text.
+pub(super) fn entries(
+    skin: Skin,
+    can: InputContextMenuCapabilities,
+    has_value: bool,
+    cx: &App,
+) -> Vec<Entry> {
     let labels = cx
         .try_global::<InputMenuLabels>()
         .cloned()
@@ -81,9 +87,18 @@ pub(super) fn entries(skin: Skin, can: InputContextMenuCapabilities, cx: &App) -
         Box::new(Cut),
     );
     let copy = entry(labels.copy, "Ctrl+C", can.is_copyable(), Box::new(Copy));
-    // Whether the clipboard holds text, and the field a change to undo, is not told.
-    let paste = entry(labels.paste, "Ctrl+V", editable, Box::new(Paste));
-    let select_all = entry(labels.select_all, "Ctrl+A", true, Box::new(SelectAll));
+    // The field pastes text alone.
+    let has_text = cx
+        .read_from_clipboard()
+        .and_then(|item| item.text())
+        .is_some_and(|text| !text.is_empty());
+    let paste = entry(
+        labels.paste,
+        "Ctrl+V",
+        editable && has_text,
+        Box::new(Paste),
+    );
+    let select_all = entry(labels.select_all, "Ctrl+A", has_value, Box::new(SelectAll));
     match skin {
         #[cfg(feature = "macos")]
         Skin::Mac => vec![cut, copy, paste, Entry::Separator, select_all],

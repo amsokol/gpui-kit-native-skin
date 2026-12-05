@@ -30,10 +30,14 @@ everything is under "Unreleased".
 
 ### Added
 
+- `Textarea`, a field for several lines: `Input`'s look, grown to the rows of the
+  `TextareaState` that the application holds, with the same menu and a scrollbar drawn as
+  the system's. The keyboard leaves it as in the system: Tab in the Windows skin,
+  Ctrl+Tab in the others.
 - `Input`, a field for one line of text, drawn as the text field of macOS, the text box of
   Windows 11 and the entry of GNOME. As GPUI Kit's, it takes an `InputState` that the
-  application holds. A right click opens the menu of the system's fields;
-  `set_input_menu_labels` sets its text.
+  application holds. A right click opens the menu of the system's fields, where Paste
+  needs text on the clipboard and Select All text in the field; `set_input_menu_labels` sets its text.
 - The features `macos`, `windows` and `adwaita`, one for each skin, all on by default.
   Without the system's own skin, controls take the first that is built of GNOME's,
   Windows' and the Mac's.
