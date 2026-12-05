@@ -367,7 +367,7 @@ fn face(
                 .map(|(side, color)| edge_line(metrics, side, color)),
         )
         .children(
-            ring.then(|| focus_rings(metrics, look.focus))
+            ring.then(|| focus_rings(metrics.radius, metrics.border, look.focus))
                 .into_iter()
                 .flatten(),
         )

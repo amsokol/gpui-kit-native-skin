@@ -311,7 +311,7 @@ impl Rows {
                 div().relative().child(row).children(
                     self.ring
                         .filter(|_| chosen)
-                        .map(|ring| focus_rings(metrics, ring))
+                        .map(|ring| focus_rings(metrics.radius, metrics.border, ring))
                         .into_iter()
                         .flatten(),
                 ),

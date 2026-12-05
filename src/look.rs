@@ -14,6 +14,8 @@ pub(crate) struct Palette {
     pub(crate) accent: Hsla,
     /// What the theme writes on the accent.
     pub(crate) accent_foreground: Hsla,
+    /// The window's background, which is opaque.
+    pub(crate) background: Hsla,
 }
 
 /// The colors of a button in one state.
@@ -117,6 +119,7 @@ fn mac(primary: bool, palette: Palette) -> Look {
         dark,
         accent,
         accent_foreground,
+        ..
     } = palette;
     let (rest, pressed) = if primary {
         let rest = paint(accent, accent_foreground, transparent_black());
@@ -265,6 +268,7 @@ fn adwaita(primary: bool, palette: Palette) -> Look {
         dark,
         accent,
         accent_foreground,
+        ..
     } = palette;
     let clear = transparent_black();
     // The window's text color, which the fills of a button are shares of.
@@ -330,6 +334,7 @@ mod tests {
             dark,
             accent: rgb(0x00E9_5420).into(),
             accent_foreground: gpui::white(),
+            background: if dark { gpui::black() } else { gpui::white() },
         }
     }
 

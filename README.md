@@ -10,6 +10,7 @@ the system's own widgets.
 | `Button` | [reference/button.md](reference/button.md), its tooltip in [reference/tooltip.md](reference/tooltip.md) |
 | `Select` | [reference/select.md](reference/select.md) |
 | `Sidebar` | [reference/sidebar.md](reference/sidebar.md) |
+| `Switch` | [reference/switch.md](reference/switch.md) |
 
 Only Linux x86_64 has been looked at by hand. CI, which compiles and tests the library
 on Linux, Windows and macOS, each on x86_64 and Arm64, is switched off for now. The macOS values are estimates:
@@ -75,6 +76,17 @@ Sidebar::new("pages")
     .selected(1)
     .w(gpui::px(200.))
     .on_change(|chosen, _, _| {});
+```
+
+A switch takes its value, and gives back the new one:
+
+```rust
+use gpui_kit_native_skin::Switch;
+
+Switch::new("wifi")
+    .label("Wi-Fi")
+    .checked(true)
+    .on_change(|checked, _, _| {});
 ```
 
 Each control takes the skin of the system it runs on. `set_skin` chooses another for

@@ -20,6 +20,7 @@ pub(crate) fn palette(cx: &App) -> Palette {
         dark: theme.mode.is_dark(),
         accent: theme.primary,
         accent_foreground: theme.primary_foreground,
+        background: theme.background,
     }
 }
 
@@ -53,21 +54,21 @@ pub(crate) fn surface<E: Styled + FluentBuilder>(
 }
 
 /// A box over the control, `outset` pixels past its outer edge on every side.
-fn overlay(metrics: Metrics, outset: f32) -> Div {
+fn overlay(radius: f32, border: f32, outset: f32) -> Div {
     // Absolute positions count from inside the border.
-    let inset = px(-(outset + metrics.border));
+    let inset = px(-(outset + border));
     div()
         .absolute()
         .top(inset)
         .right(inset)
         .bottom(inset)
         .left(inset)
-        .rounded(px((metrics.radius + outset).max(0.)))
+        .rounded(px((radius + outset).max(0.)))
 }
 
 /// The second border line of one side, gone while the control is pressed.
 pub(crate) fn edge_line(metrics: Metrics, side: Side, color: Hsla) -> Stateful<Div> {
-    overlay(metrics, 0.)
+    overlay(metrics.radius, metrics.border, 0.)
         // Only an element with an id can follow a group's pressed state.
         .id("edge")
         .map(|this| match side {
@@ -78,13 +79,16 @@ pub(crate) fn edge_line(metrics: Metrics, side: Side, color: Hsla) -> Stateful<D
         .group_active(GROUP, |style| style.border_color(gpui::transparent_black()))
 }
 
-pub(crate) fn focus_rings(metrics: Metrics, ring: FocusRing) -> impl Iterator<Item = Div> {
-    let outer = overlay(metrics, ring.offset + ring.width)
+/// The rings around an element of this corner radius and border width, as its children.
+pub(crate) fn focus_rings(radius: f32, border: f32, ring: FocusRing) -> impl Iterator<Item = Div> {
+    let outer = overlay(radius, border, ring.offset + ring.width)
         .debug_selector(|| FOCUS_RING_SELECTOR.to_owned())
         .border(px(ring.width))
         .border_color(ring.color);
-    let inner = ring
-        .inner
-        .map(|color| overlay(metrics, 1.).border(px(1.)).border_color(color));
+    let inner = ring.inner.map(move |color| {
+        overlay(radius, border, 1.)
+            .border(px(1.))
+            .border_color(color)
+    });
     std::iter::once(outer).chain(inner)
 }

@@ -281,6 +281,7 @@ mod tests {
             dark,
             accent: rgb(0x0035_84e4).into(),
             accent_foreground: gpui::white(),
+            background: if dark { gpui::black() } else { gpui::white() },
         }
     }
 

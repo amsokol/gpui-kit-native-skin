@@ -31,12 +31,24 @@ fn press(cx: &mut VisualTestContext, key: &'static str) {
 fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
     cx.update(gpui::init);
     let (gallery, cx) = cx.add_window_view(|_, _| Gallery::new());
-    for (page, row) in [(Page::Button, "row-Button"), (Page::Select, "row-Select")] {
+    let controls = [(34., 32., 22.), (34., 32., 22.), (26., 20., 22.)];
+    for ((page, row), (adwaita, windows, mac)) in [
+        (Page::Button, "row-Button"),
+        (Page::Select, "row-Select"),
+        (Page::Switch, "row-Switch"),
+    ]
+    .into_iter()
+    .zip(controls)
+    {
         gallery.update(cx, |gallery, cx| {
             gallery.page = page;
             cx.notify();
         });
-        for (chosen, height) in [(Skin::Adwaita, 34.), (Skin::Windows, 32.), (Skin::Mac, 22.)] {
+        for (chosen, height) in [
+            (Skin::Adwaita, adwaita),
+            (Skin::Windows, windows),
+            (Skin::Mac, mac),
+        ] {
             cx.update(|_, cx| set_skin(cx, chosen));
             draw(cx);
             let bounds = cx.debug_bounds(row).unwrap();

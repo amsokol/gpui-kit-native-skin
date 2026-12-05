@@ -21,6 +21,8 @@ everything is under "Unreleased".
   drop-down of GNOME, with the list of each; mouse and keyboard.
 - `Sidebar`, drawn as the source list of macOS, the pane of Windows 11's `NavigationView`
   and GNOME's navigation sidebar; mouse and keyboard.
+- `Switch`, drawn as the switch of macOS, the toggle switch of Windows 11 and the switch
+  of GNOME, with a label and a tooltip; mouse and keyboard.
 - `Skin`, `skin` and `set_skin`: the system's skin by default, or one chosen for all
   controls.
 - `set_adwaita_text_size`: the application gives the GNOME skin the size of the user's

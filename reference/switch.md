@@ -1,0 +1,125 @@
+# Switch: how each system draws it
+
+macOS calls it a switch, Windows a toggle switch, GNOME a switch.
+
+Checked on 2026-12-05, against libadwaita 1.10.0, GTK 4.20.0, WinUI
+`winui3/release/2.7.0` and the Apple and Microsoft pages as they were that day. The
+values below are the ones in `src/switch/look.rs`: change them together.
+
+## macOS
+
+Sources:
+
+- [Apple HIG: Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles):
+  use. It gives **no sizes or colors** for the switch of macOS.
+- [Apple Design Resources](https://developer.apple.com/design/resources/): the macOS UI
+  kits for Figma and Sketch show the switch.
+
+**No value here comes from a source.** They are estimates of the look of macOS 11 to 15,
+with the regular size.
+
+| Part | Estimate |
+|---|---|
+| Track | 38 by 22 px, round ends |
+| Thumb | 20 px, white, 1 px from the edge, shadow black 25% 0 1 2 |
+| Off | black 9%, pressed 14%; dark white 16%, pressed 22% |
+| On | accent; pressed 10% darker |
+| Pointer | no change |
+| Label | 8 px after the track, 13 px text in black or white 85% |
+| Keyboard focus | the ring of [button.md](button.md), around the track |
+| Disabled | the control at 50% over the window |
+
+Not as in the system:
+
+- The disabled thumb takes the color it would have over the window's background. On another
+  surface it is a little off.
+- The thumb cannot be dragged.
+
+## Windows 11
+
+Sources:
+
+- [Microsoft Learn: Toggle switches](https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/toggles):
+  pictures and use. It gives no sizes or colors.
+- [`ToggleSwitch_themeresources.xaml`](https://github.com/microsoft/microsoft-ui-xaml/blob/winui3/release/2.7.0/src/controls/dev/CommonStyles/ToggleSwitch_themeresources.xaml):
+  sizes, states and which color each part takes.
+- [`Common_themeresources_any.xaml`](https://github.com/microsoft/microsoft-ui-xaml/blob/winui3/release/2.7.0/src/controls/dev/CommonStyles/Common_themeresources_any.xaml):
+  the color values.
+
+Geometry: track 40 by 20 with round ends; thumb 12 px, 14 px under the pointer, 17 by 14
+pressed; label 12 px after the track, 14 px text.
+
+Off (light / dark):
+
+| State | Fill | Border, 1 px | Thumb |
+|---|---|---|---|
+| Rest | `#06000000` / `#19000000` | `#72000000` / `#8BFFFFFF` | `#9E000000` / `#C5FFFFFF` |
+| Hover | `#0F000000` / `#0BFFFFFF` | as rest | as rest |
+| Pressed | `#18000000` / `#12FFFFFF` | as rest | as rest |
+| Disabled | none | `#37000000` / `#28FFFFFF` | `#5C000000` / `#5DFFFFFF` |
+
+On, the track has no border and takes the colors of the accent button of
+[button.md](button.md): its fill at rest, hover, pressed and disabled, and its text color
+for the thumb.
+
+The label is `#E4000000` / `#FFFFFF`, disabled `#5C000000` / `#5DFFFFFF`.
+
+Focus: the ring of [button.md](button.md) around the whole control, label included, 7 px
+past its sides and 8 px above and below (`FocusVisualMargin` -7,-3 around an area that is
+5 px higher than the track on each side). Its corners follow `ControlCornerRadius`, 4 px,
+as the button's ring does.
+
+Not as in the source:
+
+- The thumb is centered in its place. WinUI sets it 0.5 px off.
+- The label is the one of GPUI Kit's switch. There is no header above the control, and no
+  "On" and "Off" texts.
+- The control is as high as its track, not 40 px with a minimum width of 154 px.
+- The thumb cannot be dragged. The changes of state are not animated as in WinUI.
+
+## GNOME (Adwaita)
+
+Sources:
+
+- [GNOME HIG: Switches](https://developer.gnome.org/hig/patterns/controls/switches.html):
+  use.
+- [`_switch.scss`](https://github.com/GNOME/libadwaita/blob/1.10.0/src/stylesheet/widgets/_switch.scss):
+  radius, padding, thumb, shadow and the colors of the states.
+- [`_colors.scss`](https://github.com/GNOME/libadwaita/blob/1.10.0/src/stylesheet/_colors.scss):
+  the shares of the track's fills, the thumb's color, the disabled opacity.
+- [`_drawing.scss`](https://github.com/GNOME/libadwaita/blob/1.10.0/src/stylesheet/_drawing.scss):
+  the focus ring.
+- [`gtkswitch.c`](https://gitlab.gnome.org/GNOME/gtk/-/blob/4.20.0/gtk/gtkswitch.c):
+  twice as wide as the thumb, and the padding.
+
+| Part | Value |
+|---|---|
+| Track | 46 by 26 px, round ends |
+| Thumb | 20 px, 3 px from the edge, shadow `rgb(0 0 6 / 20%)` 0 2 4, none when disabled |
+| Off | text color at 15%, 20% under the pointer, 25% pressed |
+| Thumb off | white, dark `#d2d2d2` (80% white over the view); white under the pointer and pressed |
+| On | accent; under 10% of the text color of the accent, pressed under `rgb(0 0 6 / 20%)`; thumb white |
+| Keyboard focus | 2 px ring, 1 px outside the track, accent 50% |
+| Disabled | the control at 50% over the window |
+
+The text color is `rgb(0 0 6 / 80%)` in light and white in dark.
+
+Not as in the source:
+
+- libadwaita fades the disabled switch as one picture. GPUI fades each part, so the thumb
+  takes the color that fade gives over the window's background. On another surface it is a
+  little off.
+- GTK's switch has no label: GNOME puts the name of a setting at the other end of its
+  row. The label here, 12 px after the track in 11 pt, is an estimate.
+- No on and off shapes (`gtk-show-status-shapes`), and the thumb cannot be dragged.
+- libadwaita adjusts the lightness of the accent for the focus ring. Here the ring takes
+  the accent as it is.
+- libadwaita animates the colors. Here they change at once.
+
+## Everywhere
+
+- The thumb slides with the spring of GPUI Kit's theme, not with the system's animation.
+- A click on the label switches too.
+- Space and Enter switch, as GPUI clicks the focused element. Whether each system's own
+  switch takes Enter was not checked.
+- The tooltip: [tooltip.md](tooltip.md).

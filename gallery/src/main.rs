@@ -27,7 +27,7 @@ use gpui::component::{
 };
 use gpui::prelude::*;
 use gpui::*;
-use gpui_kit_native_skin::{Button, Select, Sidebar, Skin, set_skin, skin};
+use gpui_kit_native_skin::{Button, Select, Sidebar, Skin, Switch, set_skin, skin};
 use gpui_rsx::{rsx, rsx_listener};
 
 /// Room for the controls of every skin, the tallest being 34 px.
@@ -40,10 +40,11 @@ const APPEARANCE_POLL: Duration = Duration::from_millis(5);
 
 const SIDEBAR_WIDTH: f32 = 200.;
 
-const PAGES: [(Page, &str); 3] = [
+const PAGES: [(Page, &str); 4] = [
     (Page::Button, "Button"),
     (Page::Select, "Select"),
     (Page::Sidebar, "Sidebar"),
+    (Page::Switch, "Switch"),
 ];
 
 const FRUITS: [(Fruit, &str); 3] = [
@@ -66,6 +67,7 @@ enum Page {
     Button,
     Select,
     Sidebar,
+    Switch,
 }
 
 struct Gallery {
@@ -74,6 +76,9 @@ struct Gallery {
     fruit: Fruit,
     /// What is chosen in the sidebar that the Sidebar page shows.
     sample: Fruit,
+    /// Whether the switches of the Switch page are on.
+    wifi: bool,
+    quiet: bool,
 }
 
 impl Gallery {
@@ -83,6 +88,8 @@ impl Gallery {
             clicks: 0,
             fruit: Fruit::Apple,
             sample: Fruit::Apple,
+            wifi: true,
+            quiet: false,
         }
     }
 }
@@ -225,6 +232,24 @@ fn sidebars(sample: Fruit, cx: &mut Context<Gallery>) -> Div {
     }
 }
 
+fn switches(wifi: bool, quiet: bool, cx: &mut Context<Gallery>) -> Div {
+    rsx! {
+        <div class="flex flex-wrap items-center" gap_6>
+            <Switch("wifi") label="Wi-Fi" checked={wifi}
+                on_change={rsx_listener!(cx, notify, |view, checked: &bool, _, _| {
+                    view.wifi = *checked;
+                })} />
+            <Switch("quiet") accessibility_label="Quiet mode" tooltip="Quiet mode"
+                checked={quiet}
+                on_change={rsx_listener!(cx, notify, |view, checked: &bool, _, _| {
+                    view.quiet = *checked;
+                })} />
+            <Switch("disabled-on") label="Disabled" checked={true} disabled={true} />
+            <Switch("disabled-off") label="Disabled" disabled={true} />
+        </div>
+    }
+}
+
 /// The chosen control's page.
 fn page(gallery: &Gallery, cx: &mut Context<Gallery>) -> Div {
     let shown = gallery.page;
@@ -237,6 +262,7 @@ fn page(gallery: &Gallery, cx: &mut Context<Gallery>) -> Div {
         },
         Page::Select => section("Select", selects(gallery.fruit, cx)),
         Page::Sidebar => section("Sidebar", sidebars(gallery.sample, cx)),
+        Page::Switch => section("Switch", switches(gallery.wifi, gallery.quiet, cx)),
     };
     rsx! {
         <div class="flex-1 flex flex-col" p_4
