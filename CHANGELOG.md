@@ -36,6 +36,8 @@ everything is under "Unreleased".
   GNOME, with a range and a step; mouse and keyboard.
 - `Progress`, a horizontal progress bar drawn as those of macOS, Windows 11 and GNOME, with
   an indeterminate state that moves.
+- `Spinner`, drawn as the spinning progress indicator of macOS, the `ProgressRing` of
+  Windows 11 and the spinner of GNOME, in a size and color of the skin or of its own.
 - `Skin`, `skin` and `set_skin`: the system's skin by default, or one chosen for all
   controls.
 - `set_adwaita_text_size`: the application gives the GNOME skin the size of the user's

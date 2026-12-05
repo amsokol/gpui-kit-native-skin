@@ -45,6 +45,8 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
         (108., 120., 84.),
         // A bar with the value beside it, a slider and a moving bar.
         (80., 79., 70.),
+        // The larger spinner, or the line of text beside it.
+        (20., 32., 32.),
     ];
     for ((page, row), (adwaita, windows, mac)) in [
         (Page::Button, "row-Button"),
@@ -55,6 +57,7 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
         (Page::Breadcrumb, "row-Breadcrumb"),
         (Page::Slider, "row-Slider"),
         (Page::Progress, "row-Progress"),
+        (Page::Spinner, "row-Spinner"),
     ]
     .into_iter()
     .zip(controls)

@@ -15,6 +15,7 @@ the system's own widgets.
 | `Select` | [reference/select.md](reference/select.md) |
 | `Sidebar` | [reference/sidebar.md](reference/sidebar.md) |
 | `Slider` | [reference/slider.md](reference/slider.md) |
+| `Spinner` | [reference/spinner.md](reference/spinner.md) |
 | `Switch` | [reference/switch.md](reference/switch.md) |
 
 Only Linux x86_64 has been looked at by hand. CI, which compiles and tests the library
@@ -148,6 +149,17 @@ use gpui_kit_native_skin::Progress;
 
 Progress::new("download").accessibility_label("Download").value(40.);
 Progress::new("search").accessibility_label("Search").indeterminate(true);
+```
+
+A spinner turns while something takes an unknown time. Each skin has a size of its own,
+and `size` sets another:
+
+```rust
+use gpui::prelude::*;
+use gpui_kit_native_skin::Spinner;
+
+Spinner::new("search").accessibility_label("Searching");
+Spinner::new("sync").accessibility_label("Syncing").size(gpui::px(16.));
 ```
 
 A switch takes its value, and gives back the new one:

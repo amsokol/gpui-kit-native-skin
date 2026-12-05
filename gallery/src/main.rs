@@ -29,7 +29,7 @@ use gpui::prelude::*;
 use gpui::*;
 use gpui_kit_native_skin::{
     Breadcrumb, BreadcrumbItem, Button, Checkbox, Progress, Radio, RadioGroup, Select, Sidebar,
-    Skin, Slider, Switch, set_skin, skin,
+    Skin, Slider, Spinner, Switch, set_skin, skin,
 };
 use gpui_rsx::{rsx, rsx_listener};
 
@@ -46,7 +46,7 @@ const SIDEBAR_WIDTH: f32 = 200.;
 /// The path of the Breadcrumb page, from its root.
 const FOLDERS: [&str; 3] = ["Home", "Documents", "Reports"];
 
-const PAGES: [(Page, &str); 9] = [
+const PAGES: [(Page, &str); 10] = [
     (Page::Breadcrumb, "Breadcrumb"),
     (Page::Button, "Button"),
     (Page::Checkbox, "Checkbox"),
@@ -55,6 +55,7 @@ const PAGES: [(Page, &str); 9] = [
     (Page::Select, "Select"),
     (Page::Sidebar, "Sidebar"),
     (Page::Slider, "Slider"),
+    (Page::Spinner, "Spinner"),
     (Page::Switch, "Switch"),
 ];
 
@@ -92,6 +93,7 @@ enum Page {
     Select,
     Sidebar,
     Slider,
+    Spinner,
     Switch,
 }
 
@@ -437,6 +439,18 @@ fn progress_bars(done: f32, cx: &mut Context<Gallery>) -> Div {
     }
 }
 
+fn spinners() -> Div {
+    rsx! {
+        <div class="flex items-center" gap_6>
+            <div class="flex items-center" gap_2>
+                {Spinner::new("loading").accessibility_label("Loading")}
+                <Label("Loading…") />
+            </div>
+            {Spinner::new("small").accessibility_label("Small").size(px(16.))}
+        </div>
+    }
+}
+
 /// The chosen control's page.
 fn page(gallery: &Gallery, cx: &mut Context<Gallery>) -> Div {
     let shown = gallery.page;
@@ -454,6 +468,7 @@ fn page(gallery: &Gallery, cx: &mut Context<Gallery>) -> Div {
         Page::Select => section("Select", selects(gallery.fruit, cx)),
         Page::Sidebar => section("Sidebar", sidebars(gallery.sample, cx)),
         Page::Slider => section("Slider", sliders(gallery.volume, gallery.brightness, cx)),
+        Page::Spinner => section("Spinner", spinners()),
         Page::Switch => section("Switch", switches(gallery.wifi, gallery.quiet, cx)),
     };
     rsx! {
