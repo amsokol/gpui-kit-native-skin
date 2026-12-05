@@ -43,6 +43,8 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
         (126., 108., 86.),
         // Three sliders, the first with the value beside it.
         (108., 120., 84.),
+        // A bar with the value beside it, a slider and a moving bar.
+        (80., 79., 70.),
     ];
     for ((page, row), (adwaita, windows, mac)) in [
         (Page::Button, "row-Button"),
@@ -52,6 +54,7 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
         (Page::Radio, "row-Radio"),
         (Page::Breadcrumb, "row-Breadcrumb"),
         (Page::Slider, "row-Slider"),
+        (Page::Progress, "row-Progress"),
     ]
     .into_iter()
     .zip(controls)
@@ -101,7 +104,7 @@ fn a_click_in_the_sidebar_shows_that_controls_page(cx: &mut TestAppContext) {
     draw(cx);
     assert!(cx.debug_bounds("page-Button").is_some());
 
-    let select = cx.debug_bounds("native-skin-sidebar-item-4").unwrap();
+    let select = cx.debug_bounds("native-skin-sidebar-item-5").unwrap();
     cx.simulate_click(select.center(), Modifiers::default());
     draw(cx);
     gallery.read_with(cx, |gallery, _| assert_eq!(gallery.page, Page::Select));

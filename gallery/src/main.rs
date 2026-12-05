@@ -28,8 +28,8 @@ use gpui::component::{
 use gpui::prelude::*;
 use gpui::*;
 use gpui_kit_native_skin::{
-    Breadcrumb, BreadcrumbItem, Button, Checkbox, Radio, RadioGroup, Select, Sidebar, Skin, Slider,
-    Switch, set_skin, skin,
+    Breadcrumb, BreadcrumbItem, Button, Checkbox, Progress, Radio, RadioGroup, Select, Sidebar,
+    Skin, Slider, Switch, set_skin, skin,
 };
 use gpui_rsx::{rsx, rsx_listener};
 
@@ -46,10 +46,11 @@ const SIDEBAR_WIDTH: f32 = 200.;
 /// The path of the Breadcrumb page, from its root.
 const FOLDERS: [&str; 3] = ["Home", "Documents", "Reports"];
 
-const PAGES: [(Page, &str); 8] = [
+const PAGES: [(Page, &str); 9] = [
     (Page::Breadcrumb, "Breadcrumb"),
     (Page::Button, "Button"),
     (Page::Checkbox, "Checkbox"),
+    (Page::Progress, "Progress"),
     (Page::Radio, "Radio"),
     (Page::Select, "Select"),
     (Page::Sidebar, "Sidebar"),
@@ -86,6 +87,7 @@ enum Page {
     Breadcrumb,
     Button,
     Checkbox,
+    Progress,
     Radio,
     Select,
     Sidebar,
@@ -110,6 +112,8 @@ struct Gallery {
     /// Where the sliders of the Slider page stand, the one in steps of 1 and of 10.
     volume: f32,
     brightness: f32,
+    /// How much the first bar of the Progress page shows, in percent.
+    done: f32,
     /// How many [`FOLDERS`] the path of the Breadcrumb page shows.
     depth: usize,
 }
@@ -132,6 +136,7 @@ impl Gallery {
             align: 1,
             volume: 30.,
             brightness: 70.,
+            done: 40.,
             depth: FOLDERS.len(),
         }
     }
@@ -418,6 +423,20 @@ fn sliders(volume: f32, brightness: f32, cx: &mut Context<Gallery>) -> Div {
     }
 }
 
+fn progress_bars(done: f32, cx: &mut Context<Gallery>) -> Div {
+    rsx! {
+        <div class="flex flex-col items-start" gap_3>
+            <div class="flex items-center" gap_3>
+                {Progress::new("done").accessibility_label("Done").value(done).w_64()}
+                <Label(format!("{done}%")) />
+            </div>
+            {Slider::new("progress-value").accessibility_label("Progress").value(done).w_64()
+                .on_change(chosen(cx, |view, done| view.done = done))}
+            {Progress::new("working").accessibility_label("Working").indeterminate(true).w_64()}
+        </div>
+    }
+}
+
 /// The chosen control's page.
 fn page(gallery: &Gallery, cx: &mut Context<Gallery>) -> Div {
     let shown = gallery.page;
@@ -430,6 +449,7 @@ fn page(gallery: &Gallery, cx: &mut Context<Gallery>) -> Div {
         },
         Page::Breadcrumb => section("Breadcrumb", breadcrumbs(gallery.depth, cx)),
         Page::Checkbox => section("Checkbox", checkboxes(gallery.checks, cx)),
+        Page::Progress => section("Progress", progress_bars(gallery.done, cx)),
         Page::Radio => section("Radio", radios(gallery.size, gallery.align, cx)),
         Page::Select => section("Select", selects(gallery.fruit, cx)),
         Page::Sidebar => section("Sidebar", sidebars(gallery.sample, cx)),

@@ -10,6 +10,7 @@ the system's own widgets.
 | `Breadcrumb` | [reference/breadcrumb.md](reference/breadcrumb.md) |
 | `Button` | [reference/button.md](reference/button.md), its tooltip in [reference/tooltip.md](reference/tooltip.md) |
 | `Checkbox` | [reference/checkbox.md](reference/checkbox.md) |
+| `Progress` | [reference/progress.md](reference/progress.md) |
 | `Radio`, `RadioGroup` | [reference/radio.md](reference/radio.md) |
 | `Select` | [reference/select.md](reference/select.md) |
 | `Sidebar` | [reference/sidebar.md](reference/sidebar.md) |
@@ -127,6 +128,15 @@ Slider::new("volume")
     .accessibility_label("Volume")
     .value(30.)
     .on_change(|value, _, _| {});
+```
+
+A progress bar shows a value in percent, or moves while the amount of work is unknown:
+
+```rust
+use gpui_kit_native_skin::Progress;
+
+Progress::new("download").accessibility_label("Download").value(40.);
+Progress::new("search").accessibility_label("Search").indeterminate(true);
 ```
 
 A switch takes its value, and gives back the new one:

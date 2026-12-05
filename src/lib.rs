@@ -10,8 +10,8 @@
 //! [`set_adwaita_text_size`].
 //!
 //! The controls are drawn, not the system's own widgets: [`Breadcrumb`], [`Button`],
-//! [`Checkbox`], [`Radio`] in a [`RadioGroup`], [`Select`], [`Sidebar`], [`Slider`] and
-//! [`Switch`].
+//! [`Checkbox`], [`Progress`], [`Radio`] in a [`RadioGroup`], [`Select`], [`Sidebar`],
+//! [`Slider`] and [`Switch`].
 
 // Tests may panic. clippy.toml covers `unwrap`, `expect`, `panic!` and indexing;
 // the rest of the no-panic lints (Cargo.toml) are allowed here, in test builds only.
@@ -32,6 +32,7 @@ mod button;
 mod checkbox;
 mod draw;
 mod look;
+mod progress;
 mod radio;
 mod select;
 mod sidebar;
@@ -43,6 +44,7 @@ mod tooltip;
 pub use breadcrumb::{Breadcrumb, BreadcrumbItem};
 pub use button::Button;
 pub use checkbox::Checkbox;
+pub use progress::Progress;
 pub use radio::{Radio, RadioGroup};
 pub use select::Select;
 pub use sidebar::Sidebar;

@@ -31,6 +31,8 @@ everything is under "Unreleased".
   column or a row; mouse and keyboard.
 - `Slider`, horizontal, drawn as the slider of macOS and Windows 11 and the scale of
   GNOME, with a range and a step; mouse and keyboard.
+- `Progress`, a horizontal progress bar drawn as those of macOS, Windows 11 and GNOME, with
+  an indeterminate state that moves.
 - `Skin`, `skin` and `set_skin`: the system's skin by default, or one chosen for all
   controls.
 - `set_adwaita_text_size`: the application gives the GNOME skin the size of the user's
