@@ -41,6 +41,8 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
         (76., 84., 60.),
         // Two paths and a button.
         (126., 108., 86.),
+        // Three sliders, the first with the value beside it.
+        (108., 120., 84.),
     ];
     for ((page, row), (adwaita, windows, mac)) in [
         (Page::Button, "row-Button"),
@@ -49,6 +51,7 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
         (Page::Checkbox, "row-Checkbox"),
         (Page::Radio, "row-Radio"),
         (Page::Breadcrumb, "row-Breadcrumb"),
+        (Page::Slider, "row-Slider"),
     ]
     .into_iter()
     .zip(controls)

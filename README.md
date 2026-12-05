@@ -13,6 +13,7 @@ the system's own widgets.
 | `Radio`, `RadioGroup` | [reference/radio.md](reference/radio.md) |
 | `Select` | [reference/select.md](reference/select.md) |
 | `Sidebar` | [reference/sidebar.md](reference/sidebar.md) |
+| `Slider` | [reference/slider.md](reference/slider.md) |
 | `Switch` | [reference/switch.md](reference/switch.md) |
 
 Only Linux x86_64 has been looked at by hand. CI, which compiles and tests the library
@@ -114,6 +115,18 @@ Sidebar::new("pages")
     .selected(1)
     .w(gpui::px(200.))
     .on_change(|chosen, _, _| {});
+```
+
+A slider takes its value and range, and gives back each new value, also while dragged.
+It is as wide as its parent:
+
+```rust
+use gpui_kit_native_skin::Slider;
+
+Slider::new("volume")
+    .accessibility_label("Volume")
+    .value(30.)
+    .on_change(|value, _, _| {});
 ```
 
 A switch takes its value, and gives back the new one:

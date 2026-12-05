@@ -29,6 +29,8 @@ everything is under "Unreleased".
   button of GNOME, with a label, a tooltip and an indeterminate state; mouse and keyboard.
 - `Radio` and `RadioGroup`, drawn as the radio buttons of macOS, Windows 11 and GNOME, in a
   column or a row; mouse and keyboard.
+- `Slider`, horizontal, drawn as the slider of macOS and Windows 11 and the scale of
+  GNOME, with a range and a step; mouse and keyboard.
 - `Skin`, `skin` and `set_skin`: the system's skin by default, or one chosen for all
   controls.
 - `set_adwaita_text_size`: the application gives the GNOME skin the size of the user's

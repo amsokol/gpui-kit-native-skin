@@ -1,6 +1,6 @@
 //! An on/off switch: [`gpui::base::Switch`] behaves, this module draws.
 
-mod look;
+pub(crate) mod look;
 #[cfg(test)]
 mod tests;
 
