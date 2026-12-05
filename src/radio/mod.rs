@@ -11,8 +11,8 @@ use std::sync::Arc;
 use gpui::base::{Radio as BaseRadio, RadioGroup as BaseRadioGroup};
 use gpui::prelude::*;
 use gpui::{
-    App, Axis, BoxShadow, ElementId, FontWeight, SharedString, Stateful, StyleRefinement, Window,
-    div, point, px, transparent_black,
+    App, Axis, ElementId, SharedString, Stateful, StyleRefinement, Window, div, px,
+    transparent_black,
 };
 
 use self::look::{RadioLook, radio_look};
@@ -188,7 +188,7 @@ impl RenderOnce for Radio {
             .cursor_default()
             .whitespace_nowrap()
             .text_size(px(circle_look.text_size))
-            .font_weight(FontWeight::NORMAL)
+            .font_weight(circle_look.text_weight)
             .text_color(color);
 
         if let Some(name) = name {
@@ -249,18 +249,6 @@ fn circle(look: &RadioLook, checked: bool, disabled: bool) -> Stateful<gpui::Div
         .border(px(circle.border))
         .border_color(rest.border)
         .bg(rest.fill)
-        .when_some(
-            circle.shadow.filter(|_| !checked && !disabled),
-            |this, shadow| {
-                this.shadow(vec![BoxShadow {
-                    color: shadow,
-                    offset: point(px(0.), px(0.5)),
-                    blur_radius: px(1.5),
-                    spread_radius: px(0.),
-                    inset: false,
-                }])
-            },
-        )
         .when(!disabled, |this| {
             this.group_hover(GROUP, |style| {
                 style

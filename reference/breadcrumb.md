@@ -14,7 +14,9 @@ Sources:
 - [Apple HIG: Path controls](https://developer.apple.com/design/human-interface-guidelines/path-controls):
   use. It gives **no sizes or colors**.
 
-**No value here comes from a source.** They are estimates of the look of macOS 11 to 15.
+**No value here comes from a source.** Apple's macOS 27 UI kit, where the library takes
+its other Mac values from, has no path control (looked on 2026-12-05). These are
+estimates.
 
 | Part | Estimate |
 |---|---|

@@ -162,7 +162,7 @@ fn macos_puts_it_below_the_pointer(cx: &mut TestAppContext) {
     assert!(text.top() > on_the_button().y + px(20.), "{text:?}");
     // The border and the padding.
     assert!(
-        (text.left() - on_the_button().x - px(8.)).abs() <= px(1.),
+        (text.left() - on_the_button().x - px(6.)).abs() <= px(1.),
         "{text:?}"
     );
 }
@@ -190,7 +190,7 @@ fn macos_wraps_a_long_text(cx: &mut TestAppContext) {
     hover(cx);
     let text = shown(cx).unwrap();
     // 300 px less the padding and the border.
-    assert!(text.size.width <= px(284.), "{text:?}");
+    assert!(text.size.width <= px(288.), "{text:?}");
     assert!(text.size.height > px(20.), "{text:?}");
 }
 

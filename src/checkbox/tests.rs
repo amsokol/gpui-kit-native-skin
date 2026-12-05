@@ -178,7 +178,7 @@ fn a_disabled_check_box_ignores_the_pointer_and_is_skipped_by_tab(cx: &mut TestA
 #[gpui::test]
 fn each_skin_has_a_box_of_its_own_size(cx: &mut TestAppContext) {
     let (_, cx, _) = open_window(cx, Skin::Mac, false);
-    for (skin, side) in SKINS.into_iter().zip([14., 20., 20.]) {
+    for (skin, side) in SKINS.into_iter().zip([16., 20., 20.]) {
         cx.update(|_, cx| set_skin(cx, skin));
         draw(cx);
         let square = cx.debug_bounds(BOX_SELECTOR).unwrap();
@@ -204,7 +204,7 @@ fn the_ring_shows_for_the_keyboard_alone(cx: &mut TestAppContext) {
 #[gpui::test]
 fn the_ring_is_where_each_system_puts_it(cx: &mut TestAppContext) {
     for (skin, above, around_label) in [
-        (Skin::Mac, 3., false),
+        (Skin::Mac, 3.5, false),
         (Skin::Windows, 9., true),
         (Skin::Adwaita, 4., true),
     ] {

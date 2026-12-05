@@ -1,23 +1,23 @@
 //! What a check box looks like in each skin. The values and where they come from are in
 //! `reference/checkbox.md`: change them together.
 
-use gpui::{Hsla, transparent_black};
+use gpui::{FontWeight, Hsla, transparent_black};
 
 use crate::Skin;
 use crate::look::{
-    DISABLED_OPACITY, FocusArea, FocusRing, Palette, argb, black, faded_on_top, look, white,
+    DISABLED_OPACITY, FocusArea, FocusRing, Palette, argb, black, faded_on_top, look, solid, white,
 };
 
 // The marks, drawn on a grid of the mark's size, so that a unit is a pixel. GPUI takes
 // only their shape: the color is the element's.
 
-/// macOS, 10 px: a check mark with a line of 1.5 px.
-const MAC_CHECK: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">
-<path d="M2 5.25 4 7.25 8 2.75" fill="none" stroke="currentColor" stroke-width="1.5"
+/// macOS, 16 px as the box: a check mark with a line of 1.8 px.
+const MAC_CHECK: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+<path d="M4.25 8.75 6.75 11.5 11.75 4.5" fill="none" stroke="currentColor" stroke-width="1.8"
 stroke-linecap="round" stroke-linejoin="round"/></svg>"#;
-/// macOS: a dash of 6 by 1.75 px.
-const MAC_DASH: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">
-<rect x="2" y="4.125" width="6" height="1.75" rx="0.875" fill="currentColor"/></svg>"#;
+/// macOS: a dash of 6.5 by 2 px.
+const MAC_DASH: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+<rect x="4.75" y="7" width="6.5" height="2" rx="1" fill="currentColor"/></svg>"#;
 /// Windows, 12 px: a check mark with a line of 1.5 px.
 const WINDOWS_CHECK: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12">
 <path d="M2 6.25 4.75 9 10 3.5" fill="none" stroke="currentColor" stroke-width="1.5"
@@ -69,11 +69,10 @@ pub(crate) struct CheckboxLook {
     pub(crate) off: CheckboxStates,
     /// The colors of a box with a check mark or a dash.
     pub(crate) on: CheckboxStates,
-    /// The color of a soft shadow under an enabled empty box.
-    pub(crate) shadow: Option<Hsla>,
     /// Between the box and the label.
     pub(crate) gap: f32,
     pub(crate) text_size: f32,
+    pub(crate) text_weight: FontWeight,
     /// The height of the label's line.
     pub(crate) line_height: f32,
     pub(crate) text: Hsla,
@@ -100,7 +99,7 @@ fn paint(fill: Hsla, border: Hsla, mark: Hsla) -> CheckboxPaint {
     CheckboxPaint { fill, border, mark }
 }
 
-/// `paint` as macOS and GNOME fade a disabled check box.
+/// `paint` as GNOME fades a disabled check box.
 fn faded(paint: CheckboxPaint, background: Hsla) -> CheckboxPaint {
     CheckboxPaint {
         fill: paint.fill.opacity(DISABLED_OPACITY),
@@ -109,7 +108,7 @@ fn faded(paint: CheckboxPaint, background: Hsla) -> CheckboxPaint {
     }
 }
 
-/// Estimates: Apple publishes no values for these (`reference/checkbox.md`).
+/// The values of Apple's macOS 27 UI kit (`reference/checkbox.md`).
 #[cfg(feature = "macos")]
 fn mac(palette: Palette) -> CheckboxLook {
     let Palette {
@@ -120,37 +119,47 @@ fn mac(palette: Palette) -> CheckboxLook {
     } = palette;
     let clear = transparent_black();
     let mark = gpui::white();
-    let (empty, border, pressed_empty, text) = if dark {
-        (white(0.16), clear, white(0.22), white(0.85))
+    let (ink, text, text_disabled, shade) = if dark {
+        (gpui::white(), gpui::white(), white(0.25), white(0.08))
     } else {
         (
-            gpui::white(),
-            black(0.2),
-            gpui::white().blend(black(0.06)),
-            black(0.85),
+            gpui::black(),
+            solid(0x0036_3636),
+            solid(0x00b2_b2b2),
+            black(0.07),
         )
     };
-    let states = |rest: CheckboxPaint, pressed: Hsla| CheckboxStates {
-        rest,
-        hover: rest,
-        pressed: paint(pressed, rest.border, rest.mark),
-        disabled: faded(rest, background),
+    let filled = |fill, mark| paint(fill, clear, mark);
+    let empty = filled(ink.opacity(0.1), mark);
+    let off = CheckboxStates {
+        rest: empty,
+        hover: empty,
+        pressed: filled(ink.opacity(0.19), mark),
+        disabled: filled(ink.opacity(0.05), mark),
+    };
+    let marked = filled(accent, mark);
+    let on = CheckboxStates {
+        rest: marked,
+        hover: marked,
+        pressed: filled(accent.blend(shade), mark),
+        // The mark stays opaque: a clear one would show the box through it.
+        disabled: filled(accent.opacity(0.45), background.blend(white(0.5))),
     };
     CheckboxLook {
-        size: 14.,
-        radius: 3.,
-        border: 1.,
-        mark_size: 10.,
+        size: 16.,
+        radius: 5.5,
+        border: 0.,
+        mark_size: 16.,
         check: MAC_CHECK,
         dash: MAC_DASH,
-        off: states(paint(empty, border, mark), pressed_empty),
-        on: states(paint(accent, clear, mark), accent.blend(black(0.1))),
-        shadow: (!dark).then(|| black(0.2)),
-        gap: 6.,
+        off,
+        on,
+        gap: 5.,
         text_size: 13.,
+        text_weight: FontWeight::MEDIUM,
         line_height: 16.,
         text,
-        text_disabled: text.opacity(DISABLED_OPACITY),
+        text_disabled,
         focus: look(Skin::Mac, false, palette).focus,
         focus_around: None,
     }
@@ -205,9 +214,9 @@ fn windows(palette: Palette) -> CheckboxLook {
         dash: WINDOWS_DASH,
         off,
         on,
-        shadow: None,
         gap: 8.,
         text_size: 14.,
+        text_weight: FontWeight::NORMAL,
         line_height: 20.,
         text: button.rest.foreground,
         text_disabled: button.disabled.foreground,
@@ -268,10 +277,10 @@ fn adwaita(labeled: bool, palette: Palette) -> CheckboxLook {
         dash: ADWAITA_DASH,
         off,
         on,
-        shadow: None,
         gap: 4.,
         // 11 pt, GNOME's default.
         text_size: 14.67,
+        text_weight: FontWeight::NORMAL,
         line_height: 20.,
         text,
         text_disabled: text.opacity(DISABLED_OPACITY),
@@ -312,7 +321,7 @@ mod tests {
         });
         assert_eq!(
             boxes,
-            [(14., 3., 10., 6.), (20., 4., 12., 8.), (20., 6., 14., 4.)]
+            [(16., 5.5, 16., 5.), (20., 4., 12., 8.), (20., 6., 14., 4.)]
         );
     }
 

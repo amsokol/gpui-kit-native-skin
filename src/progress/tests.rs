@@ -5,7 +5,8 @@ use std::time::Duration;
 use gpui::base::LayoutDirection;
 use gpui::{
     Background, Bounds, Context, IntoElement, ParentElement as _, Pixels, Render, ScaledPixels,
-    Styled as _, TestAppContext, VisualTestContext, Window, div, px,
+    Styled as _, TestAppContext, VisualTestContext, Window, div, linear_color_stop,
+    linear_gradient, px,
 };
 
 use super::look::progress_look;
@@ -122,7 +123,7 @@ fn the_value_fills_its_share_and_stays_in_the_range(cx: &mut TestAppContext) {
 fn each_skin_has_its_own_heights(cx: &mut TestAppContext) {
     let (view, cx) = open_window(cx, Skin::Mac);
     for (skin, height, track) in [
-        (Skin::Mac, 6., 6.),
+        (Skin::Mac, 10., 10.),
         (Skin::Windows, 3., 1.),
         (Skin::Adwaita, 8., 8.),
     ] {
@@ -201,16 +202,15 @@ fn the_bar_of_gnome_goes_to_the_end_and_back(cx: &mut TestAppContext) {
 fn the_bar_of_the_mac_crosses_from_the_start_of_the_layout(cx: &mut TestAppContext) {
     let (view, cx) = open_window(cx, Skin::Mac);
     change(&view, cx, |harness| harness.indeterminate = true);
-    let third = WIDTH / 3.;
     // Not yet in.
     assert_span(cx, FIRST, 0., 0.);
     pass(&view, cx, Duration::from_millis(500));
-    assert_span(cx, FIRST, third, third);
+    assert_span(cx, FIRST, 40., 120.);
 
     // From the right in a right-to-left layout: a quarter of the way is mirrored.
     cx.update(|_, cx| LayoutDirection::Rtl.set_global(cx));
     pass(&view, cx, Duration::from_millis(750));
-    assert_span(cx, FIRST, WIDTH - third, third);
+    assert_span(cx, FIRST, 120., 80.);
 }
 
 #[gpui::test]
@@ -236,10 +236,10 @@ fn a_bar_of_the_mac_is_shorter_at_the_ends_and_stays_inside(cx: &mut TestAppCont
     change(&view, cx, |harness| harness.indeterminate = true);
     // Half of the bar is yet to come in: only what is inside is drawn, with its round ends.
     pass(&view, cx, Duration::from_millis(125));
-    assert_span(cx, FIRST, 0., WIDTH / 6.);
+    assert_span(cx, FIRST, 0., 40.);
     // Half of it has left.
     pass(&view, cx, Duration::from_millis(750));
-    assert_span(cx, FIRST, WIDTH * 5. / 6., WIDTH / 6.);
+    assert_span(cx, FIRST, 160., 40.);
 }
 
 #[gpui::test]
@@ -266,7 +266,7 @@ fn a_bar_of_windows_is_cut_off_at_the_ends_of_the_control(cx: &mut TestAppContex
 #[gpui::test]
 fn with_reduced_motion_one_bar_stands_in_the_middle(cx: &mut TestAppContext) {
     for (skin, width) in [
-        (Skin::Mac, WIDTH / 3.),
+        (Skin::Mac, 120.),
         (Skin::Windows, 80.),
         (Skin::Adwaita, 40.),
     ] {
@@ -277,6 +277,29 @@ fn with_reduced_motion_one_bar_stands_in_the_middle(cx: &mut TestAppContext) {
         pass(&view, cx, Duration::from_millis(700));
         assert_span(cx, FIRST, (WIDTH - width) / 2., width);
         assert!(cx.debug_bounds(SECOND).is_none(), "{skin:?}");
+    }
+}
+
+#[gpui::test]
+fn the_moving_bar_of_the_mac_fades_toward_where_it_came_from(cx: &mut TestAppContext) {
+    let (view, cx) = open_window(cx, Skin::Mac);
+    // Standing still, the whole bar is inside the control.
+    cx.update(|_, cx| cx.set_reduce_motion(true));
+    change(&view, cx, |harness| harness.indeterminate = true);
+    let fill = cx.update(|_, cx| progress_look(Skin::Mac, palette(cx)).fill);
+    // CSS angles: 90 from left to right, 270 from right to left.
+    for (direction, angle) in [(LayoutDirection::Ltr, 90.), (LayoutDirection::Rtl, 270.)] {
+        cx.update(|_, cx| direction.set_global(cx));
+        change(&view, cx, |_| {});
+        assert_eq!(
+            painted(cx, FIRST),
+            linear_gradient(
+                angle,
+                linear_color_stop(fill.opacity(0.), 0.),
+                linear_color_stop(fill, 1.),
+            ),
+            "{angle}"
+        );
     }
 }
 

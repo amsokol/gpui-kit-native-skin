@@ -2,8 +2,8 @@
 
 macOS calls it a pop-up button, Windows a combo box, GNOME a drop-down.
 
-Checked on 2026-12-04, against libadwaita 1.10.0, WinUI `winui3/release/2.7.0` and the
-Apple pages as they were that day. The values below are the ones in
+Windows and GNOME checked on 2026-12-04, against libadwaita 1.10.0 and WinUI
+`winui3/release/2.7.0`; macOS on 2026-12-05. The values below are the ones in
 `src/select/look.rs`: change them together. The closed select is drawn as the
 standard button of [button.md](button.md), with the differences listed here.
 
@@ -11,20 +11,26 @@ standard button of [button.md](button.md), with the differences listed here.
 
 Sources:
 
+- [Apple macOS 27 UI Kit](https://sketch.com/s/57153a31-3379-4737-8ac6-dbfd6525f052) for
+  Sketch, pages "Pop-up and Pull-down Buttons" and "Menus", "Content Area", regular
+  size. Checked on 2026-12-05.
 - [Apple HIG: Pop-up buttons](https://developer.apple.com/design/human-interface-guidelines/pop-up-buttons):
-  use. It gives **no sizes or colors**.
-- [Apple Design Resources](https://developer.apple.com/design/resources/): the macOS UI
-  kits for Figma and Sketch show the states and the menu.
+  use. It gives no sizes or colors.
 
-**No value here comes from a source.** They are estimates of the look of macOS 11 to 15.
-
-| Part | Estimate |
+| Part | Value |
 |---|---|
-| Closed | padding 10 and 5, an up-and-down chevron of 12 px |
-| List | over the button, the chosen option on it; radius 6, padding 5, border black or white 12%, shadow |
-| List colors | `#f6f6f6` with black 85% text; dark `#2c2c2e` with white 85% |
-| Option | 22 px, radius 4, 13 px text, a check before the chosen one |
+| Closed | the button of [button.md](button.md); padding 12 and 6, an up-and-down chevron |
+| List | over the button, the chosen option on it; radius 12, padding 5, no border |
+| List's shadows | black 30% 0 4 24, and a line of black 20% (dark 80%) around it |
+| List colors | `#f6f6f6` with `#363636` text; dark `#2c2c2e` with white 96% |
+| Option | 24 px, radius 8, 13 px medium, a check before the chosen one |
 | Highlighted | accent, the theme's text color on it |
+
+Not as in the system:
+
+- The system's menu is Liquid Glass. Here it has an opaque background, an estimate; the
+  glass is not drawn yet.
+- The closed button's chevron is the application's icon of 12 px, not Apple's symbol.
 
 ## Windows 11
 

@@ -127,6 +127,16 @@ fn the_applications_choice_is_shown_and_not_reported(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn the_mac_draws_a_ring_for_the_keyboard(cx: &mut TestAppContext) {
+    let (_, cx, _) = open_window(cx, Skin::Mac);
+    assert!(cx.debug_bounds(FOCUS_RING_SELECTOR).is_none());
+    cx.update(Window::focus_next);
+    draw(cx);
+    press(cx, "down");
+    assert!(cx.debug_bounds(FOCUS_RING_SELECTOR).is_some());
+}
+
+#[gpui::test]
 fn tab_reaches_the_sidebar_and_leaves_it_both_ways(cx: &mut TestAppContext) {
     let (_, cx, changes) = open_window(cx, Skin::Adwaita);
     cx.update(Window::focus_next);

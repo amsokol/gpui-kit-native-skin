@@ -4,32 +4,36 @@ macOS calls it a sidebar or source list, Windows the pane of a `NavigationView`,
 navigation sidebar.
 
 Checked on 2026-12-05, against libadwaita 1.10.0, GTK 4.20.0, WinUI
-`winui3/release/2.7.0` and the Apple page as it was that day. The values below are the
+`winui3/release/2.7.0` and Apple's macOS 27 UI kit. The values below are the
 ones in `src/sidebar/look.rs`: change them together.
 
 ## macOS
 
 Sources:
 
+- [Apple macOS 27 UI Kit](https://sketch.com/s/57153a31-3379-4737-8ac6-dbfd6525f052) for
+  Sketch, pages "Sidebars" (medium row size) and "Windows" (the pane). Checked on
+  2026-12-05.
 - [Apple HIG: Sidebars](https://developer.apple.com/design/human-interface-guidelines/sidebars):
-  use. It gives **no sizes or colors**.
-- [Apple Design Resources](https://developer.apple.com/design/resources/): the macOS UI
-  kits for Figma and Sketch show the sidebar.
+  use. It gives no sizes or colors.
 
-**No value here comes from a source.** They are estimates of the look of macOS 11 to 15,
-with the medium row size.
-
-| Part | Estimate |
+| Part | Value |
 |---|---|
-| Sidebar | `#ececec`, a line of black 10% after it; dark `#2a2a2c`, black 50%; 10 px above and below |
-| Item | 28 px, margin 10, radius 6, padding 8, 13 px text in black or white 85% |
-| Chosen | accent with the theme's text color on it; without the focus, black or white at 10% or 12% |
+| Sidebar | `#fafafa`, dark `#0f0f0f` |
+| Item | 32 px, 10 px from the sidebar's edges, radius 8; its label 18 px inside |
+| Text | 13 px regular, `#363636`, dark white 96% |
+| Chosen | black 5.5%, dark white 5.5%, with or without the focus |
 | Pointer | no change |
-| Keyboard focus | no ring: the accent shows it |
+
+Estimates, which the kit doesn't give:
+
+- A line of black 8% (dark 50%) after the sidebar, and 10 px above and below the items.
+- Keyboard focus: a ring of 2 px, accent 50%, inside the chosen item.
 
 Not as in the system:
 
-- The sidebar is translucent in macOS. Here it is a solid color in its place.
+- The sidebar is translucent in macOS, with the window behind it blurred. Here it is a
+  solid color in its place.
 - Sections, icons, nesting and the small and large sizes are not there.
 
 ## Windows 11

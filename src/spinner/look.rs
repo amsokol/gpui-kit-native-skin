@@ -15,7 +15,7 @@ use crate::look::look;
 use crate::look::{Palette, argb, black, white};
 
 /// How many spokes the spinner of macOS has.
-pub(crate) const SPOKES: u16 = 12;
+pub(crate) const SPOKES: u16 = 8;
 
 /// The spinner of GNOME, from `adw-spinner-paintable.c`.
 mod adw {
@@ -126,11 +126,11 @@ impl Motion {
     /// Where the strokes lie in a box `side` pixels wide and high.
     pub(crate) fn reach(self, side: f32) -> Reach {
         match self {
-            // Estimates.
+            // Capsules of 4 by 10 px in a box of 32, their ends included.
             Self::Spokes => Reach {
-                inner: side * 0.28,
-                outer: side * 0.455,
-                width: side * 0.09,
+                inner: side * 8. / 32.,
+                outer: side * 14. / 32.,
+                width: side * 4. / 32.,
             },
             // A circle of radius 7 and a line of 1.5, both 5 times, in a box of 80.
             Self::GrowingArc => Reach {
@@ -183,10 +183,11 @@ pub(crate) fn spoke_angle(spoke: u16) -> f32 {
     TAU * f32::from(spoke) / f32::from(SPOKES) - FRAC_PI_2
 }
 
-/// How much of the color a spoke has while `head` is the brightest one: an estimate.
+/// How much of the color a spoke has while `head` is the brightest one: 55% for the head,
+/// 7% less for each spoke behind it.
 pub(crate) fn spoke_opacity(spoke: u16, head: u16) -> f32 {
     let behind = (head + SPOKES - spoke) % SPOKES;
-    0.6 - (0.6 - 0.16) * f32::from(behind) / f32::from(SPOKES - 1)
+    0.55 - 0.07 * f32::from(behind)
 }
 
 /// Everything needed to draw one spinner.
@@ -214,7 +215,7 @@ pub(crate) fn spinner_look(skin: Skin, palette: Palette, color: Option<Hsla>) ->
     }
 }
 
-/// Estimates: Apple publishes no values for these.
+/// Apple's macOS 27 UI kit; how fast it turns is an estimate.
 #[cfg(feature = "macos")]
 fn mac(palette: Palette, color: Option<Hsla>) -> SpinnerLook {
     SpinnerLook {
@@ -375,18 +376,18 @@ mod tests {
 
     #[test]
     fn the_spokes_go_round_one_at_a_time() {
-        for (time, head) in [(0., 0), (0.08, 0), (0.09, 1), (0.5, 6), (0.99, 11), (1., 0)] {
+        for (time, head) in [(0., 0), (0.12, 0), (0.13, 1), (0.5, 4), (0.99, 7), (1., 0)] {
             assert_eq!(Motion::Spokes.pose(time), Pose::Spokes { head }, "{time}");
         }
         // 12 o'clock, then 3 o'clock.
         assert!(same(spoke_angle(0), -PI / 2.));
-        assert!(same(spoke_angle(3), 0.));
+        assert!(same(spoke_angle(2), 0.));
     }
 
     #[test]
     fn the_spokes_fade_behind_the_head() {
         let head = 2;
-        assert!((spoke_opacity(head, head) - 0.6).abs() < 0.001);
+        assert!((spoke_opacity(head, head) - 0.55).abs() < 0.001);
         // The one it has just left, then back around to the one it takes next.
         for behind in 1..SPOKES {
             let spoke = (head + SPOKES - behind) % SPOKES;
@@ -396,7 +397,7 @@ mod tests {
                 "{spoke}"
             );
         }
-        assert!((spoke_opacity(head + 1, head) - 0.16).abs() < 0.001);
+        assert!((spoke_opacity(head + 1, head) - 0.06).abs() < 0.001);
     }
 
     #[test]

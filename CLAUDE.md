@@ -75,6 +75,14 @@ decides when to release.
   `windows`, in every look. Unit tests name every skin, so they build with all three
   alone; the gate lints the library with each smaller set and runs `tests/features.rs`.
 - Name the builder methods as GPUI Kit's control does, so that one can replace the other.
+- The Mac skin shows the newest macOS, now 27 (the owner, 2026-12-05), with the values
+  of Apple's macOS 27 UI kit for Sketch
+  (<https://sketch.com/s/57153a31-3379-4737-8ac6-dbfd6525f052>). When Apple releases a
+  newer macOS, move the skin to it.
+- Liquid Glass belongs only to the controls that have it in that macOS, and the control
+  itself draws it; never add it to a window of the gallery or of an application. With
+  each new control, check whether it has Liquid Glass there: if it does, draw it; if
+  not, don't. GPUI can't blur what is under an element, so the glass is imitated.
 - Every control has `reference/<control>.md`: links to where each system's look is shown
   or specified, and the values in the code. Open the links when writing them. Say what
   no source gives; don't invent a source. Change the values and the file together.

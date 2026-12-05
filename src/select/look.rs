@@ -60,7 +60,12 @@ pub(crate) struct MenuLook {
     /// Between two rows.
     pub(crate) row_spacing: f32,
     pub(crate) row_radius: f32,
+    /// Before what a row holds.
     pub(crate) row_padding: f32,
+    /// After it.
+    pub(crate) row_padding_end: f32,
+    /// Between a check before the label and the label.
+    pub(crate) mark_gap: f32,
     pub(crate) text_size: f32,
     pub(crate) text_weight: FontWeight,
     pub(crate) min_width: f32,
@@ -81,9 +86,10 @@ pub(crate) fn trigger_look(skin: Skin, palette: Palette) -> TriggerLook {
         #[cfg(feature = "macos")]
         Skin::Mac => TriggerLook {
             face,
-            padding_left: 10.,
-            padding_right: 5.,
-            gap: 8.,
+            // The arrow stands in the middle of a square as high as the button.
+            padding_left: 12.,
+            padding_right: 6.,
+            gap: 6.,
             min_width: 0.,
             arrow: IconName::ChevronsUpDown,
             arrow_size: 12.,
@@ -159,28 +165,31 @@ fn row(background: Hsla, foreground: Hsla) -> RowPaint {
     }
 }
 
-/// Estimates: Apple publishes no values for these (`reference/select.md`).
+/// The values of Apple's macOS 27 UI kit; the list's background stands in for its glass
+/// (`reference/select.md`).
 #[cfg(feature = "macos")]
 fn mac(palette: Palette) -> MenuLook {
-    let (background, text, border) = if palette.dark {
-        (solid(0x002c_2c2e), white(0.85), white(0.12))
+    let (background, text, ring) = if palette.dark {
+        (solid(0x002c_2c2e), white(0.96), black(0.8))
     } else {
-        (solid(0x00f6_f6f6), black(0.85), black(0.12))
+        (solid(0x00f6_f6f6), solid(0x0036_3636), black(0.2))
     };
     let plain = row(transparent_black(), text);
     MenuLook {
         background,
-        border: Some(border),
-        radius: 6.,
+        border: None,
+        radius: 12.,
         padding_x: 5.,
         padding_y: 5.,
-        shadows: vec![shadow(black(0.25), 5., 16., 0.)],
-        row_height: 22.,
+        shadows: vec![shadow(black(0.3), 4., 24., 0.), shadow(ring, 0., 0., 0.5)],
+        row_height: 24.,
         row_spacing: 0.,
-        row_radius: 4.,
-        row_padding: 5.,
+        row_radius: 8.,
+        row_padding: 6.,
+        row_padding_end: 11.,
+        mark_gap: 3.,
         text_size: 13.,
-        text_weight: FontWeight::NORMAL,
+        text_weight: FontWeight::MEDIUM,
         min_width: 80.,
         row: plain,
         chosen: plain,
@@ -226,6 +235,8 @@ fn windows(palette: Palette) -> MenuLook {
         row_spacing: 4.,
         row_radius: 3.,
         row_padding: 11.,
+        row_padding_end: 11.,
+        mark_gap: 6.,
         text_size: 14.,
         text_weight: FontWeight::NORMAL,
         min_width: 80.,
@@ -263,6 +274,8 @@ fn adwaita(palette: Palette) -> MenuLook {
         row_spacing: 0.,
         row_radius: 9.,
         row_padding: 12.,
+        row_padding_end: 12.,
+        mark_gap: 6.,
         text_size: 14.67,
         text_weight: FontWeight::NORMAL,
         min_width: 120.,
@@ -333,8 +346,12 @@ mod tests {
             for chosen in 0..3_u16 {
                 // The list's top, from the trigger's top, and the chosen row's center.
                 let top = height + menu_offset(&menu, height, chosen);
-                let center =
-                    top + 1. + menu.padding_y + f32::from(chosen) * pitch + menu.row_height / 2.;
+                let border = if menu.border.is_some() { 1. } else { 0. };
+                let center = top
+                    + border
+                    + menu.padding_y
+                    + f32::from(chosen) * pitch
+                    + menu.row_height / 2.;
                 assert!((center - height / 2.).abs() < 0.01, "{skin:?} {chosen}");
             }
         }

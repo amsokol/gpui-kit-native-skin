@@ -9,9 +9,7 @@ use std::rc::Rc;
 use gpui::base::{Switch as BaseSwitch, SwitchTrack, spring};
 use gpui::component::ActiveTheme as _;
 use gpui::prelude::*;
-use gpui::{
-    App, BoxShadow, ElementId, FontWeight, SharedString, StyleRefinement, Window, div, point, px,
-};
+use gpui::{App, BoxShadow, ElementId, SharedString, StyleRefinement, Window, div, point, px};
 
 use self::look::{SwitchLook, SwitchPaint, SwitchStates, Thumb, switch_look};
 use crate::Skin;
@@ -166,7 +164,7 @@ impl RenderOnce for Switch {
             .cursor_default()
             .whitespace_nowrap()
             .text_size(px(look.text_size))
-            .font_weight(FontWeight::NORMAL)
+            .font_weight(look.text_weight)
             .text_color(color);
 
         if let Some(name) = name {

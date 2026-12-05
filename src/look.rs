@@ -53,7 +53,8 @@ pub(crate) struct FocusArea {
     pub(crate) radius: f32,
 }
 
-/// How much of itself a disabled switch or check box of macOS and GNOME keeps.
+/// How much of itself a disabled control keeps: the switch of macOS, and the switch,
+/// check box and slider of GNOME.
 pub(crate) const DISABLED_OPACITY: f32 = 0.5;
 
 /// A part that lies on another part of a disabled control, such as a thumb on its track.
@@ -91,8 +92,6 @@ pub(crate) struct Look {
     pub(crate) disabled: Paint,
     /// The opacity of the whole disabled button.
     pub(crate) disabled_opacity: f32,
-    /// The color of a soft shadow under an enabled button.
-    pub(crate) shadow: Option<Hsla>,
     /// A second line over the border of an enabled button that is not pressed.
     pub(crate) edge: Option<(Side, Hsla)>,
     pub(crate) focus: FocusRing,
@@ -136,7 +135,7 @@ fn paint(background: Hsla, foreground: Hsla, border: Hsla) -> Paint {
     }
 }
 
-/// Estimates: Apple publishes no values for these (`reference/button.md`).
+/// The values of Apple's macOS 27 UI kit (`reference/button.md`).
 #[cfg(feature = "macos")]
 fn mac(primary: bool, palette: Palette) -> Look {
     let Palette {
@@ -145,47 +144,53 @@ fn mac(primary: bool, palette: Palette) -> Look {
         accent_foreground,
         ..
     } = palette;
-    let (rest, pressed) = if primary {
-        let rest = paint(accent, accent_foreground, transparent_black());
-        let pressed = paint(accent.blend(black(0.15)), accent_foreground, rest.border);
-        (rest, pressed)
-    } else if dark {
-        let rest = paint(solid(0x0063_6366), white(0.85), transparent_black());
+    let clear = transparent_black();
+    let filled = |background, foreground| paint(background, foreground, clear);
+    let (rest, pressed, disabled) = if primary {
+        let shade = if dark { white(0.1) } else { black(0.15) };
         (
-            rest,
-            paint(solid(0x007c_7c80), rest.foreground, rest.border),
+            filled(accent, accent_foreground),
+            filled(accent.blend(shade), accent_foreground),
+            filled(accent.opacity(0.4), accent_foreground.opacity(0.5)),
+        )
+    } else if dark {
+        let text = gpui::white();
+        (
+            filled(white(0.07), text),
+            filled(white(0.16), text),
+            filled(white(0.04), white(0.25)),
         )
     } else {
-        let rest = paint(solid(0x00ff_ffff), black(0.85), black(0.1));
+        let text = solid(0x0036_3636);
         (
-            rest,
-            paint(solid(0x00e5_e5e5), rest.foreground, rest.border),
+            filled(black(0.08), text),
+            filled(black(0.16), text),
+            filled(black(0.04), black(0.25)),
         )
     };
     Look {
         metrics: Metrics {
-            height: 22.,
+            height: 24.,
             radius: 6.,
-            border: 1.,
-            padding: 12.,
-            padding_with_icon: 10.,
+            border: 0.,
+            padding: 16.,
+            padding_with_icon: 12.,
             gap: 4.,
             text_size: 13.,
-            text_weight: FontWeight::NORMAL,
+            text_weight: FontWeight::MEDIUM,
             icon_size: 14.,
         },
         rest,
         hover: rest,
         pressed,
-        disabled: rest,
-        disabled_opacity: 0.5,
-        shadow: Some(black(0.2)),
+        disabled,
+        disabled_opacity: 1.,
         edge: None,
         focus: FocusRing {
-            color: accent.opacity(0.5),
-            width: 3.,
+            color: accent.opacity(0.25),
+            width: 3.5,
             offset: 0.,
-            inner: None,
+            inner: Some(accent.opacity(0.15)),
         },
     }
 }
@@ -277,7 +282,6 @@ fn windows(primary: bool, palette: Palette) -> Look {
         pressed,
         disabled,
         disabled_opacity: 1.,
-        shadow: None,
         edge: Some(edge),
         focus: FocusRing {
             color: outer,
@@ -334,7 +338,6 @@ fn adwaita(primary: bool, palette: Palette) -> Look {
         pressed,
         disabled: rest,
         disabled_opacity: 0.5,
-        shadow: None,
         edge: None,
         focus: FocusRing {
             color: accent.opacity(0.5),
@@ -375,7 +378,7 @@ mod tests {
             let metrics = look(skin, false, palette(false)).metrics;
             (metrics.height, metrics.radius)
         });
-        assert_eq!(shapes, [(22., 6.), (32., 4.), (34., 9.)]);
+        assert_eq!(shapes, [(24., 6.), (32., 4.), (34., 9.)]);
     }
 
     #[test]

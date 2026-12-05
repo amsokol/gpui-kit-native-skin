@@ -215,15 +215,20 @@ impl Render for TooltipView {
                     .pt(px(look.padding_top))
                     .pb(px(look.padding_bottom))
                     .max_w(px(max_width))
-                    .when_some(look.shadow, |this, color| {
-                        this.shadow(vec![BoxShadow {
-                            color,
-                            offset: point(px(0.), px(1.)),
-                            blur_radius: px(4.),
-                            spread_radius: px(0.),
-                            inset: false,
-                        }])
-                    })
+                    .font_weight(look.text_weight)
+                    .shadow(
+                        look.shadows
+                            .into_iter()
+                            .flatten()
+                            .map(|shadow| BoxShadow {
+                                color: shadow.color,
+                                offset: point(px(0.), px(shadow.offset_y)),
+                                blur_radius: px(shadow.blur),
+                                spread_radius: px(0.),
+                                inset: false,
+                            })
+                            .collect::<Vec<_>>(),
+                    )
                     .child(
                         gpui::div()
                             .debug_selector(|| TOOLTIP_SELECTOR.to_owned())

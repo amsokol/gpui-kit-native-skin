@@ -61,7 +61,9 @@ pub(crate) struct SliderLook {
     pub(crate) track_inset: f32,
     /// From each side of the control to where the center of the thumb stops.
     pub(crate) travel_inset: f32,
+    /// The width of the thumb.
     pub(crate) thumb: f32,
+    pub(crate) thumb_height: f32,
     pub(crate) thumb_radius: f32,
     pub(crate) thumb_border: Option<ThumbBorder>,
     pub(crate) thumb_shadow: Option<ThumbShadow>,
@@ -83,8 +85,8 @@ pub(crate) fn slider_look(skin: Skin, palette: Palette) -> SliderLook {
     }
 }
 
-/// `paint` as macOS and GNOME fade a disabled slider. The thumb lies on the track, so it
-/// stays opaque.
+/// `paint` as GNOME fades a disabled slider. The thumb lies on the track, so it stays
+/// opaque.
 fn faded(paint: SliderPaint, background: Hsla) -> SliderPaint {
     SliderPaint {
         rail: paint.rail.opacity(DISABLED_OPACITY),
@@ -95,41 +97,45 @@ fn faded(paint: SliderPaint, background: Hsla) -> SliderPaint {
     }
 }
 
-/// Estimates: Apple publishes no values for these (`reference/slider.md`).
+/// The values of Apple's macOS 27 UI kit (`reference/slider.md`).
 #[cfg(feature = "macos")]
 fn mac(palette: Palette) -> SliderLook {
-    let Palette {
-        dark,
-        accent,
-        background,
-        ..
-    } = palette;
-    let rest = SliderPaint {
-        rail: if dark { white(0.16) } else { black(0.09) },
-        fill: accent,
-        thumb: gpui::white(),
-        thumb_ring: black(0.1),
+    let Palette { dark, accent, .. } = palette;
+    let (ink, thumb, shade, disabled_fill) = if dark {
+        (gpui::white(), solid(0x00de_dede), white(0.08), white(0.03))
+    } else {
+        (gpui::black(), gpui::white(), black(0.08), black(0.02))
+    };
+    let paint = |fill: Hsla, thumb_ring: Hsla| SliderPaint {
+        rail: ink.opacity(0.1),
+        fill,
+        thumb,
+        thumb_ring,
         dot: transparent_black(),
     };
+    let rest = paint(accent, transparent_black());
     SliderLook {
-        height: 20.,
-        track: 4.,
-        track_inset: 0.,
+        height: 24.,
+        track: 6.,
+        // The thumb's center stops 2 px inside each end of the track.
+        track_inset: 8.,
         travel_inset: 10.,
         thumb: 20.,
-        thumb_radius: 10.,
+        thumb_height: 16.,
+        thumb_radius: 8.,
         thumb_border: None,
         thumb_shadow: Some(ThumbShadow {
-            color: black(0.25),
-            offset_y: 1.,
-            blur: 2.,
+            color: black(0.12),
+            offset_y: 0.5,
+            blur: 6.,
         }),
         dot: None,
         states: SliderStates {
             rest,
             hover: rest,
-            pressed: rest,
-            disabled: faded(rest, background),
+            pressed: paint(accent.blend(shade), transparent_black()),
+            // A disabled thumb has no shadow here: a line keeps it apart from the window.
+            disabled: paint(disabled_fill, black(0.1)),
         },
         focus: look(Skin::Mac, false, palette).focus,
         focus_around: None,
@@ -160,6 +166,7 @@ fn windows(palette: Palette) -> SliderLook {
         // Half of the thumb of the template, 18 px, which draws 2 px past itself.
         travel_inset: 9.,
         thumb: 22.,
+        thumb_height: 22.,
         // `SliderThumbCornerRadius`.
         thumb_radius: 10.,
         thumb_border: button.edge.map(|edge| ThumbBorder {
@@ -226,6 +233,7 @@ fn adwaita(palette: Palette) -> SliderLook {
         track_inset: 12.,
         travel_inset: 14.,
         thumb: 20.,
+        thumb_height: 20.,
         thumb_radius: 10.,
         thumb_border: None,
         thumb_shadow: Some(ThumbShadow {
@@ -273,14 +281,15 @@ mod tests {
     fn each_skin_has_its_own_sizes() {
         let sizes = SKINS.map(|skin| {
             let look = slider_look(skin, palette(false));
-            (look.height, look.thumb, look.travel_inset, look.track_inset)
+            let thumb = (look.thumb, look.thumb_height);
+            (look.height, thumb, look.travel_inset, look.track_inset)
         });
         assert_eq!(
             sizes,
             [
-                (20., 20., 10., 0.),
-                (32., 22., 9., 0.),
-                (28., 20., 14., 12.)
+                (24., (20., 16.), 10., 8.),
+                (32., (22., 22.), 9., 0.),
+                (28., (20., 20.), 14., 12.)
             ]
         );
     }
@@ -289,8 +298,8 @@ mod tests {
     fn the_thumb_stays_in_the_height_and_the_dot_in_the_thumb() {
         for skin in SKINS {
             let look = slider_look(skin, palette(false));
-            assert!(look.thumb <= look.height, "{skin:?}");
-            assert!(look.track < look.thumb, "{skin:?}");
+            assert!(look.thumb_height <= look.height, "{skin:?}");
+            assert!(look.track < look.thumb_height, "{skin:?}");
             assert!(look.travel_inset >= look.track_inset, "{skin:?}");
             if let Some(dot) = look.dot {
                 for size in [dot.rest, dot.hover, dot.pressed, dot.disabled] {

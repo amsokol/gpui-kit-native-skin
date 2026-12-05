@@ -1,8 +1,8 @@
 # Button: how each system draws it
 
-Checked on 2026-12-04, against libadwaita 1.10.0, WinUI `winui3/release/2.7.0` and the
-Apple pages as they were that day. The values below are the ones in `src/look.rs`:
-change them together.
+Windows and GNOME checked on 2026-12-04, against libadwaita 1.10.0 and WinUI
+`winui3/release/2.7.0`; macOS on 2026-12-05, against Apple's macOS 27 UI kit. The values
+below are the ones in `src/look.rs`: change them together.
 
 This file holds links, not pictures: screenshots of the systems have no license that
 lets this repository distribute them.
@@ -13,27 +13,38 @@ lets this repository distribute them.
 
 Sources:
 
-- [Apple HIG: Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons),
-  section "macOS, Push buttons": roles and use. It gives **no sizes, colors or pictures
-  of the states** of a macOS push button.
-- [Apple Design Resources](https://developer.apple.com/design/resources/): the macOS UI
-  kits for Figma and Sketch show every state.
+- [Apple macOS 27 UI Kit](https://sketch.com/s/57153a31-3379-4737-8ac6-dbfd6525f052) for
+  Sketch, from [Apple Design Resources](https://developer.apple.com/design/resources/),
+  page "Buttons", "Content Area", "Bordered" and "Bordered Default", regular size,
+  active window. Checked on 2026-12-05.
+- [Apple HIG: Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons):
+  roles and use. It gives no sizes or colors.
 
-**No value in this table comes from a source.** They are estimates of the look of
-macOS 11 to 15 (not of the Liquid Glass of macOS 26), to be checked against a Mac or
-the UI kit.
-
-| Property | Estimate |
+| Property | Value |
 |---|---|
-| Height, radius | 22 px, 6 px |
-| Text, side padding, icon | 13 px regular, 12 px, 14 px |
-| Rest, light | white, text black 85%, border black 10%, shadow |
-| Rest, dark | `#636366`, text white 85%, no border, shadow |
+| Height, radius, border | 24 px, 6 px, none |
+| Text, side padding | 13 px medium, 16 px |
+| Rest, light | black 8%, text `#363636` |
+| Rest, dark | white 7%, text white |
 | Hover | as rest |
-| Pressed | light `#e5e5e5`, dark `#7c7c80` |
-| Primary | accent, the theme's text color on it; pressed 15% darker |
-| Focus | 3 px ring outside, accent 50% |
-| Disabled | whole button at 50% opacity |
+| Pressed | light black 16%, dark white 16% |
+| Disabled | light black 4%, text black 25%; dark white 4%, text white 25% |
+| Primary | accent, the theme's text color on it |
+| Primary pressed | accent with black 15%, dark with white 10% |
+| Primary disabled | accent 40%, text 50% |
+| Focus | 3.5 px ring outside, accent 25%, its inner 1 px 15% more |
+
+Not as in the system:
+
+- The kit has no icon in a push button and no small gap: 14 px icon, 12 px padding and
+  4 px between icon and label are estimates.
+- The kit rounds corners continuously (a squircle); GPUI rounds them as circles.
+- The kit blends some colors ("plus darker", "plus lighter"); here they are laid over
+  as usual.
+- A primary button at rest has no 3% shade over the accent, and the light disabled one
+  is not faded a second time as a whole.
+- The focus ring is the kit's "Global/Focus Ring" style.
+- Text is in the application's font, not SF Pro.
 
 ## Windows 11
 

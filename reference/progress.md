@@ -4,29 +4,29 @@ macOS calls it a progress indicator, Windows and GNOME a progress bar
 (`GtkProgressBar`).
 
 Checked on 2026-12-05, against libadwaita 1.10.0, GTK 4.20.0, WinUI
-`winui3/release/2.7.0` and the Apple page as it was that day. The values below are the
+`winui3/release/2.7.0` and Apple's macOS 27 UI kit. The values below are the
 ones in `src/progress/look.rs`: change them together.
 
 ## macOS
 
 Sources:
 
+- [Apple macOS 27 UI Kit](https://sketch.com/s/57153a31-3379-4737-8ac6-dbfd6525f052) for
+  Sketch, page "Progress Indicators", "Content Area", linear, regular size, active
+  window. Checked on 2026-12-05.
 - [Apple HIG: Progress indicators](https://developer.apple.com/design/human-interface-guidelines/progress-indicators):
-  use. A bar fills from the leading side, and macOS also has an indeterminate bar. It
-  gives **no sizes, colors or timing**.
+  use. A bar fills from the leading side, and macOS also has an indeterminate bar.
 
-**No value here comes from a source.** They are estimates of the look of macOS 11 to 15,
-with the regular size, as for the library's other controls.
-
-| Part | Estimate |
+| Part | Value |
 |---|---|
-| Control | 6 px high, radius 3 |
-| Track | the whole control; black 9%, dark white 16% |
+| Control | 10 px high, round ends |
+| Track | the whole control; black 6%, dark white 8%; a line of half a pixel, black 7%, dark white 4% |
 | Filled part | accent |
-| Indeterminate | a bar of a third of the width crosses from the start to the end in 1 s, again and again |
-| At the ends | the bar is shorter while it comes in and goes out, and keeps its round ends |
+| Indeterminate | a bar of 60% of the width, whole at its front and fading to nothing at its back |
 
-How a Mac really moves its indeterminate bar was not looked at.
+An estimate, which the kit, being still pictures, doesn't give: the bar crosses from the
+start to the end in 1 s, again and again; at the ends it is shorter while it comes in and
+goes out. How a Mac really moves it was not looked at.
 
 ## Windows 11
 

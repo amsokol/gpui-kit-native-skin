@@ -198,7 +198,8 @@ fn the_applications_value_is_shown_and_not_reported(cx: &mut TestAppContext) {
 fn each_skin_has_a_circle_and_a_dot_of_its_own_size(cx: &mut TestAppContext) {
     let (view, cx, _) = open_window(cx, Skin::Mac);
     change(&view, cx, |harness| harness.selected = Some(2));
-    for (skin, sizes) in SKINS.into_iter().zip([(14., 6.), (20., 12.), (20., 8.)]) {
+    // The Mac's dot of 4.8 px is snapped to whole pixels.
+    for (skin, sizes) in SKINS.into_iter().zip([(16., 5.), (20., 12.), (20., 8.)]) {
         cx.update(|_, cx| set_skin(cx, skin));
         draw(cx);
         let circle = cx.debug_bounds(CIRCLE_SELECTOR).unwrap();

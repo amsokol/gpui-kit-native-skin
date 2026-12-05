@@ -185,8 +185,7 @@ impl<T: Clone + PartialEq + 'static> RenderOnce for Sidebar<T> {
         // The tree's focus is no tab stop of its own. Said here, it holds for every
         // clone of the handle, the one the tree tracks too.
         let focus = tree.focus_handle(cx).tab_stop(true);
-        let focused = focus.is_focused(window);
-        let ring = focused && window.last_input_was_keyboard();
+        let ring = focus.is_focused(window) && window.last_input_was_keyboard();
         // The tree goes round at its ends; the systems' sidebars stop there.
         let stop_at = |end: Option<usize>| {
             let tree = tree.clone();
@@ -222,9 +221,8 @@ impl<T: Clone + PartialEq + 'static> RenderOnce for Sidebar<T> {
 
         let rows = Rows {
             look: sidebar,
-            ring: sidebar.focus.filter(|_| ring),
+            ring: ring.then_some(sidebar.focus),
             metrics: look(skin, false, palette(cx)).metrics,
-            focused,
         };
         container.child(
             Tree::new(&tree)
@@ -250,18 +248,13 @@ struct Rows {
     ring: Option<crate::look::FocusRing>,
     /// Of a button of the skin, whose shape the focus ring starts from.
     metrics: Metrics,
-    focused: bool,
 }
 
 impl Rows {
     /// One item's row, with half of the spacing above it and half below.
     fn row(&self, index: usize, label: SharedString, chosen: bool) -> Div {
         let look = &self.look;
-        let states: ItemStates = match (chosen, self.focused) {
-            (false, _) => look.item,
-            (true, true) => look.chosen,
-            (true, false) => look.chosen_unfocused,
-        };
+        let states: ItemStates = if chosen { look.chosen } else { look.item };
         let metrics = Metrics {
             radius: look.row_radius,
             border: 0.,

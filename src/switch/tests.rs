@@ -148,15 +148,15 @@ fn the_applications_value_is_shown_and_not_reported(cx: &mut TestAppContext) {
     cx.executor()
         .advance_clock(std::time::Duration::from_secs(2));
     draw(cx);
-    // 38 of the track, less the thumb of 20 and its 1 px from the end.
-    assert_eq!(thumb(cx), (17., 20.));
+    // 54 of the track, less the thumb of 32 and its 2 px from the end.
+    assert_eq!(thumb(cx), (20., 32.));
     assert!(changes.borrow().is_empty());
 }
 
 #[gpui::test]
 fn each_skin_puts_the_thumb_at_the_start_of_its_track(cx: &mut TestAppContext) {
     let (_, cx, _) = open_window(cx, Skin::Mac, false);
-    for (skin, place) in SKINS.into_iter().zip([(1., 20.), (4., 12.), (3., 20.)]) {
+    for (skin, place) in SKINS.into_iter().zip([(2., 32.), (4., 12.), (3., 20.)]) {
         cx.update(|_, cx| set_skin(cx, skin));
         draw(cx);
         cx.executor()
@@ -180,7 +180,7 @@ fn a_change_of_skin_keeps_the_thumb_in_the_track(cx: &mut TestAppContext) {
     cx.update(|_, cx| set_skin(cx, Skin::Mac));
     // The first frame of the new skin already has the thumb at the new track's end.
     cx.update(|window, cx| window.draw(cx).clear(cx));
-    assert_eq!(thumb(cx), (17., 20.));
+    assert_eq!(thumb(cx), (20., 32.));
 }
 
 #[gpui::test]

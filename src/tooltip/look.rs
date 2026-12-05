@@ -1,10 +1,11 @@
 //! What a tooltip looks like in each skin and where it appears. The values and where
 //! they come from are in `reference/tooltip.md`: change them together.
 
-use gpui::{Bounds, Hsla, Pixels, Point, point, px, size};
+use gpui::{Bounds, FontWeight, Hsla, Pixels, Point, point, px, size, transparent_black};
 
 use crate::Skin;
 use crate::look::{Palette, argb, black, solid, white};
+use crate::switch::look::ThumbShadow;
 
 /// Where a tooltip appears, with the gap to what it is placed by. Without room there, it
 /// goes to the opposite side.
@@ -79,9 +80,10 @@ pub(crate) struct TooltipLook {
     pub(crate) padding_top: f32,
     pub(crate) padding_bottom: f32,
     pub(crate) text_size: f32,
+    pub(crate) text_weight: FontWeight,
     pub(crate) max_width: MaxWidth,
-    /// The color of a soft shadow under it.
-    pub(crate) shadow: Option<Hsla>,
+    /// The shadows under it.
+    pub(crate) shadows: [Option<ThumbShadow>; 2],
     pub(crate) place: Place,
 }
 
@@ -96,25 +98,35 @@ pub(crate) fn tooltip_look(skin: Skin, palette: Palette) -> TooltipLook {
     }
 }
 
-/// Estimates: Apple publishes no values for these (`reference/tooltip.md`).
+/// The values of Apple's macOS 27 UI kit; the width and the place are estimates
+/// (`reference/tooltip.md`).
 #[cfg(feature = "macos")]
 fn mac(palette: Palette) -> TooltipLook {
     let (background, foreground, border) = if palette.dark {
-        (solid(0x002b_2b2b), white(0.85), white(0.1))
+        (solid(0x0026_2626), white(0.96), white(0.15))
     } else {
-        (solid(0x00f6_f6f6), black(0.85), black(0.1))
+        (solid(0x00e7_e7e7), solid(0x004c_4c4c), transparent_black())
+    };
+    let shadow = |alpha, offset_y, blur| {
+        Some(ThumbShadow {
+            color: black(alpha),
+            offset_y,
+            blur,
+        })
     };
     TooltipLook {
         background,
         foreground,
         border,
-        radius: 5.,
-        padding_x: 7.,
-        padding_top: 3.,
-        padding_bottom: 3.,
+        radius: 0.,
+        // With the border of 1 px around them, 6 and 3 as in the kit.
+        padding_x: 5.,
+        padding_top: 2.,
+        padding_bottom: 2.,
         text_size: 11.,
+        text_weight: FontWeight::MEDIUM,
         max_width: MaxWidth::Pixels(300.),
-        shadow: Some(black(0.15)),
+        shadows: [shadow(0.2, 2., 8.), shadow(0.4, 0., 2.)],
         place: Place::BelowPointer(20.),
     }
 }
@@ -135,8 +147,9 @@ fn windows(palette: Palette) -> TooltipLook {
         padding_top: 6.,
         padding_bottom: 8.,
         text_size: 12.,
+        text_weight: FontWeight::NORMAL,
         max_width: MaxWidth::Pixels(320.),
-        shadow: None,
+        shadows: [None, None],
         // The gap is an estimate.
         place: Place::AbovePointer(12.),
     }
@@ -155,8 +168,9 @@ fn adwaita() -> TooltipLook {
         padding_bottom: 6.,
         // 11 pt, GNOME's default.
         text_size: 14.67,
+        text_weight: FontWeight::NORMAL,
         max_width: MaxWidth::Chars(50.),
-        shadow: None,
+        shadows: [None, None],
         place: Place::BelowControl,
     }
 }
@@ -189,7 +203,7 @@ mod tests {
         assert_eq!(
             shapes,
             [
-                (5., 7., 11., MaxWidth::Pixels(300.)),
+                (0., 5., 11., MaxWidth::Pixels(300.)),
                 (4., 9., 12., MaxWidth::Pixels(320.)),
                 (9., 10., 14.67, MaxWidth::Chars(50.)),
             ]
@@ -243,6 +257,15 @@ mod tests {
             at_pointer
         );
         assert_eq!(gtk_anchor(None, pointer), at_pointer);
+    }
+
+    #[test]
+    fn only_the_mac_has_shadows() {
+        let shadows = SKINS.map(|skin| {
+            let look = tooltip_look(skin, palette(false));
+            look.shadows.iter().flatten().count()
+        });
+        assert_eq!(shadows, [2, 0, 0]);
     }
 
     #[test]

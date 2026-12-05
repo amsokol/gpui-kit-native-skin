@@ -2,7 +2,7 @@
 
 use gpui::component::ActiveTheme as _;
 use gpui::prelude::*;
-use gpui::{App, BoxShadow, Div, Hsla, Stateful, div, point, px};
+use gpui::{App, Div, Hsla, Stateful, div, px};
 
 use crate::look::{FocusArea, FocusRing, Look, Metrics, Paint, Palette, Side};
 
@@ -42,15 +42,6 @@ pub(crate) fn surface<E: Styled + FluentBuilder>(
         .text_size(px(metrics.text_size))
         .font_weight(metrics.text_weight)
         .when(disabled, |this| this.opacity(look.disabled_opacity))
-        .when_some(look.shadow.filter(|_| !disabled), |this, color| {
-            this.shadow(vec![BoxShadow {
-                color,
-                offset: point(px(0.), px(0.5)),
-                blur_radius: px(1.5),
-                spread_radius: px(0.),
-                inset: false,
-            }])
-        })
 }
 
 /// A box over the control, `outset` pixels past its outer edge on every side.

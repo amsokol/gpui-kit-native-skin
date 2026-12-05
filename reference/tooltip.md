@@ -4,28 +4,28 @@ macOS calls it a help tag, Windows and GNOME a tooltip. Here it is the text of t
 `tooltip` method of a control, of `TooltipExt::native_tooltip` and of `Tooltip::build`.
 
 Checked on 2026-12-05, against libadwaita 1.10.0, GTK 4.20.0,
-gsettings-desktop-schemas 49.0, WinUI `winui3/release/2.7.0` and the Apple pages as they
-were that day. The values below are the ones in `src/tooltip/look.rs`: change them
-together.
+gsettings-desktop-schemas 49.0, WinUI `winui3/release/2.7.0` and Apple's macOS 27 UI
+kit. The values below are the ones in `src/tooltip/look.rs`: change them together.
 
 ## macOS
 
 Sources:
 
+- [Apple macOS 27 UI Kit](https://sketch.com/s/57153a31-3379-4737-8ac6-dbfd6525f052) for
+  Sketch, page "Tooltips". Checked on 2026-12-05.
 - [Apple HIG: Offering help](https://developer.apple.com/design/human-interface-guidelines/offering-help):
   use.
 - [`NSView.toolTip`](https://developer.apple.com/documentation/appkit/nsview/tooltip):
   the system's own.
 
-**No value here comes from a source.** They are estimates of the look of macOS 11 to 15.
-
-| Part | Estimate |
+| Part | Value |
 |---|---|
-| Face | `#f6f6f6` with a line of black 10%; dark `#2b2b2b`, white 10%; radius 5, a soft shadow |
-| Text | 11 px, black or white 85% |
-| Padding | 7 left and right, 3 above and below |
-| Width | wraps past 300 px |
-| Place | 20 px below the pointer, starting at it |
+| Face | `#e7e7e7`; dark `#262626` with a line of white 15%; square corners |
+| Shadows | black 20% 0 2 8, and black 40% 0 0 2 |
+| Text | 11 px medium, `#4c4c4c`, dark white 96% |
+| Padding | 6 left and right, 3 above and below |
+| Width, estimate | wraps past 300 px |
+| Place, estimate | 20 px below the pointer, starting at it |
 
 ## Windows 11
 

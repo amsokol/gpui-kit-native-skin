@@ -62,12 +62,16 @@ pub(crate) fn radio_look(skin: Skin, labeled: bool, palette: Palette) -> RadioLo
     }
 }
 
-/// Estimates: Apple publishes no values for these (`reference/radio.md`).
+/// The values of Apple's macOS 27 UI kit; the spacing is an estimate
+/// (`reference/radio.md`).
 #[cfg(feature = "macos")]
 fn mac(circle: &CheckboxLook) -> RadioLook {
+    let mut circle = *circle;
+    // The label stands closer to a circle than to a box.
+    circle.gap = 3.;
     RadioLook {
-        circle: *circle,
-        dot: Dot::fixed(6.),
+        circle,
+        dot: Dot::fixed(4.8),
         pressed_empty_dot: None,
         spacing: Spacing {
             vertical: 6.,
@@ -143,7 +147,7 @@ mod tests {
             let look = radio_look(skin, true, palette(false));
             (look.circle.size, look.circle.radius, look.dot.rest)
         });
-        assert_eq!(sizes, [(14., 7., 6.), (20., 10., 12.), (20., 10., 8.)]);
+        assert_eq!(sizes, [(16., 8., 4.8), (20., 10., 12.), (20., 10., 8.)]);
     }
 
     #[test]

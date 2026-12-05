@@ -3,32 +3,40 @@
 macOS and Windows call it a slider; GNOME's is `GtkScale`.
 
 Checked on 2026-12-05, against libadwaita 1.10.0, GTK 4.20.0, WinUI
-`winui3/release/2.7.0` and the Apple page as it was that day. The values below are the
+`winui3/release/2.7.0` and Apple's macOS 27 UI kit. The values below are the
 ones in `src/slider/look.rs`: change them together.
 
 ## macOS
 
 Sources:
 
+- [Apple macOS 27 UI Kit](https://sketch.com/s/57153a31-3379-4737-8ac6-dbfd6525f052) for
+  Sketch, page "Sliders", "Content Area", "Standard", regular size, active window.
+  Checked on 2026-12-05.
 - [Apple HIG: Sliders](https://developer.apple.com/design/human-interface-guidelines/sliders):
-  use. It gives **no sizes or colors**.
+  use. It gives no sizes or colors.
 
-**No value here comes from a source.** They are estimates of the look of macOS 11 to 15,
-with the regular size, as for the library's other controls.
-
-The page describes the thumb of a linear slider on macOS as a narrow lozenge. The thumb
-here is round, as before macOS 26.
-
-| Part | Estimate |
+| Part | Value |
 |---|---|
-| Control | 20 px high |
-| Track | 4 px, round ends; black 9%, dark white 16% |
-| Filled part | accent |
-| Thumb | 20 px, white; a line of black 10% around it, shadow black 25% 0 1 2 |
-| Thumb's center | from 10 px past one side to 10 px before the other |
+| Control | 24 px high |
+| Track | 6 px, round ends; black 10%, dark white 10%; ends 8 px inside the control |
+| Filled part | accent; pressed with black 8%, dark white 8% |
+| Thumb | a capsule of 20 by 16 px, white, dark `#dedede` |
+| Thumb's shadow | black 12%, 0.5 px down, blur 6 |
+| Thumb's center | from 2 px inside one end of the track to 2 px inside the other |
 | Pointer | no change |
+| Disabled | the filled part black 2%, dark white 3%; the thumb as at rest, without shadow |
 | Keyboard focus | the ring of [button.md](button.md), around the thumb |
-| Disabled | the control at 50% over the window |
+
+Not as in the system:
+
+- Pressed, the system's thumb turns into a piece of Liquid Glass (25 by 20 px). It is not
+  drawn yet.
+- The kit lets the thumb reach 8 px past the ends of the track; here the track is inset
+  from the control by that much, so the thumb stays inside.
+- A disabled thumb has a line of black 10% in place of the shadow, so that it shows on a
+  white window.
+- The focus ring is not in the kit's slider.
 
 ## Windows 11
 
@@ -108,5 +116,5 @@ Not as in the source:
 - Layouts that read right to left start the track on the right.
 - A slider without `accessibility_label` has no name for a screen reader.
 - No tooltip, and no look for high contrast.
-- The disabled thumb of macOS and GNOME takes the color it would have over the window's
+- The disabled thumb of GNOME takes the color it would have over the window's
   background. On another surface it is a little off.

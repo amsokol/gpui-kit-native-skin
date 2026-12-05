@@ -3,8 +3,9 @@
 macOS and Windows call it a radio button; in GNOME it is a check button in a group.
 
 Checked on 2026-12-05, against libadwaita 1.10.0, GTK 4.20.0, WinUI
-`winui3/release/2.7.0` and the Apple and Microsoft pages as they were that day. The
-values below are the ones in `src/radio/look.rs`: change them together.
+`winui3/release/2.7.0`, Apple's macOS 27 UI kit and the Apple and Microsoft pages as
+they were that day. The values below are the ones in `src/radio/look.rs`: change them
+together.
 
 A radio button is drawn as the check box of its system with a round box and a dot for its
 mark. What is not listed here, the colors of the circle, the label and the ring, is in
@@ -14,18 +15,18 @@ mark. What is not listed here, the colors of the circle, the label and the ring,
 
 Sources:
 
+- [Apple macOS 27 UI Kit](https://sketch.com/s/57153a31-3379-4737-8ac6-dbfd6525f052) for
+  Sketch, page "Toggles - Radio Buttons", "Content Area", regular size, active window. Checked
+  on 2026-12-05.
 - [Apple HIG: Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles),
-  section on radio buttons: use. It gives **no sizes or colors**.
-- [Apple Design Resources](https://developer.apple.com/design/resources/): the macOS UI
-  kits for Figma and Sketch show the radio button.
+  section on radio buttons: use. It gives no sizes or colors.
 
-**No value here comes from a source.** They are estimates.
-
-| Part | Estimate |
+| Part | Value |
 |---|---|
-| Circle | 14 px |
-| Dot | 6 px, white |
-| Between buttons | 6 px in a column, 12 px in a row |
+| Circle | 16 px; its colors are those of [checkbox.md](checkbox.md) |
+| Dot | 4.8 px, white |
+| Label | 3 px after the circle |
+| Between buttons | 6 px in a column, 12 px in a row (an estimate: the kit has no group) |
 | Keyboard focus | around the circle |
 
 ## Windows 11

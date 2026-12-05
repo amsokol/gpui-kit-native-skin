@@ -11,8 +11,8 @@ use gpui::base::{
 };
 use gpui::prelude::*;
 use gpui::{
-    Animation, AnimationExt as _, AnyElement, App, Div, ElementId, SharedString, StyleRefinement,
-    Window, div, px, relative,
+    Animation, AnimationExt as _, AnyElement, App, Background, Div, ElementId, SharedString,
+    StyleRefinement, Window, div, linear_color_stop, linear_gradient, px, relative,
 };
 
 use self::look::{ProgressLook, progress_look};
@@ -121,7 +121,7 @@ impl RenderOnce for Progress {
                 moving_bars(&look, cx)
             } else {
                 vec![
-                    bar(0, &look)
+                    bar(0, &look, look.fill.into())
                         .inset_s(px(0.), cx)
                         .w(relative(value / 100.))
                         .into_any_element(),
@@ -142,48 +142,61 @@ fn track(look: &ProgressLook) -> ProgressTrack {
                 .w_full()
                 .h(px(look.track))
                 .rounded(px(look.track_radius))
-                .bg(look.rail),
+                .bg(look.rail)
+                .when_some(look.rail_border, |this, color| {
+                    this.border(px(0.5)).border_color(color)
+                }),
         )
 }
 
 /// A filled part, without its place along the track and its width.
-fn bar(index: usize, look: &ProgressLook) -> ProgressIndicator {
+fn bar(index: usize, look: &ProgressLook, background: Background) -> ProgressIndicator {
     ProgressIndicator::new()
         .absolute()
         .top_0()
         .bottom_0()
-        .child(paint(index, look))
+        .child(paint(index, look, background))
 }
 
-fn paint(index: usize, look: &ProgressLook) -> Div {
+fn paint(index: usize, look: &ProgressLook, background: Background) -> Div {
     let selector = BAR_SELECTORS.get(index).copied().unwrap_or_default();
     div()
         .debug_selector(|| selector.to_owned())
         .size_full()
         .rounded(px(look.radius))
-        .bg(look.fill)
+        .bg(background)
 }
 
 /// The bars while the amount of work is unknown.
 fn moving_bars(look: &ProgressLook, cx: &App) -> Vec<AnyElement> {
     let motion = look.motion;
     let widths = motion.widths().iter().copied().enumerate();
+    let rtl = LayoutDirection::global(cx).is_rtl();
+    let background: Background = if motion.fades() {
+        // Whole at the front, gone at the back: CSS angles, 90 from left to right.
+        linear_gradient(
+            if rtl { 270. } else { 90. },
+            linear_color_stop(look.fill.opacity(0.), 0.),
+            linear_color_stop(look.fill, 1.),
+        )
+    } else {
+        look.fill.into()
+    };
     // Standing still, one bar waits in the middle.
     if cx.reduce_motion() {
         return widths
             .take(1)
             .map(|(index, width)| {
-                bar(index, look)
+                bar(index, look, background)
                     .left(relative((1. - width) / 2.))
                     .w(relative(width))
                     .into_any_element()
             })
             .collect();
     }
-    let rtl = LayoutDirection::global(cx).is_rtl();
     widths
         .map(|(index, width)| {
-            bar(index, look)
+            bar(index, look, background)
                 .with_animation(
                     ("native-skin-progress-bar", index),
                     Animation::new(motion.period()).repeat(),

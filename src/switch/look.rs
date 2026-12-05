@@ -1,7 +1,7 @@
 //! What a switch looks like in each skin. The values and where they come from are in
 //! `reference/switch.md`: change them together.
 
-use gpui::{Hsla, transparent_black};
+use gpui::{FontWeight, Hsla, transparent_black};
 
 use crate::Skin;
 use crate::look::{
@@ -58,6 +58,7 @@ pub(crate) struct SwitchLook {
     /// Between the track and the label.
     pub(crate) gap: f32,
     pub(crate) text_size: f32,
+    pub(crate) text_weight: FontWeight,
     pub(crate) text: Hsla,
     pub(crate) text_disabled: Hsla,
     pub(crate) focus: FocusRing,
@@ -111,7 +112,8 @@ fn round(size: f32) -> Thumb {
     }
 }
 
-/// Estimates: Apple publishes no values for these (`reference/switch.md`).
+/// The values of Apple's macOS 27 UI kit; the disabled switch and the label's gap are
+/// estimates (`reference/switch.md`).
 #[cfg(feature = "macos")]
 fn mac(palette: Palette) -> SwitchLook {
     let Palette {
@@ -120,12 +122,16 @@ fn mac(palette: Palette) -> SwitchLook {
         background,
         ..
     } = palette;
-    let (track, pressed_track, text) = if dark {
-        (white(0.16), white(0.22), white(0.85))
+    let (ink, thumb, text, shade) = if dark {
+        (gpui::white(), white(0.85), gpui::white(), white(0.08))
     } else {
-        (black(0.09), black(0.14), black(0.85))
+        (
+            gpui::black(),
+            gpui::white(),
+            solid(0x0036_3636),
+            black(0.08),
+        )
     };
-    let thumb = gpui::white();
     let states = |rest: Hsla, pressed: Hsla| {
         let rest = paint(rest, transparent_black(), thumb);
         SwitchStates {
@@ -135,22 +141,27 @@ fn mac(palette: Palette) -> SwitchLook {
             disabled: faded(rest, background),
         }
     };
+    let capsule = Thumb {
+        width: 32.,
+        height: 20.,
+    };
     SwitchLook {
-        width: 38.,
-        height: 22.,
+        width: 54.,
+        height: 24.,
         border: 0.,
-        thumb: round(20.),
-        thumb_hover: round(20.),
-        thumb_pressed: round(20.),
-        off: states(track, pressed_track),
-        on: states(accent, accent.blend(black(0.1))),
+        thumb: capsule,
+        thumb_hover: capsule,
+        thumb_pressed: capsule,
+        off: states(ink.opacity(0.1), ink.opacity(0.19)),
+        on: states(accent, accent.blend(shade)),
         thumb_shadow: Some(ThumbShadow {
-            color: black(0.25),
-            offset_y: 1.,
-            blur: 2.,
+            color: black(0.05),
+            offset_y: 3.,
+            blur: 36.,
         }),
         gap: 8.,
         text_size: 13.,
+        text_weight: FontWeight::MEDIUM,
         text,
         text_disabled: text.opacity(DISABLED_OPACITY),
         focus: look(Skin::Mac, false, palette).focus,
@@ -223,6 +234,7 @@ fn windows(palette: Palette) -> SwitchLook {
         thumb_shadow: None,
         gap: 12.,
         text_size: 14.,
+        text_weight: FontWeight::NORMAL,
         text: button.rest.foreground,
         text_disabled: button.disabled.foreground,
         focus: button.focus,
@@ -283,6 +295,7 @@ fn adwaita(palette: Palette) -> SwitchLook {
         gap: 12.,
         // 11 pt, GNOME's default.
         text_size: 14.67,
+        text_weight: FontWeight::NORMAL,
         text,
         text_disabled: text.opacity(DISABLED_OPACITY),
         focus: FocusRing {
@@ -320,7 +333,7 @@ mod tests {
             let look = switch_look(skin, palette(false));
             (look.width, look.height, look.thumb.width)
         });
-        assert_eq!(tracks, [(38., 22., 20.), (40., 20., 12.), (46., 26., 20.)]);
+        assert_eq!(tracks, [(54., 24., 32.), (40., 20., 12.), (46., 26., 20.)]);
     }
 
     #[test]

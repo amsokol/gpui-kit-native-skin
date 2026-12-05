@@ -33,18 +33,18 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
     let (gallery, cx) = cx.add_window_view(|_, _| Gallery::new());
     // The Checkbox page has a column of three with the space between them.
     let controls = [
-        (34., 32., 22.),
-        (34., 32., 22.),
-        (26., 20., 22.),
+        (34., 32., 24.),
+        (34., 32., 24.),
+        (26., 20., 24.),
         (76., 76., 64.),
         // A column of three.
         (76., 84., 60.),
         // Two paths and a button.
-        (126., 108., 86.),
+        (126., 108., 88.),
         // Three sliders, the first with the value beside it.
-        (108., 120., 84.),
+        (108., 120., 96.),
         // A bar with the value beside it, a slider and a moving bar.
-        (80., 79., 70.),
+        (80., 79., 78.),
         // The larger spinner, or the line of text beside it.
         (20., 32., 32.),
         // The high area.

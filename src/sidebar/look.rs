@@ -40,14 +40,12 @@ pub(crate) struct SidebarLook {
     pub(crate) row_padding: f32,
     pub(crate) text_size: f32,
     pub(crate) item: ItemStates,
-    /// The chosen item while the sidebar has the focus.
+    /// The chosen item, with the focus or without it.
     pub(crate) chosen: ItemStates,
-    /// The chosen item while it has not.
-    pub(crate) chosen_unfocused: ItemStates,
     /// A short bar of this color at the start of the chosen row, as Windows draws it.
     pub(crate) pill: Option<Hsla>,
     /// Around the chosen row, when the keyboard moved the focus there.
-    pub(crate) focus: Option<FocusRing>,
+    pub(crate) focus: FocusRing,
 }
 
 pub(crate) fn sidebar_look(skin: Skin, palette: Palette) -> SidebarLook {
@@ -77,30 +75,40 @@ fn still(paint: ItemPaint) -> ItemStates {
     }
 }
 
-/// Estimates: Apple publishes no values for these (`reference/sidebar.md`).
+/// The values of Apple's macOS 27 UI kit; the line, the space above and the focus ring are
+/// estimates (`reference/sidebar.md`).
 #[cfg(feature = "macos")]
 fn mac(palette: Palette) -> SidebarLook {
     // The sidebar is translucent in macOS; these are solid colors in its place.
     let (background, separator, text, gray) = if palette.dark {
-        (solid(0x002a_2a2c), black(0.5), white(0.85), white(0.12))
+        (solid(0x000f_0f0f), black(0.5), white(0.96), white(0.055))
     } else {
-        (solid(0x00ec_ecec), black(0.1), black(0.85), black(0.1))
+        (
+            solid(0x00fa_fafa),
+            black(0.08),
+            solid(0x0036_3636),
+            black(0.055),
+        )
     };
     SidebarLook {
         background,
         separator: Some(separator),
         padding_y: 10.,
-        row_height: 28.,
+        row_height: 32.,
         row_spacing: 0.,
         row_margin: 10.,
-        row_radius: 6.,
-        row_padding: 8.,
+        row_radius: 8.,
+        row_padding: 18.,
         text_size: 13.,
         item: still(paint(transparent_black(), text)),
-        chosen: still(paint(palette.accent, palette.accent_foreground)),
-        chosen_unfocused: still(paint(gray, text)),
+        chosen: still(paint(gray, text)),
         pill: None,
-        focus: None,
+        focus: FocusRing {
+            color: palette.accent.opacity(0.5),
+            width: 2.,
+            offset: -2.,
+            inner: None,
+        },
     }
 }
 
@@ -145,10 +153,9 @@ fn windows(palette: Palette) -> SidebarLook {
             pressed: paint(tertiary, pressed_text),
         },
         chosen,
-        chosen_unfocused: chosen,
         // The pill takes the accent shade of an accent button.
         pill: Some(look(Skin::Windows, true, palette).rest.background),
-        focus: Some(button.focus),
+        focus: button.focus,
     }
 }
 
@@ -184,14 +191,13 @@ fn adwaita(palette: Palette) -> SidebarLook {
             pressed: fill(0.16),
         },
         chosen,
-        chosen_unfocused: chosen,
         pill: None,
-        focus: Some(FocusRing {
+        focus: FocusRing {
             color: palette.accent.opacity(0.5),
             width: 2.,
             offset: -2.,
             inner: None,
-        }),
+        },
     }
 }
 
@@ -220,7 +226,7 @@ mod tests {
             let look = sidebar_look(skin, palette(false));
             (look.row_height, look.row_spacing, look.row_radius)
         });
-        assert_eq!(rows, [(28., 0., 6.), (36., 4., 4.), (36., 2., 9.)]);
+        assert_eq!(rows, [(32., 0., 8.), (36., 4., 4.), (36., 2., 9.)]);
     }
 
     #[test]
@@ -229,22 +235,7 @@ mod tests {
             for dark in [false, true] {
                 let look = sidebar_look(skin, palette(dark));
                 assert_ne!(look.chosen.rest, look.item.rest, "{skin:?} {dark}");
-                assert_ne!(
-                    look.chosen_unfocused.rest, look.item.rest,
-                    "{skin:?} {dark}"
-                );
             }
-        }
-    }
-
-    #[test]
-    fn only_macos_paints_the_focused_choice_with_the_accent() {
-        let mac = sidebar_look(Skin::Mac, palette(false));
-        assert_eq!(mac.chosen.rest.background, palette(false).accent);
-        assert_ne!(mac.chosen_unfocused.rest.background, palette(false).accent);
-        for skin in [Skin::Windows, Skin::Adwaita] {
-            let look = sidebar_look(skin, palette(false));
-            assert_eq!(look.chosen, look.chosen_unfocused, "{skin:?}");
         }
     }
 

@@ -13,7 +13,8 @@ use crate::look::{Palette, argb, black, look, white};
 /// How the bars of a progress bar move while the amount of work is unknown.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) enum Motion {
-    /// macOS: one bar crosses from the start to the end, again and again.
+    /// macOS: one bar that fades towards its back crosses from the start to the end, again
+    /// and again.
     Sweep,
     /// Windows: a shorter and then a longer bar cross, each in its own time.
     TwoBars,
@@ -33,10 +34,15 @@ impl Motion {
     /// The width of each bar, as a share of the control's.
     pub(crate) fn widths(self) -> &'static [f32] {
         match self {
-            Self::Sweep => &[1. / 3.],
+            Self::Sweep => &[0.6],
             Self::TwoBars => &[0.4, 0.6],
             Self::Bounce => &[0.2],
         }
+    }
+
+    /// Whether a bar fades towards its back, as that of macOS does.
+    pub(crate) fn fades(self) -> bool {
+        self == Self::Sweep
     }
 
     /// Whether a bar past an end of the control is cut off there, with a flat end, as the
@@ -96,6 +102,8 @@ pub(crate) struct ProgressLook {
     pub(crate) track: f32,
     pub(crate) track_radius: f32,
     pub(crate) rail: Hsla,
+    /// A line of half a pixel inside the track's edge, where there is one.
+    pub(crate) rail_border: Option<Hsla>,
     pub(crate) fill: Hsla,
     pub(crate) motion: Motion,
     /// Whether the track goes while the amount of work is unknown.
@@ -105,14 +113,15 @@ pub(crate) struct ProgressLook {
 pub(crate) fn progress_look(skin: Skin, palette: Palette) -> ProgressLook {
     let Palette { dark, accent, .. } = palette;
     match skin {
-        // Estimates: Apple publishes no values for these.
+        // Apple's macOS 27 UI kit; how the bar moves is an estimate.
         #[cfg(feature = "macos")]
         Skin::Mac => ProgressLook {
-            height: 6.,
-            radius: 3.,
-            track: 6.,
-            track_radius: 3.,
-            rail: if dark { white(0.16) } else { black(0.09) },
+            height: 10.,
+            radius: 5.,
+            track: 10.,
+            track_radius: 5.,
+            rail: if dark { white(0.08) } else { black(0.06) },
+            rail_border: Some(if dark { white(0.04) } else { black(0.07) }),
             fill: accent,
             motion: Motion::Sweep,
             bare: false,
@@ -131,6 +140,7 @@ pub(crate) fn progress_look(skin: Skin, palette: Palette) -> ProgressLook {
             } else {
                 argb(0x7200_0000)
             },
+            rail_border: None,
             // The accent fill, as an accent button has it.
             fill: look(Skin::Windows, true, palette).rest.background,
             motion: Motion::TwoBars,
@@ -148,6 +158,7 @@ pub(crate) fn progress_look(skin: Skin, palette: Palette) -> ProgressLook {
             } else {
                 argb(0xcc00_0006).opacity(0.15)
             },
+            rail_border: None,
             fill: accent,
             motion: Motion::Bounce,
             bare: false,
@@ -189,7 +200,7 @@ mod tests {
             let look = progress_look(skin, palette(false));
             (look.height, look.track)
         });
-        assert_eq!(heights, [(6., 6.), (3., 1.), (8., 8.)]);
+        assert_eq!(heights, [(10., 10.), (3., 1.), (8., 8.)]);
     }
 
     #[test]
@@ -204,8 +215,16 @@ mod tests {
     }
 
     #[test]
+    fn only_the_mac_has_a_line_around_its_rail() {
+        for dark in [false, true] {
+            let lines = SKINS.map(|skin| progress_look(skin, palette(dark)).rail_border);
+            assert_eq!(lines.map(|line| line.is_some()), [true, false, false]);
+        }
+    }
+
+    #[test]
     fn one_bar_sweeps_in_and_out() {
-        assert_place(Motion::Sweep, 0, 0., -1. / 3.);
+        assert_place(Motion::Sweep, 0, 0., -0.6);
         assert_place(Motion::Sweep, 0, 1., 1.);
     }
 
@@ -221,9 +240,9 @@ mod tests {
         };
         // Not yet in, half in, all in, half out, gone.
         assert_drawn(Motion::Sweep, 0., (0., 0.));
-        assert_drawn(Motion::Sweep, 0.125, (0., 1. / 6.));
-        assert_drawn(Motion::Sweep, 0.5, (1. / 3., 1. / 3.));
-        assert_drawn(Motion::Sweep, 0.875, (5. / 6., 1. / 6.));
+        assert_drawn(Motion::Sweep, 0.125, (0., 0.2));
+        assert_drawn(Motion::Sweep, 0.5, (0.2, 0.6));
+        assert_drawn(Motion::Sweep, 0.875, (0.8, 0.2));
         assert_drawn(Motion::Sweep, 1., (1., 0.));
         assert_drawn(Motion::Bounce, 0.25, (0.4, 0.2));
         assert_drawn(Motion::TwoBars, 0., (-0.4, 0.4));

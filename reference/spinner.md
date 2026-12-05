@@ -4,26 +4,28 @@ macOS calls it a spinning progress indicator (`NSProgressIndicator`), Windows a 
 ring (`ProgressRing`), GNOME a spinner (`AdwSpinner`).
 
 Checked on 2026-12-05, against libadwaita 1.10.0, GTK 4.20.0, WinUI
-`winui3/release/2.7.0` and the Apple page as it was that day. The values below are the
+`winui3/release/2.7.0` and Apple's macOS 27 UI kit. The values below are the
 ones in `src/spinner/look.rs`: change them together.
 
 ## macOS
 
 Sources:
 
+- [Apple macOS 27 UI Kit](https://sketch.com/s/57153a31-3379-4737-8ac6-dbfd6525f052) for
+  Sketch, page "Progress Indicators", "Content Area", circular indeterminate, regular
+  size. Checked on 2026-12-05.
 - [Apple HIG: Progress indicators](https://developer.apple.com/design/human-interface-guidelines/progress-indicators):
-  use. It gives **no sizes, colors or timing**.
+  use.
 
-**No value here comes from a source.** They are estimates of the look of macOS 11 to 15,
-with the regular size.
-
-| Part | Estimate |
+| Part | Value |
 |---|---|
 | Size | 32 px; no least size |
-| Shape | 12 spokes with round ends, 9% of the size wide, from 28% to 45.5% of it away from the center |
+| Shape | 8 spokes with round ends, 4 by 10 px, from 6 to 16 px away from the center |
 | Color | black, dark white |
-| Fading | from 60% for the brightest spoke down to 16% for the one it takes next |
-| Motion | the brightest spoke goes clockwise, a spoke at a time, 1 s a turn |
+| Fading | 55% for the brightest spoke, 7% less for each behind it |
+
+Estimates, which the kit, being still pictures, doesn't give: no least size, and the
+brightest spoke goes clockwise, a spoke at a time, 1 s a turn.
 
 ## Windows 11
 

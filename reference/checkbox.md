@@ -2,33 +2,41 @@
 
 macOS calls it a checkbox, Windows a check box, GNOME a check button.
 
-Checked on 2026-12-05, against libadwaita 1.10.0, WinUI `winui3/release/2.7.0` and the
-Apple and Microsoft pages as they were that day. The values below are the ones in
-`src/checkbox/look.rs`: change them together.
+Checked on 2026-12-05, against libadwaita 1.10.0, WinUI `winui3/release/2.7.0`, Apple's
+macOS 27 UI kit and the Apple and Microsoft pages as they were that day. The values below
+are the ones in `src/checkbox/look.rs`: change them together.
 
 ## macOS
 
 Sources:
 
+- [Apple macOS 27 UI Kit](https://sketch.com/s/57153a31-3379-4737-8ac6-dbfd6525f052) for
+  Sketch, page "Toggles - Checkboxes", "Content Area", regular size, active window. Checked
+  on 2026-12-05.
 - [Apple HIG: Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles),
-  section on checkboxes: use. It gives **no sizes or colors** for the checkbox of macOS.
-- [Apple Design Resources](https://developer.apple.com/design/resources/): the macOS UI
-  kits for Figma and Sketch show the checkbox.
+  section on checkboxes: use. It gives no sizes or colors.
 
-**No value here comes from a source.** They are estimates of the look of macOS 11 to 15,
-with the regular size.
-
-| Part | Estimate |
+| Part | Value |
 |---|---|
-| Box | 14 px, radius 3 |
-| Empty | white, border black 20%, shadow black 20% 0 0.5 1.5; dark white 16% |
-| Empty, pressed | black 6% over white; dark white 22% |
-| Marked | accent; pressed 10% darker |
-| Mark | white, 10 px: a check mark with a line of 1.5 px, a dash of 6 by 1.75 px |
+| Box | 16 px, radius 5.5, no border or shadow |
+| Empty | black 10%, dark white 10% |
+| Empty, pressed | black 19%, dark white 19% |
+| Empty, disabled | black 5%, dark white 5% |
+| Marked | accent; pressed with black 7%, dark white 8% |
+| Marked, disabled | accent 45%, the mark half white |
+| Mark | white: a check mark in the box's middle, a dash of 6.5 by 2 px |
 | Pointer | no change |
-| Label | 6 px after the box, 13 px text in black or white 85% |
+| Label | 5 px after the box, 13 px medium, `#363636`, dark white |
+| Label, disabled | `#b2b2b2`, dark white 25% |
 | Keyboard focus | the ring of [button.md](button.md), around the box |
-| Disabled | the control at 50% over the window |
+
+Not as in the system:
+
+- The check mark is drawn here, not Apple's symbol; its line of 1.8 px is an estimate.
+- The kit rounds corners continuously; GPUI rounds them as circles.
+- The kit blends some colors; here they are laid over as usual.
+- The disabled mark is one opaque color over the window's background, so the box does
+  not show through it.
 
 ## Windows 11
 

@@ -322,15 +322,16 @@ fn the_ring_shows_for_the_keyboard_alone(cx: &mut TestAppContext) {
 #[gpui::test]
 fn each_skin_has_a_height_and_a_thumb_of_its_own(cx: &mut TestAppContext) {
     let (_, cx, _) = open_window(cx, Skin::Mac);
-    for ((skin, _), (height, thumb)) in SKINS.into_iter().zip([(20., 20.), (32., 22.), (28., 20.)])
-    {
+    let sizes = [(24., 20., 16.), (32., 22., 22.), (28., 20., 20.)];
+    for ((skin, _), (height, width, tall)) in SKINS.into_iter().zip(sizes) {
         cx.update(|_, cx| set_skin(cx, skin));
         draw(cx);
         let control = bounds(cx, CONTROL_SELECTOR);
         let knob = bounds(cx, THUMB_SELECTOR);
         assert_eq!(control.size.height, px(height), "{skin:?}");
         assert_eq!(control.size.width, px(WIDTH), "{skin:?}");
-        assert_eq!(knob.size.width, px(thumb), "{skin:?}");
+        assert_eq!(knob.size.width, px(width), "{skin:?}");
+        assert_eq!(knob.size.height, px(tall), "{skin:?}");
         assert_eq!(knob.center().y, control.center().y, "{skin:?}");
         assert_eq!(
             cx.debug_bounds(DOT_SELECTOR).is_some(),
@@ -453,7 +454,8 @@ fn a_right_to_left_layout_starts_the_track_on_the_right(cx: &mut TestAppContext)
     // A quarter of the way from the right.
     assert_thumb_at(cx, 10., 0.75);
     let fill = bounds(cx, FILL_SELECTOR);
-    assert_eq!(fill.right(), bounds(cx, CONTROL_SELECTOR).right());
+    // The Mac's track ends 8 px inside the control.
+    assert_eq!(fill.right(), bounds(cx, CONTROL_SELECTOR).right() - px(8.));
     let left = at(cx, 10., 0.);
     click(cx, left);
     assert_eq!(*changes.borrow(), [100.]);

@@ -20,8 +20,9 @@ the system's own widgets.
 | `Tooltip` | [reference/tooltip.md](reference/tooltip.md) |
 
 Only Linux x86_64 has been looked at by hand. CI, which compiles and tests the library
-on Linux, Windows and macOS, each on x86_64 and Arm64, is switched off for now. The macOS values are estimates:
-Apple publishes none.
+on Linux, Windows and macOS, each on x86_64 and Arm64, is switched off for now. The Mac
+skin shows macOS 27, with the values of Apple's UI kit for it, and has not been compared
+with a Mac. Its Liquid Glass is not drawn yet.
 
 ## Use
 

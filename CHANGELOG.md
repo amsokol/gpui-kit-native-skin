@@ -8,6 +8,13 @@ everything is under "Unreleased".
 
 ### Changed
 
+- The Mac skin shows macOS 27, with the values of Apple's UI kit for it, in place of
+  estimates of macOS 11 to 15. Controls are higher (a button 24 px, not 22 px), buttons,
+  check boxes and radio buttons lose their borders and shadows, the thumbs of the switch
+  and the slider are capsules, the spinner has 8 spokes, and the chosen item of a sidebar
+  is gray, with a ring for the keyboard. The list of a `Select` has a new shape, the
+  progress bar is 10 px high and fades toward its back while it moves, and the tooltip
+  has square corners. `Breadcrumb` is as before: the kit has none.
 - The tooltips of GNOME go below the pointer on a control higher than 48 px, and stay
   within 32 px of it along a wide one, as GTK places them.
 

@@ -3,34 +3,40 @@
 macOS calls it a switch, Windows a toggle switch, GNOME a switch.
 
 Checked on 2026-12-05, against libadwaita 1.10.0, GTK 4.20.0, WinUI
-`winui3/release/2.7.0` and the Apple and Microsoft pages as they were that day. The
-values below are the ones in `src/switch/look.rs`: change them together.
+`winui3/release/2.7.0`, Apple's macOS 27 UI kit and the Microsoft pages as they were
+that day. The values below are the ones in `src/switch/look.rs`: change them together.
 
 ## macOS
 
 Sources:
 
+- [Apple macOS 27 UI Kit](https://sketch.com/s/57153a31-3379-4737-8ac6-dbfd6525f052) for
+  Sketch, page "Toggles - Switches", "Content Area", regular size, active window.
+  Checked on 2026-12-05.
 - [Apple HIG: Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles):
-  use. It gives **no sizes or colors** for the switch of macOS.
-- [Apple Design Resources](https://developer.apple.com/design/resources/): the macOS UI
-  kits for Figma and Sketch show the switch.
+  use. It gives no sizes or colors.
 
-**No value here comes from a source.** They are estimates of the look of macOS 11 to 15,
-with the regular size.
-
-| Part | Estimate |
+| Part | Value |
 |---|---|
-| Track | 38 by 22 px, round ends |
-| Thumb | 20 px, white, 1 px from the edge, shadow black 25% 0 1 2 |
-| Off | black 9%, pressed 14%; dark white 16%, pressed 22% |
-| On | accent; pressed 10% darker |
+| Track | 54 by 24 px, round ends |
+| Thumb | a capsule of 32 by 20 px, 2 px from the edge; white, dark white 85% |
+| Thumb's shadow | black 5%, 3 px down, blur 36 |
+| Off | black 10%, pressed 19%; dark white 10%, pressed 19% |
+| On | accent; pressed with black 8%, dark white 8% |
 | Pointer | no change |
-| Label | 8 px after the track, 13 px text in black or white 85% |
+| Label | 13 px medium, `#363636`, dark white |
 | Keyboard focus | the ring of [button.md](button.md), around the track |
-| Disabled | the control at 50% over the window |
+
+Estimates, which the kit doesn't give:
+
+- 8 px between the track and the label.
+- Disabled: the control at 50% over the window. The kit draws its disabled switch as the
+  one at rest.
 
 Not as in the system:
 
+- Pressed, the system's thumb turns into a larger piece of Liquid Glass (50 by 31 px).
+  It is not drawn yet.
 - The disabled thumb takes the color it would have over the window's background. On another
   surface it is a little off.
 - The thumb cannot be dragged.

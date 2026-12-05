@@ -8,10 +8,7 @@ use std::rc::Rc;
 
 use gpui::base::{Checkbox as BaseCheckbox, CheckboxState};
 use gpui::prelude::*;
-use gpui::{
-    App, BoxShadow, ElementId, FontWeight, SharedString, Stateful, StyleRefinement, Window, div,
-    point, px, svg,
-};
+use gpui::{App, ElementId, SharedString, Stateful, StyleRefinement, Window, div, px, svg};
 
 use self::look::{CheckboxLook, checkbox_look};
 use crate::Skin;
@@ -181,7 +178,7 @@ impl RenderOnce for Checkbox {
             .cursor_default()
             .whitespace_nowrap()
             .text_size(px(look.text_size))
-            .font_weight(FontWeight::NORMAL)
+            .font_weight(look.text_weight)
             .text_color(color);
 
         if let Some(name) = name {
@@ -260,18 +257,6 @@ fn square(look: &CheckboxLook, state: CheckboxState, disabled: bool) -> Stateful
         .border(px(look.border))
         .border_color(rest.border)
         .bg(rest.fill)
-        .when_some(
-            look.shadow.filter(|_| empty && !disabled),
-            |this, shadow| {
-                this.shadow(vec![BoxShadow {
-                    color: shadow,
-                    offset: point(px(0.), px(0.5)),
-                    blur_radius: px(1.5),
-                    spread_radius: px(0.),
-                    inset: false,
-                }])
-            },
-        )
         .when(!disabled, |this| {
             this.group_hover(GROUP, |style| {
                 style
