@@ -37,12 +37,15 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
         (34., 32., 22.),
         (26., 20., 22.),
         (76., 76., 64.),
+        // Two paths and a button.
+        (126., 108., 86.),
     ];
     for ((page, row), (adwaita, windows, mac)) in [
         (Page::Button, "row-Button"),
         (Page::Select, "row-Select"),
         (Page::Switch, "row-Switch"),
         (Page::Checkbox, "row-Checkbox"),
+        (Page::Breadcrumb, "row-Breadcrumb"),
     ]
     .into_iter()
     .zip(controls)
@@ -65,13 +68,34 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn a_folder_of_the_path_cuts_it_off_there(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        gpui::init(cx);
+        set_skin(cx, Skin::Mac);
+    });
+    let (gallery, cx) = cx.add_window_view(|_, _| Gallery::new());
+    gallery.update(cx, |gallery, cx| {
+        gallery.page = Page::Breadcrumb;
+        cx.notify();
+    });
+    draw(cx);
+
+    // Near the left edge of the path is its first folder.
+    let path = cx.debug_bounds("folders").unwrap();
+    let first = gpui::point(path.left() + px(10.), path.center().y);
+    cx.simulate_click(first, Modifiers::default());
+    draw(cx);
+    gallery.read_with(cx, |gallery, _| assert_eq!(gallery.depth, 1));
+}
+
+#[gpui::test]
 fn a_click_in_the_sidebar_shows_that_controls_page(cx: &mut TestAppContext) {
     cx.update(gpui::init);
     let (gallery, cx) = cx.add_window_view(|_, _| Gallery::new());
     draw(cx);
     assert!(cx.debug_bounds("page-Button").is_some());
 
-    let select = cx.debug_bounds("native-skin-sidebar-item-2").unwrap();
+    let select = cx.debug_bounds("native-skin-sidebar-item-3").unwrap();
     cx.simulate_click(select.center(), Modifiers::default());
     draw(cx);
     gallery.read_with(cx, |gallery, _| assert_eq!(gallery.page, Page::Select));

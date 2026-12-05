@@ -13,6 +13,8 @@ everything is under "Unreleased".
 
 ### Added
 
+- `Breadcrumb` and `BreadcrumbItem`, drawn as the path control of macOS, the
+  `BreadcrumbBar` of Windows 11 and the path bar of GNOME Files; mouse and keyboard.
 - `Button`, drawn for macOS, Windows 11 and GNOME (Adwaita): standard and primary, with
   an icon, a tooltip and an accessible name, and the states hover, pressed, focus and
   disabled. The tooltip is drawn and placed as the system's: a help tag below the pointer
@@ -30,7 +32,7 @@ everything is under "Unreleased".
 - `set_adwaita_text_size`: the application gives the GNOME skin the size of the user's
   interface font.
 - The gallery, an application in `gallery/` that shows the controls (`cargo run`), each
-  on a page of its own, chosen in a sidebar. Two
+  on a page of its own, headed by its breadcrumb and chosen in a sidebar. Two
   selects in its title bar choose the platform and light or dark. It starts in the
   system's mode, and its accented controls take the system's accent color and follow it.
   On Linux it shows the desktop's interface font, with bold from a patched copy of

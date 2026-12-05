@@ -27,7 +27,9 @@ use gpui::component::{
 };
 use gpui::prelude::*;
 use gpui::*;
-use gpui_kit_native_skin::{Button, Checkbox, Select, Sidebar, Skin, Switch, set_skin, skin};
+use gpui_kit_native_skin::{
+    Breadcrumb, BreadcrumbItem, Button, Checkbox, Select, Sidebar, Skin, Switch, set_skin, skin,
+};
 use gpui_rsx::{rsx, rsx_listener};
 
 /// Room for the controls of every skin, the tallest being 34 px.
@@ -40,7 +42,11 @@ const APPEARANCE_POLL: Duration = Duration::from_millis(5);
 
 const SIDEBAR_WIDTH: f32 = 200.;
 
-const PAGES: [(Page, &str); 5] = [
+/// The path of the Breadcrumb page, from its root.
+const FOLDERS: [&str; 3] = ["Home", "Documents", "Reports"];
+
+const PAGES: [(Page, &str); 6] = [
+    (Page::Breadcrumb, "Breadcrumb"),
     (Page::Button, "Button"),
     (Page::Checkbox, "Checkbox"),
     (Page::Select, "Select"),
@@ -74,6 +80,7 @@ struct Checks {
 /// A control with a page of its own.
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Page {
+    Breadcrumb,
     Button,
     Checkbox,
     Select,
@@ -92,6 +99,8 @@ struct Gallery {
     quiet: bool,
     /// What is checked on the Checkbox page.
     checks: Checks,
+    /// How many [`FOLDERS`] the path of the Breadcrumb page shows.
+    depth: usize,
 }
 
 impl Gallery {
@@ -108,6 +117,7 @@ impl Gallery {
                 mail: true,
                 calendar: false,
             },
+            depth: FOLDERS.len(),
         }
     }
 }
@@ -189,12 +199,43 @@ fn title_bar(cx: &App) -> impl IntoElement {
     }
 }
 
-/// One control's examples after its name.
+/// One control's examples under the path to its page. The gallery has no page of all
+/// controls, so "Controls" is no link.
 fn section(name: &'static str, examples: Div) -> Div {
     rsx! {
-        <div class="flex items-center" gap_4 debug_selector={move || format!("row-{name}")}>
-            <div w_16><Label(name) /></div>
-            {examples}
+        <div class="flex flex-col" gap_4>
+            // In a row of its own, to be no wider than its path.
+            <div class="flex">{Breadcrumb::new().child("Controls").child(name)}</div>
+            <div debug_selector={move || format!("row-{name}")}>{examples}</div>
+        </div>
+    }
+}
+
+fn breadcrumbs(depth: usize, cx: &mut Context<Gallery>) -> Div {
+    let view = cx.entity();
+    let path = Breadcrumb::new().children(FOLDERS.iter().take(depth).enumerate().map(
+        |(index, folder)| {
+            let view = view.clone();
+            BreadcrumbItem::new(*folder).on_click(move |_, _, cx| {
+                view.update(cx, |view, cx| {
+                    view.depth = index + 1;
+                    cx.notify();
+                });
+            })
+        },
+    ));
+    rsx! {
+        <div class="flex flex-col items-start" gap_3>
+            // In a box of its own, for tests to find.
+            <div debug_selector={|| "folders".to_owned()}>{path}</div>
+            {Breadcrumb::new()
+                .child(BreadcrumbItem::new("Home").on_click(|_, _, _| {}))
+                .child(BreadcrumbItem::new("Disabled").disabled(true))
+                .child("Reports")}
+            <Button("whole-path") label="Show the whole path"
+                onClick={rsx_listener!(cx, notify, |view, _, _, _| {
+                    view.depth = FOLDERS.len();
+                })} />
         </div>
     }
 }
@@ -317,6 +358,7 @@ fn page(gallery: &Gallery, cx: &mut Context<Gallery>) -> Div {
                 <Label(format!("Clicked {} times", gallery.clicks)) />
             </div>
         },
+        Page::Breadcrumb => section("Breadcrumb", breadcrumbs(gallery.depth, cx)),
         Page::Checkbox => section("Checkbox", checkboxes(gallery.checks, cx)),
         Page::Select => section("Select", selects(gallery.fruit, cx)),
         Page::Sidebar => section("Sidebar", sidebars(gallery.sample, cx)),

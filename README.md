@@ -7,6 +7,7 @@ the system's own widgets.
 
 | Control | Reference |
 |---|---|
+| `Breadcrumb` | [reference/breadcrumb.md](reference/breadcrumb.md) |
 | `Button` | [reference/button.md](reference/button.md), its tooltip in [reference/tooltip.md](reference/tooltip.md) |
 | `Checkbox` | [reference/checkbox.md](reference/checkbox.md) |
 | `Select` | [reference/select.md](reference/select.md) |
@@ -52,6 +53,17 @@ In `rsx!`:
 
 ```rust
 <Button("ok") primary label="OK" onClick={|_, _, _| {}} />
+```
+
+A breadcrumb takes the path from its first step to the page shown, which is the last. A
+step before it is a link if it has a handler:
+
+```rust
+use gpui_kit_native_skin::{Breadcrumb, BreadcrumbItem};
+
+Breadcrumb::new()
+    .child(BreadcrumbItem::new("Home").on_click(|_, _, _| {}))
+    .child("Documents");
 ```
 
 A check box takes its value and gives back the new one. `indeterminate` shows a dash, for
