@@ -10,6 +10,7 @@ the system's own widgets.
 | `Breadcrumb` | [reference/breadcrumb.md](reference/breadcrumb.md) |
 | `Button` | [reference/button.md](reference/button.md), its tooltip in [reference/tooltip.md](reference/tooltip.md) |
 | `Checkbox` | [reference/checkbox.md](reference/checkbox.md) |
+| `Radio`, `RadioGroup` | [reference/radio.md](reference/radio.md) |
 | `Select` | [reference/select.md](reference/select.md) |
 | `Sidebar` | [reference/sidebar.md](reference/sidebar.md) |
 | `Switch` | [reference/switch.md](reference/switch.md) |
@@ -76,6 +77,18 @@ Checkbox::new("terms")
     .label("I agree")
     .checked(true)
     .on_change(|checked, _, _| {});
+```
+
+A radio group takes its buttons and which one is checked, and gives back the index chosen.
+It is one stop for Tab; the arrow keys choose within it:
+
+```rust
+use gpui_kit_native_skin::RadioGroup;
+
+RadioGroup::vertical("size")
+    .children(["Small", "Large"])
+    .selected_index(Some(0))
+    .on_change(|index, _, _| {});
 ```
 
 A select takes its options and the chosen value, and gives back the new one:

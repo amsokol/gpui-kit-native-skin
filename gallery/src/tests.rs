@@ -37,6 +37,8 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
         (34., 32., 22.),
         (26., 20., 22.),
         (76., 76., 64.),
+        // A column of three.
+        (76., 84., 60.),
         // Two paths and a button.
         (126., 108., 86.),
     ];
@@ -45,6 +47,7 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
         (Page::Select, "row-Select"),
         (Page::Switch, "row-Switch"),
         (Page::Checkbox, "row-Checkbox"),
+        (Page::Radio, "row-Radio"),
         (Page::Breadcrumb, "row-Breadcrumb"),
     ]
     .into_iter()
@@ -95,7 +98,7 @@ fn a_click_in_the_sidebar_shows_that_controls_page(cx: &mut TestAppContext) {
     draw(cx);
     assert!(cx.debug_bounds("page-Button").is_some());
 
-    let select = cx.debug_bounds("native-skin-sidebar-item-3").unwrap();
+    let select = cx.debug_bounds("native-skin-sidebar-item-4").unwrap();
     cx.simulate_click(select.center(), Modifiers::default());
     draw(cx);
     gallery.read_with(cx, |gallery, _| assert_eq!(gallery.page, Page::Select));

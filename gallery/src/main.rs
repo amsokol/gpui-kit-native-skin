@@ -28,7 +28,8 @@ use gpui::component::{
 use gpui::prelude::*;
 use gpui::*;
 use gpui_kit_native_skin::{
-    Breadcrumb, BreadcrumbItem, Button, Checkbox, Select, Sidebar, Skin, Switch, set_skin, skin,
+    Breadcrumb, BreadcrumbItem, Button, Checkbox, Radio, RadioGroup, Select, Sidebar, Skin, Switch,
+    set_skin, skin,
 };
 use gpui_rsx::{rsx, rsx_listener};
 
@@ -45,10 +46,11 @@ const SIDEBAR_WIDTH: f32 = 200.;
 /// The path of the Breadcrumb page, from its root.
 const FOLDERS: [&str; 3] = ["Home", "Documents", "Reports"];
 
-const PAGES: [(Page, &str); 6] = [
+const PAGES: [(Page, &str); 7] = [
     (Page::Breadcrumb, "Breadcrumb"),
     (Page::Button, "Button"),
     (Page::Checkbox, "Checkbox"),
+    (Page::Radio, "Radio"),
     (Page::Select, "Select"),
     (Page::Sidebar, "Sidebar"),
     (Page::Switch, "Switch"),
@@ -83,6 +85,7 @@ enum Page {
     Breadcrumb,
     Button,
     Checkbox,
+    Radio,
     Select,
     Sidebar,
     Switch,
@@ -99,6 +102,9 @@ struct Gallery {
     quiet: bool,
     /// What is checked on the Checkbox page.
     checks: Checks,
+    /// What the groups of the Radio page have chosen, the one in a column and in a row.
+    size: usize,
+    align: usize,
     /// How many [`FOLDERS`] the path of the Breadcrumb page shows.
     depth: usize,
 }
@@ -117,6 +123,8 @@ impl Gallery {
                 mail: true,
                 calendar: false,
             },
+            size: 0,
+            align: 1,
             depth: FOLDERS.len(),
         }
     }
@@ -348,6 +356,44 @@ fn checkboxes(checks: Checks, cx: &mut Context<Gallery>) -> Div {
     }
 }
 
+fn radios(size: usize, align: usize, cx: &mut Context<Gallery>) -> Div {
+    let column = RadioGroup::vertical("size")
+        .child("Small")
+        .child("Medium")
+        .child(Radio::new("large").label("Large").disabled(true))
+        .selected_index(Some(size))
+        .on_change(chosen(cx, |view, index| view.size = index));
+    let row = RadioGroup::horizontal("align")
+        .children(["Left", "Center", "Right"])
+        .selected_index(Some(align))
+        .on_change(chosen(cx, |view, index| view.align = index));
+    let disabled = RadioGroup::vertical("disabled-radios")
+        .children(["Disabled", "Disabled"])
+        .selected_index(Some(0))
+        .disabled(true);
+    rsx! {
+        <div class="flex flex-wrap items-start" gap_6>
+            {column}
+            {row}
+            {disabled}
+        </div>
+    }
+}
+
+/// A handler that keeps the index a radio group chose.
+fn chosen(
+    cx: &mut Context<Gallery>,
+    keep: fn(&mut Gallery, usize),
+) -> impl Fn(&usize, &mut Window, &mut App) + 'static {
+    let view = cx.entity();
+    move |index, _, cx| {
+        view.update(cx, |view, cx| {
+            keep(view, *index);
+            cx.notify();
+        });
+    }
+}
+
 /// The chosen control's page.
 fn page(gallery: &Gallery, cx: &mut Context<Gallery>) -> Div {
     let shown = gallery.page;
@@ -360,6 +406,7 @@ fn page(gallery: &Gallery, cx: &mut Context<Gallery>) -> Div {
         },
         Page::Breadcrumb => section("Breadcrumb", breadcrumbs(gallery.depth, cx)),
         Page::Checkbox => section("Checkbox", checkboxes(gallery.checks, cx)),
+        Page::Radio => section("Radio", radios(gallery.size, gallery.align, cx)),
         Page::Select => section("Select", selects(gallery.fruit, cx)),
         Page::Sidebar => section("Sidebar", sidebars(gallery.sample, cx)),
         Page::Switch => section("Switch", switches(gallery.wifi, gallery.quiet, cx)),
