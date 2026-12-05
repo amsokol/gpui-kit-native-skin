@@ -3,10 +3,11 @@
 #[cfg(test)]
 mod tests;
 
+use std::cell::OnceCell;
 use std::rc::Rc;
 
-use gpui::base::Button as BaseButton;
-use gpui::component::{Icon, IconName, Sizable as _, tooltip::Tooltip};
+use gpui::base::{Button as BaseButton, ElementExt as _};
+use gpui::component::{Icon, IconName, Sizable as _};
 use gpui::prelude::*;
 use gpui::{App, ClickEvent, ElementId, SharedString, StyleRefinement, Window, px};
 
@@ -14,6 +15,7 @@ use crate::Skin;
 use crate::draw::{GROUP, edge_line, focus_rings, palette, surface};
 use crate::look::{Look, look};
 use crate::skin::text_size;
+use crate::tooltip::{Control, tooltip};
 
 type ClickHandler = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
@@ -112,8 +114,13 @@ impl Button {
         self
     }
 
+    /// Its own skin, or else the application's.
+    fn effective_skin(&self, cx: &App) -> Skin {
+        self.skin.unwrap_or_else(|| crate::skin(cx))
+    }
+
     fn look(&self, cx: &App) -> Look {
-        let skin = self.skin.unwrap_or_else(|| crate::skin(cx));
+        let skin = self.effective_skin(cx);
         let mut look = look(skin, self.primary, palette(cx));
         look.metrics.text_size = text_size(skin, look.metrics.text_size, cx);
         look
@@ -128,6 +135,7 @@ impl Styled for Button {
 
 impl RenderOnce for Button {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let skin = self.effective_skin(cx);
         let look = self.look(cx);
         let metrics = look.metrics;
         let disabled = self.disabled;
@@ -184,9 +192,21 @@ impl RenderOnce for Button {
         if let Some(handler) = self.on_click {
             button = button.on_click(move |event, window, cx| handler(event, window, cx));
         }
-        if let Some(tooltip) = self.tooltip {
-            button =
-                button.tooltip(move |window, cx| Tooltip::new(tooltip.clone()).build(window, cx));
+        if let Some(text) = self.tooltip {
+            // The button as this frame draws it, for its tooltip.
+            let control = Rc::new(OnceCell::new());
+            let drawn = control.clone();
+            button = button
+                .on_prepaint(move |bounds, window, _| {
+                    drawn.get_or_init(|| Control {
+                        bounds,
+                        font: window.text_style().font_family,
+                    });
+                })
+                .tooltip(move |window, cx| {
+                    let control = control.get().cloned().unwrap_or_default();
+                    tooltip(skin, text.clone(), control, window, cx)
+                });
         }
         button.style().refine(&self.style);
 

@@ -6,18 +6,27 @@ everything is under "Unreleased".
 
 ## Unreleased
 
+### Fixed
+
+- `Select`: Tab and Shift+Tab from the open list went to the first and the last control of
+  the window, not to the select's neighbors.
+
 ### Added
 
 - `Button`, drawn for macOS, Windows 11 and GNOME (Adwaita): standard and primary, with
   an icon, a tooltip and an accessible name, and the states hover, pressed, focus and
-  disabled.
+  disabled. The tooltip is drawn and placed as the system's: a help tag below the pointer
+  on macOS, above the pointer on Windows, below the button on GNOME.
 - `Select`, drawn as the pop-up button of macOS, the combo box of Windows 11 and the
   drop-down of GNOME, with the list of each; mouse and keyboard.
+- `Sidebar`, drawn as the source list of macOS, the pane of Windows 11's `NavigationView`
+  and GNOME's navigation sidebar; mouse and keyboard.
 - `Skin`, `skin` and `set_skin`: the system's skin by default, or one chosen for all
   controls.
 - `set_adwaita_text_size`: the application gives the GNOME skin the size of the user's
   interface font.
-- The gallery, an application in `gallery/` that shows the controls (`cargo run`). Two
+- The gallery, an application in `gallery/` that shows the controls (`cargo run`), each
+  on a page of its own, chosen in a sidebar. Two
   selects in its title bar choose the platform and light or dark. It starts in the
   system's mode, and its accented controls take the system's accent color and follow it.
   On Linux it shows the desktop's interface font, with bold from a patched copy of

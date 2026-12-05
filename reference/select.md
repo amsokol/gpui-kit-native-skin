@@ -86,3 +86,6 @@ Sources:
 - Up and Down move without going round; Enter and Space choose; Escape, Tab or a press
   outside closes without choosing.
 - No system's animation of the list is imitated.
+- Home, End and typing to find an option do nothing in the list.
+- A press on the closed select, dragged to an option and let go, as macOS allows, chooses
+  nothing.

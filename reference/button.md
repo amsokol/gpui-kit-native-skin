@@ -123,3 +123,7 @@ Not as in the source:
 - libadwaita adjusts the lightness of the accent for the focus ring (`--accent-color`).
   Here the ring takes the accent as it is.
 - libadwaita animates the background for 200 ms. Here it changes at once.
+
+## Everywhere
+
+- The tooltip: [tooltip.md](tooltip.md).

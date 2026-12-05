@@ -149,6 +149,7 @@ struct State {
     list_focus: FocusHandle,
     trigger_bounds: Bounds<Pixels>,
     _list_blur: Subscription,
+    _list_tab: Subscription,
 }
 
 impl State {
@@ -159,6 +160,22 @@ impl State {
             state.open = None;
             cx.notify();
         });
+        // The list is drawn deferred, so its place in the Tab order is the window's
+        // end. Before Tab moves the focus, close the list: the focus is then on the
+        // trigger, and goes on to the select's neighbor.
+        let state = cx.weak_entity();
+        let list_tab = cx.intercept_keystrokes(move |event, window, cx| {
+            let keystroke = &event.keystroke;
+            let modifiers = keystroke.modifiers;
+            if keystroke.key != "tab" || modifiers.control || modifiers.alt || modifiers.platform {
+                return;
+            }
+            if let Some(state) = state.upgrade()
+                && state.read(cx).list_focus.is_focused(window)
+            {
+                close(&state, window, cx);
+            }
+        });
         Self {
             open: None,
             highlighted: 0,
@@ -166,6 +183,7 @@ impl State {
             list_focus,
             trigger_bounds: Bounds::default(),
             _list_blur: list_blur,
+            _list_tab: list_tab,
         }
     }
 }

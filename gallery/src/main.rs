@@ -1,5 +1,5 @@
-//! Every control of the library, in the platform and the theme chosen in the title bar:
-//! `cargo run -p gallery`.
+//! Every control of the library, each on a page chosen in the sidebar, in the platform and
+//! the theme chosen in the title bar: `cargo run -p gallery`.
 
 // Tests may panic. clippy.toml covers `unwrap`, `expect`, `panic!` and indexing;
 // the rest of the no-panic lints (Cargo.toml) are allowed here, in test builds only.
@@ -22,10 +22,12 @@ mod tests;
 
 use std::time::{Duration, Instant};
 
-use gpui::component::{ActiveTheme as _, IconName, Theme, ThemeMode, TitleBar, label::Label};
+use gpui::component::{
+    ActiveTheme as _, IconName, Theme, ThemeMode, TitleBar, label::Label, window_corner_radii,
+};
 use gpui::prelude::*;
 use gpui::*;
-use gpui_kit_native_skin::{Button, Select, Skin, set_skin, skin};
+use gpui_kit_native_skin::{Button, Select, Sidebar, Skin, set_skin, skin};
 use gpui_rsx::{rsx, rsx_listener};
 
 /// Room for the controls of every skin, the tallest being 34 px.
@@ -35,6 +37,14 @@ const TITLE_BAR_HEIGHT: f32 = 48.;
 /// reports "light" until then. Wait up to this long for "dark" before opening the window.
 const APPEARANCE_WAIT: Duration = Duration::from_millis(100);
 const APPEARANCE_POLL: Duration = Duration::from_millis(5);
+
+const SIDEBAR_WIDTH: f32 = 200.;
+
+const PAGES: [(Page, &str); 3] = [
+    (Page::Button, "Button"),
+    (Page::Select, "Select"),
+    (Page::Sidebar, "Sidebar"),
+];
 
 const FRUITS: [(Fruit, &str); 3] = [
     (Fruit::Apple, "Apple"),
@@ -50,9 +60,31 @@ enum Fruit {
     Cherry,
 }
 
+/// A control with a page of its own.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Page {
+    Button,
+    Select,
+    Sidebar,
+}
+
 struct Gallery {
+    page: Page,
     clicks: usize,
     fruit: Fruit,
+    /// What is chosen in the sidebar that the Sidebar page shows.
+    sample: Fruit,
+}
+
+impl Gallery {
+    fn new() -> Self {
+        Self {
+            page: Page::Button,
+            clicks: 0,
+            fruit: Fruit::Apple,
+            sample: Fruit::Apple,
+        }
+    }
 }
 
 /// Sets the mode, and over the theme's own values the system's font and, if it has one,
@@ -90,10 +122,7 @@ fn open_gallery(mode: ThemeMode, cx: &mut App) {
     };
     let opened = gpui::open_window(options, cx, |window, cx| {
         apply_theme(mode, Some(window), cx);
-        cx.new(|_| Gallery {
-            clicks: 0,
-            fruit: Fruit::Apple,
-        })
+        cx.new(|_| Gallery::new())
     });
     if let Err(error) = opened {
         eprintln!("failed to open window: {error:?}");
@@ -178,15 +207,63 @@ fn selects(fruit: Fruit, cx: &mut Context<Gallery>) -> Div {
     }
 }
 
+fn sidebars(sample: Fruit, cx: &mut Context<Gallery>) -> Div {
+    let view = cx.entity();
+    let border = cx.theme().border;
+    rsx! {
+        <div class="flex border-1" h_48 border_color={border}
+            debug_selector={|| "sample".to_owned()}>
+            <Sidebar("sample") accessibility_label="Fruit" items={FRUITS} selected={sample}
+                w={px(SIDEBAR_WIDTH)}
+                on_change={move |chosen: &Fruit, _, cx| {
+                    view.update(cx, |view, cx| {
+                        view.sample = *chosen;
+                        cx.notify();
+                    });
+                }} />
+        </div>
+    }
+}
+
+/// The chosen control's page.
+fn page(gallery: &Gallery, cx: &mut Context<Gallery>) -> Div {
+    let shown = gallery.page;
+    let content = match shown {
+        Page::Button => rsx! {
+            <div class="flex flex-col" gap_6>
+                {section("Button", buttons(cx))}
+                <Label(format!("Clicked {} times", gallery.clicks)) />
+            </div>
+        },
+        Page::Select => section("Select", selects(gallery.fruit, cx)),
+        Page::Sidebar => section("Sidebar", sidebars(gallery.sample, cx)),
+    };
+    rsx! {
+        <div class="flex-1 flex flex-col" p_4
+            debug_selector={move || format!("page-{shown:?}")}>
+            {content}
+        </div>
+    }
+}
+
 impl Render for Gallery {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let view = cx.entity();
+        // The sidebar paints its own background into this corner of the window.
+        let corner = window_corner_radii(window, cx).bottom_left;
         rsx! {
             <div class="size-full flex flex-col">
                 {title_bar(cx)}
-                <div class="flex flex-col" p_4 gap_6>
-                    {section("Button", buttons(cx))}
-                    {section("Select", selects(self.fruit, cx))}
-                    <Label(format!("Clicked {} times", self.clicks)) />
+                <div class="flex-1 flex overflow-hidden">
+                    <Sidebar("pages") accessibility_label="Controls" items={PAGES}
+                        selected={self.page} w={px(SIDEBAR_WIDTH)} rounded_bl={corner}
+                        on_change={move |chosen: &Page, _, cx| {
+                            view.update(cx, |view, cx| {
+                                view.page = *chosen;
+                                cx.notify();
+                            });
+                        }} />
+                    {page(self, cx)}
                 </div>
             </div>
         }

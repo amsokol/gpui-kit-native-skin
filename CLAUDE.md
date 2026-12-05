@@ -76,8 +76,8 @@ decides when to release.
   no source gives; don't invent a source. Change the values and the file together.
 - Keep no screenshots or pictures of the systems in the repository (the owner's choice:
   no license to distribute them).
-- A new control comes with tests of its look and behavior, a row in
-  `gallery/src/main.rs` and in the table of `README.md`.
+- A new control comes with tests of its look and behavior, a page in
+  `gallery/src/main.rs` and a row in the table of `README.md`.
 - Nobody can see the window from here. Ask the owner to look at the gallery, and don't
   claim that a control looks right.
 - Read no environment variables: the application decides what to force.

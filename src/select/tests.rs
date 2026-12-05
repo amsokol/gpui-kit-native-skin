@@ -2,13 +2,15 @@
 
 use std::{cell::RefCell, rc::Rc};
 
+use gpui::base::Root;
 use gpui::{
-    Context, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke, Modifiers, ParentElement as _,
-    Render, Styled as _, TestAppContext, VisualTestContext, Window, div, point, px,
+    AppContext as _, Context, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke, Modifiers,
+    ParentElement as _, Render, Styled as _, TestAppContext, VisualTestContext, Window, div, point,
+    px,
 };
 
 use super::{OPTION_SELECTOR, Select, TRIGGER_SELECTOR};
-use crate::{Skin, set_skin};
+use crate::{Button, Skin, set_skin};
 
 const FRUITS: [(u8, &str); 3] = [(1, "Apple"), (2, "Banana"), (3, "Cherry")];
 
@@ -161,4 +163,51 @@ fn a_disabled_select_does_not_open(cx: &mut TestAppContext) {
     cx.update(Window::focus_next);
     press(cx, "enter");
     assert!(!is_open(cx));
+}
+
+/// A select between two buttons, in a window whose root moves the focus on Tab.
+struct Neighbors {
+    clicks: Rc<RefCell<Vec<&'static str>>>,
+}
+
+impl Render for Neighbors {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let button = |name: &'static str| {
+            let clicks = self.clicks.clone();
+            Button::new(name)
+                .label(name)
+                .on_click(move |_, _, _| clicks.borrow_mut().push(name))
+        };
+        div()
+            .size(px(400.))
+            .pt(px(150.))
+            .child(button("before"))
+            .child(Select::new("fruit").options(FRUITS).selected(1))
+            .child(button("after"))
+    }
+}
+
+#[gpui::test]
+fn tab_from_the_open_list_goes_to_the_selects_neighbor(cx: &mut TestAppContext) {
+    cx.update(gpui::init);
+    let clicks = Rc::new(RefCell::new(Vec::new()));
+    let harness_clicks = clicks.clone();
+    let (_, cx) = cx.add_window_view(move |window, cx| {
+        let view = cx.new(|_| Neighbors {
+            clicks: harness_clicks,
+        });
+        Root::new(view, window, cx)
+    });
+    // Blur, which closes the list, is not heard in a window that is not active.
+    cx.update(|window, _| window.activate_window());
+    draw(cx);
+
+    for (key, neighbor) in [("tab", "after"), ("shift-tab", "before")] {
+        click(cx, TRIGGER_SELECTOR);
+        assert!(is_open(cx), "{key}");
+        press(cx, key);
+        assert!(!is_open(cx), "{key}");
+        press(cx, "enter");
+        assert_eq!(clicks.borrow().last(), Some(&neighbor), "{key}");
+    }
 }

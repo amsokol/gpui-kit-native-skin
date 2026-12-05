@@ -7,8 +7,9 @@ the system's own widgets.
 
 | Control | Reference |
 |---|---|
-| `Button` | [reference/button.md](reference/button.md) |
+| `Button` | [reference/button.md](reference/button.md), its tooltip in [reference/tooltip.md](reference/tooltip.md) |
 | `Select` | [reference/select.md](reference/select.md) |
+| `Sidebar` | [reference/sidebar.md](reference/sidebar.md) |
 
 Only Linux x86_64 has been looked at by hand. CI, which compiles and tests the library
 on Linux, Windows and macOS, each on x86_64 and Arm64, is switched off for now. The macOS values are estimates:
@@ -62,6 +63,20 @@ Select::new("size")
     .on_change(|chosen, _, _| {});
 ```
 
+A sidebar takes its items and the current one, and gives back the one chosen. It fills
+the height it is given; give it a width:
+
+```rust
+use gpui::Styled as _;
+use gpui_kit_native_skin::Sidebar;
+
+Sidebar::new("pages")
+    .items([(1, "General"), (2, "Network")])
+    .selected(1)
+    .w(gpui::px(200.))
+    .on_change(|chosen, _, _| {});
+```
+
 Each control takes the skin of the system it runs on. `set_skin` chooses another for
 all of them, and a control's `skin` method for that one.
 
@@ -75,7 +90,8 @@ allow this git repository in `[sources].allow-git`. What has changed is in
 cargo run -p gallery
 ```
 
-The gallery is an application in `gallery/`. Two selects in its title bar choose the platform and light or dark, so every skin can be
+The gallery is an application in `gallery/`. The sidebar chooses the control shown. Two
+selects in its title bar choose the platform and light or dark, so every skin can be
 seen on any system. The fonts are those of the system
 it runs on, so another system's skin is not exact there.
 

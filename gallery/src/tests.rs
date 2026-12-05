@@ -1,11 +1,13 @@
 //! The choices of the title bar reach the whole application, and the page follows them.
 
 use gpui::component::{ActiveTheme as _, ThemeMode};
-use gpui::{KeyDownEvent, KeyUpEvent, Keystroke, TestAppContext, VisualTestContext, Window, px};
+use gpui::{
+    KeyDownEvent, KeyUpEvent, Keystroke, Modifiers, TestAppContext, VisualTestContext, Window, px,
+};
 use gpui_kit_native_skin::{Skin, set_skin, skin};
 
 use super::accent::{self, Accent};
-use super::{Fruit, Gallery, apply_theme};
+use super::{Gallery, Page, apply_theme};
 
 fn draw(cx: &mut VisualTestContext) {
     cx.update(|window, cx| window.draw(cx).clear(cx));
@@ -24,21 +26,58 @@ fn press(cx: &mut VisualTestContext, key: &'static str) {
     draw(cx);
 }
 
-/// A row of the page has no height of its own: it shrinks and grows with the skin.
+/// A row of a page has no height of its own: it shrinks and grows with the skin.
 #[gpui::test]
 fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
     cx.update(gpui::init);
-    let (_, cx) = cx.add_window_view(|_, _| Gallery {
-        clicks: 0,
-        fruit: Fruit::Apple,
-    });
-    for (chosen, height) in [(Skin::Adwaita, 34.), (Skin::Windows, 32.), (Skin::Mac, 22.)] {
-        cx.update(|_, cx| set_skin(cx, chosen));
-        draw(cx);
-        for row in ["row-Button", "row-Select"] {
+    let (gallery, cx) = cx.add_window_view(|_, _| Gallery::new());
+    for (page, row) in [(Page::Button, "row-Button"), (Page::Select, "row-Select")] {
+        gallery.update(cx, |gallery, cx| {
+            gallery.page = page;
+            cx.notify();
+        });
+        for (chosen, height) in [(Skin::Adwaita, 34.), (Skin::Windows, 32.), (Skin::Mac, 22.)] {
+            cx.update(|_, cx| set_skin(cx, chosen));
+            draw(cx);
             let bounds = cx.debug_bounds(row).unwrap();
             assert_eq!(bounds.size.height, px(height), "{chosen:?} {row}");
         }
+    }
+}
+
+#[gpui::test]
+fn a_click_in_the_sidebar_shows_that_controls_page(cx: &mut TestAppContext) {
+    cx.update(gpui::init);
+    let (gallery, cx) = cx.add_window_view(|_, _| Gallery::new());
+    draw(cx);
+    assert!(cx.debug_bounds("page-Button").is_some());
+
+    let select = cx.debug_bounds("native-skin-sidebar-item-1").unwrap();
+    cx.simulate_click(select.center(), Modifiers::default());
+    draw(cx);
+    gallery.read_with(cx, |gallery, _| assert_eq!(gallery.page, Page::Select));
+    assert!(cx.debug_bounds("page-Select").is_some());
+    assert!(cx.debug_bounds("row-Button").is_none());
+}
+
+#[gpui::test]
+fn the_sidebar_page_has_room_for_its_whole_sample(cx: &mut TestAppContext) {
+    cx.update(gpui::init);
+    let (gallery, cx) = cx.add_window_view(|_, _| Gallery::new());
+    gallery.update(cx, |gallery, cx| {
+        gallery.page = Page::Sidebar;
+        cx.notify();
+    });
+    // Three rows of each skin, with the space between them.
+    for (chosen, rows) in [
+        (Skin::Adwaita, 114.),
+        (Skin::Windows, 120.),
+        (Skin::Mac, 84.),
+    ] {
+        cx.update(|_, cx| set_skin(cx, chosen));
+        draw(cx);
+        let bounds = cx.debug_bounds("sample").unwrap();
+        assert!(bounds.size.height >= px(rows), "{chosen:?} {bounds:?}");
     }
 }
 
@@ -51,10 +90,7 @@ fn the_title_bar_chooses_the_platform_and_the_theme(cx: &mut TestAppContext) {
     });
     let (_, cx) = cx.add_window_view(|window, cx| {
         apply_theme(ThemeMode::Light, Some(window), cx);
-        Gallery {
-            clicks: 0,
-            fruit: Fruit::Apple,
-        }
+        Gallery::new()
     });
     draw(cx);
 
