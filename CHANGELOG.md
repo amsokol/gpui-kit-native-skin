@@ -30,6 +30,10 @@ everything is under "Unreleased".
 
 ### Added
 
+- `Link`, drawn as the system's: accent text alone on macOS, WinUI's `HyperlinkButton` on
+  Windows 11, and GNOME's underlined link button. As GPUI Kit's, it shows its children
+  and opens `href`; unlike it, it can be followed with the keyboard, and a disabled one
+  does nothing. `open_with` opens the target inside the application.
 - `ToggleGroup`, toggles that belong together, with `single` for one of many. `segmented`
   draws them as the system's segmented control: macOS', the Windows Community Toolkit's
   `Segmented` and libadwaita's `AdwToggleGroup`. As GPUI Kit's, `on_click` gives the new

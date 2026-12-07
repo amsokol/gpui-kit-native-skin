@@ -29,9 +29,9 @@ use gpui::component::{
 use gpui::prelude::*;
 use gpui::*;
 use gpui_kit_native_skin::{
-    Breadcrumb, BreadcrumbItem, Button, Checkbox, Input, NumberInput, Progress, Radio, RadioGroup,
-    Select, Sidebar, Skin, Slider, Spinner, Switch, Textarea, Toggle, ToggleGroup, Tooltip,
-    TooltipExt as _, set_skin, skin,
+    Breadcrumb, BreadcrumbItem, Button, Checkbox, Input, Link, NumberInput, Progress, Radio,
+    RadioGroup, Select, Sidebar, Skin, Slider, Spinner, Switch, Textarea, Toggle, ToggleGroup,
+    Tooltip, TooltipExt as _, set_skin, skin,
 };
 use gpui_rsx::{rsx, rsx_listener};
 
@@ -48,11 +48,12 @@ const SIDEBAR_WIDTH: f32 = 200.;
 /// The path of the Breadcrumb page, from its root.
 const FOLDERS: [&str; 3] = ["Home", "Documents", "Reports"];
 
-const PAGES: [(Page, &str); 16] = [
+const PAGES: [(Page, &str); 17] = [
     (Page::Breadcrumb, "Breadcrumb"),
     (Page::Button, "Button"),
     (Page::Checkbox, "Checkbox"),
     (Page::Input, "Input"),
+    (Page::Link, "Link"),
     (Page::NumberInput, "NumberInput"),
     (Page::Progress, "Progress"),
     (Page::Radio, "Radio"),
@@ -165,6 +166,7 @@ enum Page {
     Button,
     Checkbox,
     Input,
+    Link,
     NumberInput,
     Progress,
     Radio,
@@ -182,6 +184,8 @@ enum Page {
 struct Gallery {
     page: Page,
     clicks: usize,
+    /// How often the counting link of the Link page was followed.
+    followed: usize,
     fruit: Fruit,
     /// What is chosen in the sidebar that the Sidebar page shows.
     sample: Fruit,
@@ -213,6 +217,7 @@ impl Gallery {
         Self {
             page: Page::Button,
             clicks: 0,
+            followed: 0,
             fruit: Fruit::Apple,
             sample: Fruit::Apple,
             wifi: true,
@@ -464,6 +469,33 @@ fn switches(wifi: bool, quiet: bool, cx: &mut Context<Gallery>) -> Div {
                 })} />
             <Switch("disabled-on") label="Disabled" checked={true} disabled={true} />
             <Switch("disabled-off") label="Disabled" disabled={true} />
+        </div>
+    }
+}
+
+/// One that opens the browser, one that the application counts, a disabled one, and one
+/// beside text.
+fn links(followed: usize, cx: &mut Context<Gallery>) -> Div {
+    const REPOSITORY: &str = "https://github.com/amsokol/gpui-kit-native-skin";
+    rsx! {
+        <div class="flex flex-col items-start" gap_3>
+            <div class="flex flex-wrap items-center" gap_3>
+                {Link::new("repository").href(REPOSITORY).tooltip(REPOSITORY).child("Repository")}
+                {Link::new("count")
+                    .child("Count a click")
+                    .on_click(cx.listener(|view, _, _, cx| {
+                        view.followed += 1;
+                        cx.notify();
+                    }))}
+                {Link::new("disabled-link").disabled(true).child("Disabled")}
+                <Label(format!("Followed {followed} times")) />
+            </div>
+            <div class="flex items-center" gap_1>
+                <Label("The values are in") />
+                {Link::new("values")
+                    .href(format!("{REPOSITORY}/blob/main/reference/link.md"))
+                    .child("the reference")}
+            </div>
         </div>
     }
 }
@@ -725,6 +757,7 @@ fn page(gallery: &Gallery, cx: &mut Context<Gallery>) -> Div {
         Page::Breadcrumb => section("Breadcrumb", breadcrumbs(gallery.depth, cx)),
         Page::Checkbox => section("Checkbox", checkboxes(gallery.checks, cx)),
         Page::Input => section("Input", inputs(&gallery.fields)),
+        Page::Link => section("Link", links(gallery.followed, cx)),
         Page::NumberInput => section("NumberInput", number_inputs(&gallery.fields)),
         Page::Progress => section("Progress", progress_bars(gallery.done, cx)),
         Page::Radio => section("Radio", radios(gallery.size, gallery.align, cx)),

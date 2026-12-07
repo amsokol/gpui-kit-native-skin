@@ -59,6 +59,8 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
         (34., 32., 24.),
         // Four groups under one another.
         (172., 164., 132.),
+        // Two rows of links; the line of text is the higher on a Mac.
+        (80., 76., 52.),
     ];
     for ((page, row), (adwaita, windows, mac)) in [
         (Page::Button, "row-Button"),
@@ -76,6 +78,7 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
         (Page::Textarea, "row-Textarea"),
         (Page::Toggle, "row-Toggle"),
         (Page::ToggleGroup, "row-ToggleGroup"),
+        (Page::Link, "row-Link"),
     ]
     .into_iter()
     .zip(controls)
@@ -125,7 +128,7 @@ fn a_click_in_the_sidebar_shows_that_controls_page(cx: &mut TestAppContext) {
     draw(cx);
     assert!(cx.debug_bounds("page-Button").is_some());
 
-    let select = cx.debug_bounds("native-skin-sidebar-item-7").unwrap();
+    let select = cx.debug_bounds("native-skin-sidebar-item-8").unwrap();
     cx.simulate_click(select.center(), Modifiers::default());
     draw(cx);
     gallery.read_with(cx, |gallery, _| assert_eq!(gallery.page, Page::Select));

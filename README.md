@@ -11,6 +11,7 @@ the system's own widgets.
 | `Button` | [reference/button.md](reference/button.md) |
 | `Checkbox` | [reference/checkbox.md](reference/checkbox.md) |
 | `Input` | [reference/input.md](reference/input.md), [its menu](reference/menu.md) |
+| `Link` | [reference/link.md](reference/link.md) |
 | `NumberInput` | [reference/number-input.md](reference/number-input.md) |
 | `Progress` | [reference/progress.md](reference/progress.md) |
 | `Radio`, `RadioGroup` | [reference/radio.md](reference/radio.md) |
@@ -221,6 +222,16 @@ use gpui_kit_native_skin::Spinner;
 
 Spinner::new("search").accessibility_label("Searching");
 Spinner::new("sync").accessibility_label("Syncing").size(gpui::px(16.));
+```
+
+A link shows its children. A click opens `href` in the system's browser, and then calls
+`on_click`; `open_with` opens it inside the application instead:
+
+```rust
+use gpui::ParentElement as _;
+use gpui_kit_native_skin::Link;
+
+Link::new("docs").href("https://gpui-kit.com").child("Documentation");
 ```
 
 A toggle is a button that stays pressed. It takes its value and gives back the new one:
