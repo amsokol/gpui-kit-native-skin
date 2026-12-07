@@ -29,8 +29,9 @@ use gpui::component::{
 use gpui::prelude::*;
 use gpui::*;
 use gpui_kit_native_skin::{
-    Breadcrumb, BreadcrumbItem, Button, Checkbox, Input, Progress, Radio, RadioGroup, Select,
-    Sidebar, Skin, Slider, Spinner, Switch, Textarea, Tooltip, TooltipExt as _, set_skin, skin,
+    Breadcrumb, BreadcrumbItem, Button, Checkbox, Input, NumberInput, Progress, Radio, RadioGroup,
+    Select, Sidebar, Skin, Slider, Spinner, Switch, Textarea, Tooltip, TooltipExt as _, set_skin,
+    skin,
 };
 use gpui_rsx::{rsx, rsx_listener};
 
@@ -47,11 +48,12 @@ const SIDEBAR_WIDTH: f32 = 200.;
 /// The path of the Breadcrumb page, from its root.
 const FOLDERS: [&str; 3] = ["Home", "Documents", "Reports"];
 
-const PAGES: [(Page, &str); 13] = [
+const PAGES: [(Page, &str); 14] = [
     (Page::Breadcrumb, "Breadcrumb"),
     (Page::Button, "Button"),
     (Page::Checkbox, "Checkbox"),
     (Page::Input, "Input"),
+    (Page::NumberInput, "NumberInput"),
     (Page::Progress, "Progress"),
     (Page::Radio, "Radio"),
     (Page::Select, "Select"),
@@ -86,7 +88,7 @@ struct Checks {
     calendar: bool,
 }
 
-/// The text of the fields of the Input and Textarea pages.
+/// The text of the fields of the Input, `NumberInput` and Textarea pages.
 #[derive(Clone)]
 struct Fields {
     name: Entity<InputState>,
@@ -96,6 +98,10 @@ struct Fields {
     notes: Entity<TextareaState>,
     grows: Entity<TextareaState>,
     locked: Entity<TextareaState>,
+    count: Entity<InputState>,
+    ratio: Entity<InputState>,
+    typed: Entity<InputState>,
+    fixed: Entity<InputState>,
 }
 
 impl Fields {
@@ -106,6 +112,10 @@ impl Fields {
         let city = field(|state| state.default_value("Lisbon"));
         let password = field(|state| state.masked(true).default_value("secret"));
         let disabled = field(|state| state.default_value("Disabled"));
+        let count = field(|state| state.default_value("1").min(0.).max(10.));
+        let ratio = field(|state| state.default_value("0.5").step(0.1).min(0.).max(1.));
+        let typed = field(|state| state.placeholder("Year"));
+        let fixed = field(|state| state.default_value("42"));
         let mut area = |build: fn(TextareaState) -> TextareaState| {
             cx.new(|cx| build(TextareaState::new(window, cx)))
         };
@@ -114,6 +124,10 @@ impl Fields {
             city,
             password,
             disabled,
+            count,
+            ratio,
+            typed,
+            fixed,
             notes: area(|state| {
                 state.rows(4).default_value(
                     "Notes wrap at the words.\nScroll to see the rest of them.\n\
@@ -133,6 +147,7 @@ enum Page {
     Button,
     Checkbox,
     Input,
+    NumberInput,
     Progress,
     Radio,
     Select,
@@ -353,6 +368,19 @@ fn inputs(fields: &Fields) -> Div {
     }
 }
 
+/// Numbers from 0 to 10 and in tenths, one without buttons and one disabled.
+fn number_inputs(fields: &Fields) -> Div {
+    let width = px(140.);
+    rsx! {
+        <div class="flex flex-wrap items-center" gap_3>
+            {NumberInput::new(&fields.count).accessibility_label("Count").w(width)}
+            {NumberInput::new(&fields.ratio).accessibility_label("Ratio").w(width)}
+            {NumberInput::new(&fields.typed).accessibility_label("Year").stepper(false).w(width)}
+            {NumberInput::new(&fields.fixed).accessibility_label("Disabled").disabled(true).w(width)}
+        </div>
+    }
+}
+
 fn selects(fruit: Fruit, cx: &mut Context<Gallery>) -> Div {
     let view = cx.entity();
     rsx! {
@@ -564,6 +592,7 @@ fn page(gallery: &Gallery, cx: &mut Context<Gallery>) -> Div {
         Page::Breadcrumb => section("Breadcrumb", breadcrumbs(gallery.depth, cx)),
         Page::Checkbox => section("Checkbox", checkboxes(gallery.checks, cx)),
         Page::Input => section("Input", inputs(&gallery.fields)),
+        Page::NumberInput => section("NumberInput", number_inputs(&gallery.fields)),
         Page::Progress => section("Progress", progress_bars(gallery.done, cx)),
         Page::Radio => section("Radio", radios(gallery.size, gallery.align, cx)),
         Page::Select => section("Select", selects(gallery.fruit, cx)),

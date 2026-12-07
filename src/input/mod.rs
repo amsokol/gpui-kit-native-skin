@@ -130,6 +130,7 @@ impl RenderOnce for Input {
             tooltip: self.tooltip,
             aria_label: self.aria_label,
             style: self.style,
+            trailing: Vec::new(),
         }
         .render(window, cx)
     }

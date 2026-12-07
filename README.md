@@ -11,6 +11,7 @@ the system's own widgets.
 | `Button` | [reference/button.md](reference/button.md) |
 | `Checkbox` | [reference/checkbox.md](reference/checkbox.md) |
 | `Input` | [reference/input.md](reference/input.md), [its menu](reference/menu.md) |
+| `NumberInput` | [reference/number-input.md](reference/number-input.md) |
 | `Progress` | [reference/progress.md](reference/progress.md) |
 | `Radio`, `RadioGroup` | [reference/radio.md](reference/radio.md) |
 | `Select` | [reference/select.md](reference/select.md) |
@@ -122,6 +123,18 @@ use gpui_kit_native_skin::Input;
 let name = cx.new(|cx| InputState::new(window, cx).placeholder("Name"));
 // In `render`:
 Input::new(&name).aria_label("Name");
+```
+
+A number field takes the same `InputState`, which has its step and range. The buttons,
+and the Up and Down keys, step by 1 unless the state says otherwise.
+`set_number_input_labels` names the buttons for a screen reader in other text than
+English.
+
+```rust
+use gpui_kit_native_skin::NumberInput;
+
+let count = cx.new(|cx| InputState::new(window, cx).default_value("1").min(0.).max(10.));
+NumberInput::new(&count).accessibility_label("Count");
 ```
 
 A field for several lines takes a `TextareaState`. It wraps the lines at the words, is as

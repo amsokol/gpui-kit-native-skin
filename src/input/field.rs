@@ -10,8 +10,8 @@ use gpui::base::input::{
 use gpui::base::{InputBase, RoleOverride};
 use gpui::prelude::*;
 use gpui::{
-    App, Div, Edges, ElementId, Entity, FocusHandle, Focusable as _, Hsla, KeyDownEvent,
-    MouseButton, Role, SharedString, StyleRefinement, Window, div, px, relative,
+    AnyElement, App, Div, Edges, ElementId, Entity, FocusHandle, Focusable as _, Hsla,
+    KeyDownEvent, MouseButton, Role, SharedString, StyleRefinement, Window, div, px, relative,
 };
 
 use super::FIELD_SELECTOR;
@@ -46,6 +46,9 @@ pub(crate) struct Field<M: InputModeKind> {
     pub(crate) tooltip: Option<SharedString>,
     pub(crate) aria_label: Option<SharedString>,
     pub(crate) style: StyleRefinement,
+    /// What stands in the frame after the text of a field of one line, such as the
+    /// buttons of a number.
+    pub(crate) trailing: Vec<AnyElement>,
 }
 
 impl<M: InputModeKind> Field<M> {
@@ -59,6 +62,7 @@ impl<M: InputModeKind> Field<M> {
             tooltip,
             aria_label,
             style,
+            trailing,
         } = self;
         // A disabled field is no stop for Tab.
         let focus = state.focus_handle(cx).tab_stop(!disabled);
@@ -103,7 +107,10 @@ impl<M: InputModeKind> Field<M> {
             .child(border(&look, paint))
             .children(underline(&look, paint))
             .map(|this| match shape {
-                Shape::Line => this.child(state),
+                Shape::Line if trailing.is_empty() => this.child(state),
+                Shape::Line => this
+                    .child(div().flex_1().min_w_0().child(state))
+                    .children(trailing),
                 // The editor fills what height the frame has, and is at least its rows.
                 Shape::Area => this.child(div().relative().flex_1().child(state)),
             })

@@ -13,8 +13,9 @@
 //! one is needed.
 //!
 //! The controls are drawn, not the system's own widgets: [`Breadcrumb`], [`Button`],
-//! [`Checkbox`], [`Input`], [`Progress`], [`Radio`] in a [`RadioGroup`], [`Select`],
-//! [`Sidebar`], [`Slider`], [`Spinner`], [`Switch`], [`Textarea`] and [`Tooltip`].
+//! [`Checkbox`], [`Input`], [`NumberInput`], [`Progress`], [`Radio`] in a
+//! [`RadioGroup`], [`Select`], [`Sidebar`], [`Slider`], [`Spinner`], [`Switch`],
+//! [`Textarea`] and [`Tooltip`].
 
 // A skin left out leaves behind the helpers, values, imports and parameters that it alone
 // used. The build with every skin, the default one, still reports them.
@@ -55,6 +56,7 @@ mod glass;
 mod input;
 mod look;
 mod menu;
+mod number_input;
 mod progress;
 mod radio;
 mod scroll;
@@ -71,6 +73,7 @@ pub use breadcrumb::{Breadcrumb, BreadcrumbItem};
 pub use button::Button;
 pub use checkbox::Checkbox;
 pub use input::{Input, InputMenuLabels, set_input_menu_labels};
+pub use number_input::{NumberInput, NumberInputLabels, set_number_input_labels};
 pub use progress::Progress;
 pub use radio::{Radio, RadioGroup};
 pub use select::Select;

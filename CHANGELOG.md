@@ -30,6 +30,10 @@ everything is under "Unreleased".
 
 ### Added
 
+- `NumberInput`, a field for a number: a stepper beside it on macOS, spin buttons in it on
+  Windows 11 and GNOME, and none if asked. As GPUI Kit's, it takes an `InputState` with the
+  step and range; the buttons and Up and Down step the value.
+  `set_number_input_labels` names the buttons for a screen reader.
 - `Textarea`, a field for several lines: `Input`'s look, grown to the rows of the
   `TextareaState` that the application holds, with the same menu and a scrollbar drawn as
   the system's. The keyboard leaves it as in the system: Tab in the Windows skin,
