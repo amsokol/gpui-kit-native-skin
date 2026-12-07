@@ -24,6 +24,15 @@ pub(crate) fn ring_shown(focus: &FocusHandle, disabled: bool, window: &Window) -
     !disabled && focus.is_focused(window) && window.last_input_was_keyboard()
 }
 
+/// A size of its own for a button that its system draws so, such as one of an alert.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct Shape {
+    pub(crate) height: f32,
+    pub(crate) radius: f32,
+    /// Left and right of a label alone.
+    pub(crate) padding: f32,
+}
+
 /// What a button shows, and a toggle, which the systems draw as a button.
 pub(crate) struct Face {
     pub(crate) look: Look,
@@ -127,6 +136,7 @@ pub struct Button {
     tooltip: Option<SharedString>,
     accessibility_label: Option<SharedString>,
     on_click: Option<ClickHandler>,
+    shape: Option<Shape>,
     style: StyleRefinement,
 }
 
@@ -143,6 +153,7 @@ impl Button {
             tooltip: None,
             accessibility_label: None,
             on_click: None,
+            shape: None,
             style: StyleRefinement::default(),
         }
     }
@@ -207,6 +218,27 @@ impl Button {
         self
     }
 
+    /// Gives the button the size of `shape`, or keeps the skin's.
+    pub(crate) fn shape(mut self, shape: Option<Shape>) -> Self {
+        self.shape = shape;
+        self
+    }
+
+    /// Calls `handler` on a click after the handler the button already has.
+    pub(crate) fn then_on_click(
+        mut self,
+        handler: impl Fn(&mut Window, &mut App) + 'static,
+    ) -> Self {
+        let first = self.on_click.take();
+        self.on_click = Some(Rc::new(move |event, window, cx| {
+            if let Some(first) = &first {
+                first(event, window, cx);
+            }
+            handler(window, cx);
+        }));
+        self
+    }
+
     /// Its own skin, or else the application's.
     fn effective_skin(&self, cx: &App) -> Skin {
         self.skin.unwrap_or_else(|| crate::skin(cx))
@@ -216,6 +248,11 @@ impl Button {
         let skin = self.effective_skin(cx);
         let mut look = look(skin, self.primary, palette(cx));
         look.metrics.text_size = text_size(skin, look.metrics.text_size, cx);
+        if let Some(shape) = self.shape {
+            look.metrics.height = shape.height;
+            look.metrics.radius = shape.radius;
+            look.metrics.padding = shape.padding;
+        }
         look
     }
 }

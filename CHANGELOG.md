@@ -30,6 +30,11 @@ everything is under "Unreleased".
 
 ### Added
 
+- `Dialog` and `AlertDialog`, modal windows: a sheet and a glass alert on the Mac,
+  `ContentDialog` on Windows, `AdwDialog` and `AdwAlertDialog` on GNOME. They are written
+  in the view and opened with `trigger`, `open` or a `DialogHandle`. An open dialog takes
+  the focus and a closed one gives it back. `DialogAction` and `DialogClose` make buttons
+  that confirm and cancel, and `set_dialog_labels` translates the built-in words.
 - `Tabs` and `Tab`, a row of tabs over the panel of the selected one: segments on a group
   box on macOS, WinUI's top `NavigationView` on Windows 11 and GNOME's inline view
   switcher. The methods have the names of those of GPUI Kit's `TabBar`; `content` gives

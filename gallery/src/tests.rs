@@ -1,8 +1,10 @@
 //! The choices of the title bar reach the whole application, and the page follows them.
 
+use gpui::base::Root;
 use gpui::component::{ActiveTheme as _, ThemeMode};
 use gpui::{
-    KeyDownEvent, KeyUpEvent, Keystroke, Modifiers, TestAppContext, VisualTestContext, Window, px,
+    AppContext as _, KeyDownEvent, KeyUpEvent, Keystroke, Modifiers, TestAppContext,
+    VisualTestContext, Window, px,
 };
 use gpui_kit_native_skin::{Skin, set_skin, skin};
 
@@ -65,6 +67,8 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
         (259., 249., 132.),
         // Tabs over two check boxes, and tabs alone.
         (152., 192., 136.),
+        // The buttons that open the dialogs.
+        (34., 32., 24.),
     ];
     for ((page, row), (adwaita, windows, mac)) in [
         (Page::Button, "row-Button"),
@@ -85,6 +89,7 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
         (Page::Link, "row-Link"),
         (Page::Collapsible, "row-Collapsible"),
         (Page::Tabs, "row-Tabs"),
+        (Page::Dialog, "row-Dialog"),
     ]
     .into_iter()
     .zip(controls)
@@ -136,7 +141,7 @@ fn a_click_in_the_sidebar_shows_that_controls_page(cx: &mut TestAppContext) {
     draw(cx);
     assert!(cx.debug_bounds("page-Button").is_some());
 
-    let select = cx.debug_bounds("native-skin-sidebar-item-9").unwrap();
+    let select = cx.debug_bounds("native-skin-sidebar-item-10").unwrap();
     cx.simulate_click(select.center(), Modifiers::default());
     draw(cx);
     gallery.read_with(cx, |gallery, _| assert_eq!(gallery.page, Page::Select));
@@ -162,6 +167,41 @@ fn the_sidebar_page_has_room_for_its_whole_sample(cx: &mut TestAppContext) {
         draw(cx);
         let bounds = cx.debug_bounds("sample").unwrap();
         assert!(bounds.size.height >= px(rows), "{chosen:?} {bounds:?}");
+    }
+}
+
+/// The keys of a dialog work while its field has the focus.
+#[gpui::test]
+fn enter_and_escape_in_the_field_answer_the_dialog(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        gpui::init(cx);
+        set_skin(cx, Skin::Mac);
+    });
+    let mut page = None;
+    let (_, cx) = cx.add_window_view(|window, cx| {
+        let gallery = cx.new(|cx| Gallery::new(window, cx));
+        page = Some(gallery.clone());
+        Root::new(gallery, window, cx)
+    });
+    let gallery = page.unwrap();
+    gallery.update(cx, |gallery, cx| {
+        gallery.page = Page::Dialog;
+        cx.notify();
+    });
+    draw(cx);
+
+    // Near the left edge of the row is the button that opens the first dialog.
+    for (key, answer) in [("enter", "renamed"), ("escape", "rename canceled")] {
+        let row = cx.debug_bounds("row-Dialog").unwrap();
+        let first = gpui::point(row.left() + px(10.), row.center().y);
+        cx.simulate_click(first, Modifiers::default());
+        draw(cx);
+        assert!(cx.debug_bounds("native-skin-dialog-surface").is_some());
+        // The field is the first thing Tab reaches.
+        press(cx, "tab");
+        press(cx, key);
+        gallery.read_with(cx, |gallery, _| assert_eq!(gallery.answer, answer));
+        assert!(cx.debug_bounds("native-skin-dialog-surface").is_none());
     }
 }
 

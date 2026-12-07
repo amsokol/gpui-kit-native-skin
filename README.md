@@ -11,6 +11,7 @@ the system's own widgets.
 | `Button` | [reference/button.md](reference/button.md) |
 | `Checkbox` | [reference/checkbox.md](reference/checkbox.md) |
 | `Collapsible` | [reference/collapsible.md](reference/collapsible.md) |
+| `Dialog`, `AlertDialog` | [reference/dialog.md](reference/dialog.md) |
 | `Input` | [reference/input.md](reference/input.md), [its menu](reference/menu.md) |
 | `Link` | [reference/link.md](reference/link.md) |
 | `NumberInput` | [reference/number-input.md](reference/number-input.md) |
@@ -32,7 +33,7 @@ on Linux, Windows and macOS, each on x86_64 and Arm64, is switched off for now. 
 skin shows macOS 27, with the values of Apple's UI kit for it, and has not been compared
 with a Mac. Its Liquid Glass is imitated, as GPUI can't blur what lies under an element:
 the pressed thumbs of `Switch` and `Slider` are clear, with light and a rim, and the
-list of `Select` has the light on an opaque background.
+list of `Select` and `AlertDialog` have the light on an opaque background.
 
 ## Features
 
@@ -252,6 +253,34 @@ Tabs::new("settings")
     .content("What the General tab shows.")
     .on_click(|index, _, _| {});
 ```
+
+A dialog is written in the view, where it is not seen while closed. Its `trigger` opens
+it; `open` or a `DialogHandle` may be used instead. It takes the focus, gives it back,
+cancels on Escape and confirms on Enter:
+
+```rust
+use gpui::ParentElement as _;
+use gpui_kit_native_skin::{AlertDialog, Button, Dialog, DialogAction, DialogClose};
+
+Dialog::new("rename")
+    .trigger(Button::new("open-rename").label("Rename…"))
+    .title("Rename the file")
+    .child("The new name…")
+    .footer(DialogClose::new().trigger(|button| button.label("Cancel")))
+    .footer(DialogAction::new().trigger(|button| button.primary().label("Rename")))
+    .on_ok(|_, _, _| true);
+
+AlertDialog::new("delete")
+    .trigger(Button::new("open-delete").label("Delete…"))
+    .title("Delete the file?")
+    .description("It cannot be brought back.")
+    .confirm()
+    .ok_text("Delete")
+    .on_ok(|_, _, _| true);
+```
+
+The window needs a `gpui::base::Root`, or GPUI Kit's, to keep Tab in the dialog;
+`gpui::open_window` adds one. `set_dialog_labels` translates "OK", "Cancel" and "Close".
 
 A link shows its children. A click opens `href` in the system's browser, and then calls
 `on_click`; `open_with` opens it inside the application instead:

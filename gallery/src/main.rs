@@ -29,9 +29,10 @@ use gpui::component::{
 use gpui::prelude::*;
 use gpui::*;
 use gpui_kit_native_skin::{
-    Breadcrumb, BreadcrumbItem, Button, Checkbox, Collapsible, Input, Link, NumberInput, Progress,
-    Radio, RadioGroup, Select, Sidebar, Skin, Slider, Spinner, Switch, Tab, Tabs, Textarea, Toggle,
-    ToggleGroup, Tooltip, TooltipExt as _, set_skin, skin,
+    AlertDialog, Breadcrumb, BreadcrumbItem, Button, Checkbox, Collapsible, Dialog, DialogAction,
+    DialogClose, Input, Link, NumberInput, Progress, Radio, RadioGroup, Select, Sidebar, Skin,
+    Slider, Spinner, Switch, Tab, Tabs, Textarea, Toggle, ToggleGroup, Tooltip, TooltipExt as _,
+    set_skin, skin,
 };
 use gpui_rsx::{rsx, rsx_listener};
 
@@ -48,11 +49,12 @@ const SIDEBAR_WIDTH: f32 = 200.;
 /// The path of the Breadcrumb page, from its root.
 const FOLDERS: [&str; 3] = ["Home", "Documents", "Reports"];
 
-const PAGES: [(Page, &str); 19] = [
+const PAGES: [(Page, &str); 20] = [
     (Page::Breadcrumb, "Breadcrumb"),
     (Page::Button, "Button"),
     (Page::Checkbox, "Checkbox"),
     (Page::Collapsible, "Collapsible"),
+    (Page::Dialog, "Dialog"),
     (Page::Input, "Input"),
     (Page::Link, "Link"),
     (Page::NumberInput, "NumberInput"),
@@ -123,6 +125,8 @@ struct Fields {
     ratio: Entity<InputState>,
     typed: Entity<InputState>,
     fixed: Entity<InputState>,
+    /// The field of the dialog on the Dialog page.
+    rename: Entity<InputState>,
 }
 
 impl Fields {
@@ -137,6 +141,7 @@ impl Fields {
         let ratio = field(|state| state.default_value("0.5").step(0.1).min(0.).max(1.));
         let typed = field(|state| state.placeholder("Year"));
         let fixed = field(|state| state.default_value("42"));
+        let rename = field(|state| state.default_value("Report.txt"));
         let mut area = |build: fn(TextareaState) -> TextareaState| {
             cx.new(|cx| build(TextareaState::new(window, cx)))
         };
@@ -149,6 +154,7 @@ impl Fields {
             ratio,
             typed,
             fixed,
+            rename,
             notes: area(|state| {
                 state.rows(4).default_value(
                     "Notes wrap at the words.\nScroll to see the rest of them.\n\
@@ -168,6 +174,7 @@ enum Page {
     Button,
     Checkbox,
     Collapsible,
+    Dialog,
     Input,
     Link,
     NumberInput,
@@ -202,6 +209,8 @@ struct Gallery {
     groups: Groups,
     /// Which sections of the Collapsible page are open.
     sections: [bool; 2],
+    /// How the last dialog of the Dialog page was answered.
+    answer: &'static str,
     /// The selected tab of each of the two rows of the Tabs page.
     tabs: [usize; 2],
     /// What is checked on the Checkbox page.
@@ -241,6 +250,7 @@ impl Gallery {
                 days: [true, false, true],
             },
             sections: [true, false],
+            answer: "not yet",
             tabs: [0, 0],
             checks: Checks {
                 terms: false,
@@ -534,6 +544,58 @@ fn collapsibles(sections: [bool; 2], checks: Checks, cx: &mut Context<Gallery>) 
                 .on_change(keep(1))
                 .content(Label::new("The content is the application's own."))}
             {Collapsible::new("locked").title("Disabled").disabled(true)}
+        </div>
+    }
+}
+
+/// A dialog with a field, a dialog with text alone, a question and a message.
+fn dialogs(fields: &Fields, cx: &mut Context<Gallery>) -> Div {
+    let view = cx.entity();
+    // Notes how a dialog was answered, and lets it close.
+    let answer = |said: &'static str| {
+        let view = view.clone();
+        move |_: &ClickEvent, _: &mut Window, cx: &mut App| {
+            view.update(cx, |view, cx| {
+                view.answer = said;
+                cx.notify();
+            });
+            true
+        }
+    };
+    let rename = Dialog::new("rename")
+        .trigger(Button::new("open-rename").label("Rename…"))
+        .title("Rename the file")
+        .child(Input::new(&fields.rename).aria_label("New name"))
+        .footer(DialogClose::new().trigger(|button| button.label("Cancel")))
+        .footer(DialogAction::new().trigger(|button| button.primary().label("Rename")))
+        .on_ok(answer("renamed"))
+        .on_cancel(answer("rename canceled"));
+    let about = Dialog::new("about-dialog")
+        .trigger(Button::new("open-about").label("About…"))
+        .title("About")
+        .overlay_closable(true)
+        .close_button(true)
+        .child("A click beside this dialog closes it, as Escape does.");
+    let delete = AlertDialog::new("delete")
+        .trigger(Button::new("open-delete").label("Delete…"))
+        .title("Delete the file?")
+        .description("Report.txt will be deleted. It cannot be brought back.")
+        .confirm()
+        .ok_text("Delete")
+        .on_ok(answer("deleted"))
+        .on_cancel(answer("delete canceled"));
+    let message = AlertDialog::new("message")
+        .trigger(Button::new("open-message").label("Message…"))
+        .icon(gpui::component::Icon::new(IconName::Info).size_8())
+        .title("The export is ready")
+        .description("It is in your Documents folder.")
+        .on_ok(answer("read"));
+    rsx! {
+        <div class="flex items-start" gap_3>
+            {rename}
+            {about}
+            {delete}
+            {message}
         </div>
     }
 }
@@ -895,6 +957,12 @@ fn page(gallery: &Gallery, cx: &mut Context<Gallery>) -> Div {
             "Collapsible",
             collapsibles(gallery.sections, gallery.checks, cx),
         ),
+        Page::Dialog => rsx! {
+            <div class="flex flex-col" gap_6>
+                {section("Dialog", dialogs(&gallery.fields, cx))}
+                <Label(format!("Last answer: {}", gallery.answer)) />
+            </div>
+        },
         Page::Input => section("Input", inputs(&gallery.fields)),
         Page::Link => section("Link", links(gallery.followed, cx)),
         Page::NumberInput => section("NumberInput", number_inputs(&gallery.fields)),

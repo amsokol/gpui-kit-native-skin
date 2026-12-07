@@ -12,10 +12,11 @@
 //! Each skin is a feature, `macos`, `windows` and `adwaita`, all on by default. At least
 //! one is needed.
 //!
-//! The controls are drawn, not the system's own widgets: [`Breadcrumb`], [`Button`],
-//! [`Checkbox`], [`Input`], [`NumberInput`], [`Progress`], [`Radio`] in a
-//! [`RadioGroup`], [`Select`], [`Sidebar`], [`Slider`], [`Spinner`], [`Switch`],
-//! [`Tabs`], [`Textarea`], [`Toggle`], [`ToggleGroup`] and [`Tooltip`].
+//! The controls are drawn, not the system's own widgets: [`AlertDialog`],
+//! [`Breadcrumb`], [`Button`], [`Checkbox`], [`Collapsible`], [`Dialog`], [`Input`],
+//! [`Link`], [`NumberInput`], [`Progress`], [`Radio`] in a [`RadioGroup`], [`Select`],
+//! [`Sidebar`], [`Slider`], [`Spinner`], [`Switch`], [`Tabs`], [`Textarea`], [`Toggle`],
+//! [`ToggleGroup`] and [`Tooltip`].
 
 // A skin left out leaves behind the helpers, values, imports and parameters that it alone
 // used. The build with every skin, the default one, still reports them.
@@ -52,6 +53,7 @@ mod breadcrumb;
 mod button;
 mod checkbox;
 mod collapsible;
+mod dialog;
 mod draw;
 mod glass;
 mod input;
@@ -78,6 +80,7 @@ pub use breadcrumb::{Breadcrumb, BreadcrumbItem};
 pub use button::Button;
 pub use checkbox::Checkbox;
 pub use collapsible::Collapsible;
+pub use dialog::{AlertDialog, Dialog, DialogAction, DialogClose, DialogLabels, set_dialog_labels};
 pub use input::{Input, InputMenuLabels, set_input_menu_labels};
 pub use link::Link;
 pub use number_input::{NumberInput, NumberInputLabels, set_number_input_labels};
