@@ -80,6 +80,8 @@ decides when to release.
   application how typed text picks options, so `src/menu/list.rs` matches it, and over a
   field `src/combobox/` opens the list on typing and lets Enter pass a closed one
   (2026-12-07).
+- `gpui::base`'s popover only slides its panel into the window, so `src/popover/place.rs`
+  picks the other side when there is no room (2026-12-07).
 - Menus draw their panel and rows with `src/menu/`; the lists of options of `Select` and
   `Combobox` are `src/menu/list.rs`. A menu of commands is `src/menu/commands.rs` and
   `rows.rs`, for the field, the button, the area and the application's menu alike.

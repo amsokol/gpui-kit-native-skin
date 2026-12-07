@@ -30,6 +30,8 @@ everything is under "Unreleased".
 
 ### Added
 
+- `Popover`, a panel with your content beside the `Button` or `Toggle` that opens it:
+  macOS', `WinUI`'s flyout and GTK's popover.
 - `AppMenuBar`, the menu of `cx.set_menus` in a window: a menu bar in Windows' skin, a
   button in GNOME's, nothing in the Mac's.
 - `MenuButton`, a button with a menu, and `ContextMenu`, the menu of a right click, with

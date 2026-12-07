@@ -147,7 +147,7 @@ fn a_click_in_the_sidebar_shows_that_controls_page(cx: &mut TestAppContext) {
     draw(cx);
     assert!(cx.debug_bounds("page-Button").is_some());
 
-    let select = cx.debug_bounds("native-skin-sidebar-item-12").unwrap();
+    let select = cx.debug_bounds("native-skin-sidebar-item-13").unwrap();
     cx.simulate_click(select.center(), Modifiers::default());
     draw(cx);
     gallery.read_with(cx, |gallery, _| assert_eq!(gallery.page, Page::Select));

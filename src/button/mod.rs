@@ -143,6 +143,8 @@ pub struct Button {
     accessibility_label: Option<SharedString>,
     on_click: Option<ClickHandler>,
     shape: Option<Shape>,
+    /// For a button that opens a popup: whether it is open.
+    expanded: Option<bool>,
     style: StyleRefinement,
 }
 
@@ -160,6 +162,7 @@ impl Button {
             accessibility_label: None,
             on_click: None,
             shape: None,
+            expanded: None,
             style: StyleRefinement::default(),
         }
     }
@@ -230,6 +233,22 @@ impl Button {
         self
     }
 
+    /// Whether the button takes no presses.
+    pub(crate) fn is_disabled(&self) -> bool {
+        self.disabled
+    }
+
+    /// Makes the button one that opens a popup of this skin: it stays pressed while
+    /// `open`, and shows no tooltip then.
+    pub(crate) fn opening(mut self, skin: Option<Skin>, open: bool) -> Self {
+        self.skin = self.skin.or(skin);
+        self.expanded = Some(open);
+        if open {
+            self.tooltip = None;
+        }
+        self
+    }
+
     /// Calls `handler` on a click after the handler the button already has.
     pub(crate) fn then_on_click(
         mut self,
@@ -272,7 +291,11 @@ impl Styled for Button {
 impl RenderOnce for Button {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let skin = self.effective_skin(cx);
-        let look = self.look(cx);
+        let mut look = self.look(cx);
+        if self.expanded == Some(true) {
+            look.rest = look.pressed;
+            look.hover = look.pressed;
+        }
         let disabled = self.disabled;
         let focus_handle = window
             .use_keyed_state(self.id.clone(), cx, |_, cx| cx.focus_handle())
@@ -285,6 +308,9 @@ impl RenderOnce for Button {
             .disabled(disabled);
         if let Some(name) = name {
             button = button.accessibility_label(name);
+        }
+        if let Some(expanded) = self.expanded {
+            button = button.aria_expanded(expanded);
         }
         if let Some(handler) = self.on_click {
             button = button.on_click(move |event, window, cx| handler(event, window, cx));

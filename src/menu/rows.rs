@@ -4,15 +4,16 @@ use gpui::base::{ElementExt as _, POPUP_PRIORITY};
 use gpui::component::{Icon, IconName, Sizable as _};
 use gpui::prelude::*;
 use gpui::{
-    AnyElement, App, Div, Entity, FocusHandle, MouseButton, MouseDownEvent, PathBuilder, Role,
-    SharedString, Stateful, Toggled, Window, anchored, canvas, deferred, div, point, px,
-    transparent_black,
+    AnyElement, App, Div, Entity, FocusHandle, MouseButton, MouseDownEvent, Role, SharedString,
+    Stateful, Toggled, Window, anchored, canvas, deferred, div, point, px, transparent_black,
 };
 
 use super::commands::{
     self, Command, CommandMenu, Entry, Keys, Open, Stop, Submenu, Tick, manners,
 };
 use super::look::{CommandLook, RadioMark, RowPaint};
+use crate::draw::{Arrow, Edge, POINTED, paint_arrow};
+
 use super::place::{Place, TAIL_HEIGHT, TAIL_WIDTH, beside, place, tail};
 use super::{keys, panel, row, separator};
 use crate::Skin;
@@ -151,20 +152,14 @@ fn arrow(place: Place, look: &CommandLook) -> AnyElement {
         |_, _, _| {},
         move |panel, (), window, _| {
             let (on_top, x) = tail(place.target, panel, radius);
-            let (base, tip) = if on_top {
-                (panel.top(), panel.top() - px(TAIL_HEIGHT))
-            } else {
-                (panel.bottom(), panel.bottom() + px(TAIL_HEIGHT))
+            let edge = if on_top { Edge::Top } else { Edge::Bottom };
+            let arrow = Arrow {
+                width: TAIL_WIDTH,
+                height: TAIL_HEIGHT,
+                outline: POINTED,
+                lines: [None; 3],
             };
-            let half = px(TAIL_WIDTH / 2.);
-            let mut path = PathBuilder::fill();
-            path.move_to(point(x - half, base));
-            path.line_to(point(x, tip));
-            path.line_to(point(x + half, base));
-            path.close();
-            if let Ok(path) = path.build() {
-                window.paint_path(path, color);
-            }
+            paint_arrow(window, panel, edge, x, arrow, color);
         },
     )
     .absolute()

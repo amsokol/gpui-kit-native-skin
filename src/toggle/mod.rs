@@ -113,6 +113,17 @@ impl Toggle {
         self
     }
 
+    /// Makes the toggle one that opens a popup of this skin: it is on while `open`, and
+    /// shows no tooltip then.
+    pub(crate) fn opening(mut self, skin: Option<Skin>, open: bool) -> Self {
+        self.skin = self.skin.or(skin);
+        self.checked = open;
+        if open {
+            self.tooltip = None;
+        }
+        self
+    }
+
     /// Its own skin, or else the application's.
     fn effective_skin(&self, cx: &App) -> Skin {
         self.skin.unwrap_or_else(|| crate::skin(cx))

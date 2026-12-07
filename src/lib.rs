@@ -15,7 +15,7 @@
 //! The controls are drawn, not the system's own widgets: [`AlertDialog`],
 //! [`AppMenuBar`], [`Breadcrumb`], [`Button`], [`Checkbox`], [`Collapsible`], [`Combobox`],
 //! [`ContextMenu`], [`Dialog`], [`Input`], [`Link`], [`MenuButton`], [`NumberInput`],
-//! [`Progress`], [`Radio`] in a [`RadioGroup`], [`Select`], [`Sidebar`], [`Slider`],
+//! [`Popover`], [`Progress`], [`Radio`] in a [`RadioGroup`], [`Select`], [`Sidebar`], [`Slider`],
 //! [`Spinner`], [`Switch`], [`Tabs`], [`Textarea`], [`Toggle`], [`ToggleGroup`] and
 //! [`Tooltip`].
 
@@ -67,6 +67,7 @@ mod menu;
 mod menu_button;
 mod modal;
 mod number_input;
+mod popover;
 mod progress;
 mod radio;
 mod scroll;
@@ -95,6 +96,7 @@ pub use link::Link;
 pub use menu::items::{PopupMenu, PopupMenuItem};
 pub use menu_button::MenuButton;
 pub use number_input::{NumberInput, NumberInputLabels, set_number_input_labels};
+pub use popover::{Popover, PopoverTrigger};
 pub use progress::Progress;
 pub use radio::{Radio, RadioGroup};
 pub use select::{Select, SelectLabels, set_select_labels};

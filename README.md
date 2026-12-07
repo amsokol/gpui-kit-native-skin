@@ -19,6 +19,7 @@ the system's own widgets.
 | `Link` | [reference/link.md](reference/link.md) |
 | `MenuButton` | [reference/menu-button.md](reference/menu-button.md), [its menu](reference/menu.md) |
 | `NumberInput` | [reference/number-input.md](reference/number-input.md) |
+| `Popover` | [reference/popover.md](reference/popover.md) |
 | `Progress` | [reference/progress.md](reference/progress.md) |
 | `Radio`, `RadioGroup` | [reference/radio.md](reference/radio.md) |
 | `Select` | [reference/select.md](reference/select.md) |
@@ -212,6 +213,19 @@ actions!(app, [NewWindow]);
 cx.set_menus([Menu::new("File").items([MenuItem::action("New Window", NewWindow)])]);
 // In the title bar:
 AppMenuBar::new("app-menu");
+```
+
+A `Popover` shows your own content beside the `Button` or `Toggle` that opens it. It
+opens below in the skins of macOS and GNOME and above in Windows', or on the other side
+when there is no room; `anchor` picks the side and `arrow(false)` takes the arrow off.
+
+```rust
+use gpui::{ParentElement as _, div};
+use gpui_kit_native_skin::{Button, Popover};
+
+Popover::new("details")
+    .trigger(Button::new("details-button").label("Details"))
+    .child(div().child("Edited today."));
 ```
 
 A field for several lines takes a `TextareaState`. It wraps the lines at the words, is as

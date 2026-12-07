@@ -2,7 +2,10 @@
 
 use gpui::component::ActiveTheme as _;
 use gpui::prelude::*;
-use gpui::{App, Div, Hsla, Stateful, StyleRefinement, div, px};
+use gpui::{
+    App, Background, Bounds, Div, Hsla, PathBuilder, Pixels, Point, Stateful, StyleRefinement,
+    Window, div, point, px,
+};
 
 use crate::look::{FocusArea, FocusRing, Look, Metrics, Paint, Palette, Side};
 
@@ -106,4 +109,102 @@ pub(crate) fn ring_around(ring: FocusRing, area: FocusArea) -> Div {
         .left(px(reach - area.x))
         .right(px(reach - area.x))
         .children(focus_rings(area.radius, 0., ring))
+}
+
+/// A side of a panel that an arrow stands on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Edge {
+    Top,
+    Bottom,
+    Left,
+    Right,
+}
+
+/// A piece of an arrow's outline. A place in it is `(along, out)`: from -0.5 to 0.5 of
+/// the width across the arrow, and from 0 at its base to 1 at its tip.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) enum Piece {
+    Line(f32, f32),
+    /// A curve to `to`, by two control points.
+    Curve {
+        to: (f32, f32),
+        from: (f32, f32),
+        into: (f32, f32),
+    },
+}
+
+/// The outline of a straight arrow, from one end of its base to the other.
+pub(crate) const POINTED: &[Piece] = &[Piece::Line(0., 1.), Piece::Line(0.5, 0.)];
+
+/// An arrow of a panel toward what it opened from.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct Arrow {
+    pub(crate) width: f32,
+    pub(crate) height: f32,
+    /// From `(-0.5, 0)` on.
+    pub(crate) outline: &'static [Piece],
+    /// The lines along the panel's edge, which go on along the arrow's two sides.
+    pub(crate) lines: [Option<Rim>; 3],
+}
+
+/// A line along an edge.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct Rim {
+    pub(crate) color: Hsla,
+    pub(crate) width: f32,
+    /// How far outside the edge its middle is, negative for inside.
+    pub(crate) out: f32,
+}
+
+/// Paints `arrow` past the side `edge` of `panel`, its middle at `at` along that side.
+pub(crate) fn paint_arrow(
+    window: &mut Window,
+    panel: Bounds<Pixels>,
+    edge: Edge,
+    at: Pixels,
+    arrow: Arrow,
+    fill: impl Into<Background>,
+) {
+    let place = |(along, out): (f32, f32)| -> Point<Pixels> {
+        let along = at + px(along * arrow.width);
+        let out = px(out * arrow.height);
+        match edge {
+            Edge::Top => point(along, panel.top() - out),
+            Edge::Bottom => point(along, panel.bottom() + out),
+            Edge::Left => point(panel.left() - out, along),
+            Edge::Right => point(panel.right() + out, along),
+        }
+    };
+    // The outline, moved `shift` of the arrow's height outward.
+    let trace = |path: &mut PathBuilder, shift: f32| {
+        let at = |(along, out): (f32, f32)| place((along, out + shift));
+        for piece in arrow.outline {
+            match *piece {
+                Piece::Line(along, out) => path.line_to(at((along, out))),
+                Piece::Curve { to, from, into } => {
+                    path.cubic_bezier_to(at(to), at(from), at(into));
+                }
+            }
+        }
+    };
+    // The fill reaches a pixel into the panel, over its border.
+    let inside = -1. / arrow.height;
+    let mut path = PathBuilder::fill();
+    path.move_to(place((-0.5, inside)));
+    path.line_to(place((-0.5, 0.)));
+    trace(&mut path, 0.);
+    path.line_to(place((0.5, inside)));
+    path.close();
+    if let Ok(path) = path.build() {
+        window.paint_path(path, fill);
+    }
+    for rim in arrow.lines.into_iter().flatten() {
+        let shift = rim.out / arrow.height;
+        let mut path = PathBuilder::stroke(px(rim.width));
+        path.move_to(place((-0.5, shift)));
+        trace(&mut path, shift);
+        if let Ok(path) = path.build() {
+            window.paint_path(path, rim.color);
+        }
+    }
 }

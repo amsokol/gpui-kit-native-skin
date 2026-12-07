@@ -31,9 +31,9 @@ use gpui::*;
 use gpui_kit_native_skin::{
     AlertDialog, AppMenuBar, Breadcrumb, BreadcrumbItem, Button, Checkbox, Collapsible, Combobox,
     ComboboxMatching, ContextMenu, Dialog, DialogAction, DialogClose, Input, Link, MenuButton,
-    NumberInput, PopupMenu, PopupMenuItem, Progress, Radio, RadioGroup, Select, Sidebar, Skin,
-    Slider, Spinner, Switch, Tab, Tabs, Textarea, Toggle, ToggleGroup, Tooltip, TooltipExt as _,
-    set_skin, skin,
+    NumberInput, Popover, PopupMenu, PopupMenuItem, Progress, Radio, RadioGroup, Select, Sidebar,
+    Skin, Slider, Spinner, Switch, Tab, Tabs, Textarea, Toggle, ToggleGroup, Tooltip,
+    TooltipExt as _, set_skin, skin,
 };
 use gpui_rsx::{rsx, rsx_listener};
 
@@ -71,7 +71,7 @@ actions!(
 /// The ways the View menu of the Menu page sorts by.
 const SORTS: [&str; 3] = ["Name", "Date", "Size"];
 
-const PAGES: [(Page, &str); 22] = [
+const PAGES: [(Page, &str); 23] = [
     (Page::Breadcrumb, "Breadcrumb"),
     (Page::Button, "Button"),
     (Page::Checkbox, "Checkbox"),
@@ -82,6 +82,7 @@ const PAGES: [(Page, &str); 22] = [
     (Page::Link, "Link"),
     (Page::Menu, "Menu"),
     (Page::NumberInput, "NumberInput"),
+    (Page::Popover, "Popover"),
     (Page::Progress, "Progress"),
     (Page::Radio, "Radio"),
     (Page::Select, "Select"),
@@ -280,6 +281,7 @@ enum Page {
     Link,
     Menu,
     NumberInput,
+    Popover,
     Progress,
     Radio,
     Select,
@@ -665,6 +667,80 @@ fn switches(wifi: bool, quiet: bool, cx: &mut Context<Gallery>) -> Div {
                 })} />
             <Switch("disabled-on") label="Disabled" checked={true} disabled={true} />
             <Switch("disabled-off") label="Disabled" disabled={true} />
+        </div>
+    }
+}
+
+/// One with controls, opened by a button, one with text, opened by a toggle, one on each
+/// side, one without an arrow and a disabled one.
+fn popovers(wifi: bool, fruit: Fruit, cx: &mut Context<Gallery>) -> Div {
+    let gallery = cx.entity();
+    let share = Popover::new("share")
+        .trigger(Button::new("share-button").label("Share"))
+        .content(move |_, _, cx| {
+            let popover = cx.entity();
+            let (network, chosen) = (gallery.clone(), gallery);
+            div()
+                .flex()
+                .flex_col()
+                .items_start()
+                .gap_3()
+                .child(
+                    Switch::new("share-wifi")
+                        .label("Over Wi-Fi only")
+                        .checked(wifi)
+                        .on_change(move |checked, _, cx| {
+                            network.update(cx, |view, cx| {
+                                view.wifi = *checked;
+                                cx.notify();
+                            });
+                        }),
+                )
+                .child(
+                    Select::new("share-fruit")
+                        .accessibility_label("Fruit")
+                        .options(FRUITS)
+                        .selected(fruit)
+                        .on_change(move |value, _, cx| {
+                            chosen.update(cx, |view, cx| {
+                                view.fruit = *value;
+                                cx.notify();
+                            });
+                        }),
+                )
+                .child(Button::new("share-done").primary().label("Done").on_click(
+                    move |_, window, cx| {
+                        popover.update(cx, |popover, cx| popover.dismiss(window, cx));
+                    },
+                ))
+        });
+    let text = |words: &'static str| div().child(words);
+    let side = |id: &'static str, button: &'static str, label: &'static str, anchor| {
+        Popover::new(id)
+            .anchor(anchor)
+            .trigger(Button::new(button).label(label))
+            .child(text("A popover on this side."))
+    };
+    rsx! {
+        <div class="flex flex-col items-start" gap_6>
+            <div class="flex flex-wrap items-center" gap_3>
+                {share}
+                {Popover::new("details")
+                    .trigger(Toggle::new("details-toggle").label("Details"))
+                    .child(text("Edited today at noon."))}
+                {Popover::new("plain")
+                    .arrow(false)
+                    .trigger(Button::new("plain-button").label("No arrow"))
+                    .child(text("Without an arrow."))}
+                {Popover::new("off")
+                    .trigger(Button::new("off-button").label("Disabled").disabled(true))}
+            </div>
+            <div class="flex flex-wrap items-center" gap_3>
+                {side("above", "above-button", "Above", Anchor::BottomCenter)}
+                {side("below", "below-button", "Below", Anchor::TopCenter)}
+                {side("left", "left-button", "Left", Anchor::RightCenter)}
+                {side("right", "right-button", "Right", Anchor::LeftCenter)}
+            </div>
         </div>
     }
 }
@@ -1247,6 +1323,7 @@ fn page(gallery: &Gallery, cx: &mut Context<Gallery>) -> Div {
         Page::Link => section("Link", links(gallery.followed, cx)),
         Page::Menu => section("Menu", menus(gallery.menus, cx)),
         Page::NumberInput => section("NumberInput", number_inputs(&gallery.fields)),
+        Page::Popover => section("Popover", popovers(gallery.wifi, gallery.fruit, cx)),
         Page::Progress => section("Progress", progress_bars(gallery.done, cx)),
         Page::Radio => section("Radio", radios(gallery.size, gallery.align, cx)),
         Page::Select => section("Select", selects(gallery.fruit, cx)),
