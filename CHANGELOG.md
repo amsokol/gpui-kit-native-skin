@@ -30,6 +30,10 @@ everything is under "Unreleased".
 
 ### Added
 
+- `Tabs` and `Tab`, a row of tabs over the panel of the selected one: segments on a group
+  box on macOS, WinUI's top `NavigationView` on Windows 11 and GNOME's inline view
+  switcher. The methods have the names of those of GPUI Kit's `TabBar`; `content` gives
+  the panel. The row is one stop for Tab, and the arrow keys move along it.
 - `Collapsible`, a section that opens under its header with motion: a disclosure triangle
   on macOS, WinUI's `Expander` on Windows 11 and GNOME's expander row. `open` and
   `content` are as in GPUI Kit's, which draws no header; here `title` gives it, and

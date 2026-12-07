@@ -8,83 +8,85 @@ use crate::look::{FocusRing, Paint, Palette, Side, argb, black, look, solid, whi
 
 /// The colors of a segment, on or off, in each state.
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub(super) struct States {
-    pub(super) rest: Paint,
-    pub(super) hover: Paint,
-    pub(super) pressed: Paint,
-    pub(super) disabled: Paint,
+pub(crate) struct States {
+    pub(crate) rest: Paint,
+    pub(crate) hover: Paint,
+    pub(crate) pressed: Paint,
+    pub(crate) disabled: Paint,
 }
 
 /// Windows fills a plate inside the segment under the pointer, not the whole segment.
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub(super) struct Plate {
+pub(crate) struct Plate {
     /// From the top, the bottom and the ends of the group.
-    pub(super) outer: f32,
+    pub(crate) outer: f32,
     /// From a neighbor.
-    pub(super) inner: f32,
+    pub(crate) inner: f32,
 }
 
 /// The short line Windows draws at the bottom of a segment that is on.
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub(super) struct Pill {
-    pub(super) width: f32,
-    pub(super) height: f32,
-    pub(super) rest: Hsla,
-    pub(super) hover: Hsla,
-    pub(super) pressed: Hsla,
+pub(crate) struct Pill {
+    pub(crate) width: f32,
+    pub(crate) height: f32,
+    /// From the bottom of the segment, inside its border.
+    pub(crate) bottom: f32,
+    pub(crate) rest: Hsla,
+    pub(crate) hover: Hsla,
+    pub(crate) pressed: Hsla,
 }
 
 /// The line between two segments that are off.
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub(super) struct Separator {
-    pub(super) color: Hsla,
-    pub(super) disabled: Hsla,
-    pub(super) height: f32,
+pub(crate) struct Separator {
+    pub(crate) color: Hsla,
+    pub(crate) disabled: Hsla,
+    pub(crate) height: f32,
 }
 
 /// Everything needed to draw one segmented group.
 #[derive(Debug, Clone, PartialEq)]
-pub(super) struct SegmentedLook {
-    pub(super) track: Hsla,
-    pub(super) track_disabled: Hsla,
+pub(crate) struct SegmentedLook {
+    pub(crate) track: Hsla,
+    pub(crate) track_disabled: Hsla,
     /// A line of 1 px around the track, under the segments.
-    pub(super) track_border: Option<Hsla>,
-    pub(super) radius: f32,
+    pub(crate) track_border: Option<Hsla>,
+    pub(crate) radius: f32,
     /// From the track's edge to its segments.
-    pub(super) padding: f32,
+    pub(crate) padding: f32,
     /// Between two segments.
-    pub(super) gap: f32,
+    pub(crate) gap: f32,
     /// Whether all segments are as wide as the widest.
-    pub(super) equal: bool,
+    pub(crate) equal: bool,
     /// The height of a segment.
-    pub(super) height: f32,
-    pub(super) segment_radius: f32,
-    pub(super) border: f32,
+    pub(crate) height: f32,
+    pub(crate) segment_radius: f32,
+    pub(crate) border: f32,
     /// The padding left and right of a segment with text.
-    pub(super) segment_padding: f32,
+    pub(crate) segment_padding: f32,
     /// The least width of a segment, which one with an icon alone has.
-    pub(super) min_width: f32,
+    pub(crate) min_width: f32,
     /// Between the icon and the label.
-    pub(super) content_gap: f32,
-    pub(super) text_size: f32,
-    pub(super) text_weight: FontWeight,
-    pub(super) icon_size: f32,
-    pub(super) off: States,
-    pub(super) on: States,
+    pub(crate) content_gap: f32,
+    pub(crate) text_size: f32,
+    pub(crate) text_weight: FontWeight,
+    pub(crate) icon_size: f32,
+    pub(crate) off: States,
+    pub(crate) on: States,
     /// The opacity of a whole disabled segment.
-    pub(super) disabled_opacity: f32,
+    pub(crate) disabled_opacity: f32,
     /// A second line over the border of a segment that is on.
-    pub(super) edge: Option<(Side, Hsla)>,
+    pub(crate) edge: Option<(Side, Hsla)>,
     /// The shadow of an enabled segment that is on.
-    pub(super) shadow: Vec<BoxShadow>,
-    pub(super) plate: Option<Plate>,
-    pub(super) pill: Option<Pill>,
-    pub(super) separator: Option<Separator>,
-    pub(super) focus: FocusRing,
+    pub(crate) shadow: Vec<BoxShadow>,
+    pub(crate) plate: Option<Plate>,
+    pub(crate) pill: Option<Pill>,
+    pub(crate) separator: Option<Separator>,
+    pub(crate) focus: FocusRing,
 }
 
 /// The look of a segmented group of `skin`.
-pub(super) fn segmented_look(skin: Skin, palette: Palette) -> SegmentedLook {
+pub(crate) fn segmented_look(skin: Skin, palette: Palette) -> SegmentedLook {
     match skin {
         #[cfg(feature = "macos")]
         Skin::Mac => mac(palette),
@@ -96,7 +98,7 @@ pub(super) fn segmented_look(skin: Skin, palette: Palette) -> SegmentedLook {
 }
 
 /// Between the buttons of a group that is not segmented.
-pub(super) fn button_gap(skin: Skin) -> f32 {
+pub(crate) fn button_gap(skin: Skin) -> f32 {
     match skin {
         #[cfg(feature = "macos")]
         Skin::Mac => 8.,
@@ -259,6 +261,7 @@ fn windows(palette: Palette) -> SegmentedLook {
         pill: Some(Pill {
             width: 16.,
             height: 3.,
+            bottom: 0.,
             rest: accent.rest.background,
             hover: accent.hover.background,
             pressed: accent.pressed.background,

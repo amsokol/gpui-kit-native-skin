@@ -63,6 +63,8 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
         (80., 76., 52.),
         // Three sections, the first open.
         (259., 249., 132.),
+        // Tabs over two check boxes, and tabs alone.
+        (152., 192., 136.),
     ];
     for ((page, row), (adwaita, windows, mac)) in [
         (Page::Button, "row-Button"),
@@ -82,6 +84,7 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
         (Page::ToggleGroup, "row-ToggleGroup"),
         (Page::Link, "row-Link"),
         (Page::Collapsible, "row-Collapsible"),
+        (Page::Tabs, "row-Tabs"),
     ]
     .into_iter()
     .zip(controls)

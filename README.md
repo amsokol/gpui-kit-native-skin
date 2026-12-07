@@ -21,6 +21,7 @@ the system's own widgets.
 | `Slider` | [reference/slider.md](reference/slider.md) |
 | `Spinner` | [reference/spinner.md](reference/spinner.md) |
 | `Switch` | [reference/switch.md](reference/switch.md) |
+| `Tabs`, `Tab` | [reference/tabs.md](reference/tabs.md) |
 | `Textarea` | [reference/textarea.md](reference/textarea.md), [its scrollbar](reference/scrollbar.md), [its menu](reference/menu.md) |
 | `Toggle` | [reference/toggle.md](reference/toggle.md) |
 | `ToggleGroup` | [reference/toggle-group.md](reference/toggle-group.md) |
@@ -236,6 +237,20 @@ Collapsible::new("advanced")
     .open(true)
     .content("Settings that few need.")
     .on_change(|open, _, _| {});
+```
+
+Tabs show one of several views. The application holds which one is selected, takes the
+new one from `on_click`, and gives the content of that one alone:
+
+```rust
+use gpui_kit_native_skin::{Tab, Tabs};
+
+Tabs::new("settings")
+    .child(Tab::new().label("General"))
+    .child(Tab::new().label("Accounts"))
+    .selected_index(0)
+    .content("What the General tab shows.")
+    .on_click(|index, _, _| {});
 ```
 
 A link shows its children. A click opens `href` in the system's browser, and then calls

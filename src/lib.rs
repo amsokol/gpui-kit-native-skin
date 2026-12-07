@@ -15,7 +15,7 @@
 //! The controls are drawn, not the system's own widgets: [`Breadcrumb`], [`Button`],
 //! [`Checkbox`], [`Input`], [`NumberInput`], [`Progress`], [`Radio`] in a
 //! [`RadioGroup`], [`Select`], [`Sidebar`], [`Slider`], [`Spinner`], [`Switch`],
-//! [`Textarea`], [`Toggle`], [`ToggleGroup`] and [`Tooltip`].
+//! [`Tabs`], [`Textarea`], [`Toggle`], [`ToggleGroup`] and [`Tooltip`].
 
 // A skin left out leaves behind the helpers, values, imports and parameters that it alone
 // used. The build with every skin, the default one, still reports them.
@@ -68,6 +68,7 @@ mod skin;
 mod slider;
 mod spinner;
 mod switch;
+mod tabs;
 mod textarea;
 mod toggle;
 mod toggle_group;
@@ -88,6 +89,7 @@ pub use skin::{Skin, set_adwaita_text_size, set_skin, skin};
 pub use slider::Slider;
 pub use spinner::Spinner;
 pub use switch::Switch;
+pub use tabs::{Tab, Tabs};
 pub use textarea::Textarea;
 pub use toggle::Toggle;
 pub use toggle_group::ToggleGroup;

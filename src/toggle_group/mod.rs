@@ -2,7 +2,7 @@
 //! control. [`gpui::base::ToggleGroup`] names the group and [`gpui::base::Toggle`]
 //! behaves; this module draws them and works out the new values.
 
-mod look;
+pub(crate) mod look;
 #[cfg(test)]
 mod tests;
 
@@ -214,7 +214,7 @@ impl RenderOnce for ToggleGroup {
 }
 
 /// The space between two segments, with the line of the skin unless one of the two is on.
-fn separator(
+pub(crate) fn separator(
     look: &SegmentedLook,
     separator: Option<Separator>,
     hidden: bool,
@@ -243,14 +243,15 @@ fn separator(
         .children(line)
 }
 
-/// Gives `segment` the shape, colors and text of a segment in the state `paint`.
-fn face(
-    segment: BaseToggle,
+/// Gives `segment`, a toggle or a tab, the shape, colors and text of a segment in the
+/// state `paint`.
+pub(crate) fn face<E: InteractiveElement + Styled + FluentBuilder>(
+    segment: E,
     look: &SegmentedLook,
     paint: Paint,
     icon_only: bool,
     disabled: bool,
-) -> BaseToggle {
+) -> E {
     segment
         .group(GROUP)
         .relative()
@@ -274,7 +275,11 @@ fn face(
 
 /// The colors of an enabled segment under the pointer and pressed. Where a plate shows
 /// them, the segment changes its text color alone.
-fn under_the_pointer(segment: BaseToggle, states: States, plated: bool) -> BaseToggle {
+pub(crate) fn under_the_pointer<E: StatefulInteractiveElement>(
+    segment: E,
+    states: States,
+    plated: bool,
+) -> E {
     let style = move |style: StyleRefinement, paint: Paint| {
         let style = style.text_color(paint.foreground);
         if plated {
@@ -309,7 +314,7 @@ fn plate(look: &SegmentedLook, states: States, first: bool, last: bool) -> Optio
 }
 
 /// The line at the bottom of a segment that is on.
-fn pill_line(pill: Pill, disabled: bool) -> Div {
+pub(crate) fn pill_line(pill: Pill, disabled: bool) -> Div {
     let line = div()
         .id("pill")
         .w(px(pill.width))
@@ -324,7 +329,7 @@ fn pill_line(pill: Pill, disabled: bool) -> Div {
     };
     div()
         .absolute()
-        .bottom_0()
+        .bottom(px(pill.bottom))
         .left_0()
         .right_0()
         .flex()

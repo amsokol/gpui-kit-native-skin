@@ -30,7 +30,7 @@ use gpui::prelude::*;
 use gpui::*;
 use gpui_kit_native_skin::{
     Breadcrumb, BreadcrumbItem, Button, Checkbox, Collapsible, Input, Link, NumberInput, Progress,
-    Radio, RadioGroup, Select, Sidebar, Skin, Slider, Spinner, Switch, Textarea, Toggle,
+    Radio, RadioGroup, Select, Sidebar, Skin, Slider, Spinner, Switch, Tab, Tabs, Textarea, Toggle,
     ToggleGroup, Tooltip, TooltipExt as _, set_skin, skin,
 };
 use gpui_rsx::{rsx, rsx_listener};
@@ -48,7 +48,7 @@ const SIDEBAR_WIDTH: f32 = 200.;
 /// The path of the Breadcrumb page, from its root.
 const FOLDERS: [&str; 3] = ["Home", "Documents", "Reports"];
 
-const PAGES: [(Page, &str); 18] = [
+const PAGES: [(Page, &str); 19] = [
     (Page::Breadcrumb, "Breadcrumb"),
     (Page::Button, "Button"),
     (Page::Checkbox, "Checkbox"),
@@ -63,6 +63,7 @@ const PAGES: [(Page, &str); 18] = [
     (Page::Slider, "Slider"),
     (Page::Spinner, "Spinner"),
     (Page::Switch, "Switch"),
+    (Page::Tabs, "Tabs"),
     (Page::Textarea, "Textarea"),
     (Page::Toggle, "Toggle"),
     (Page::ToggleGroup, "ToggleGroup"),
@@ -177,6 +178,7 @@ enum Page {
     Slider,
     Spinner,
     Switch,
+    Tabs,
     Textarea,
     Toggle,
     ToggleGroup,
@@ -200,6 +202,8 @@ struct Gallery {
     groups: Groups,
     /// Which sections of the Collapsible page are open.
     sections: [bool; 2],
+    /// The selected tab of each of the two rows of the Tabs page.
+    tabs: [usize; 2],
     /// What is checked on the Checkbox page.
     checks: Checks,
     /// What the groups of the Radio page have chosen, the one in a column and in a row.
@@ -237,6 +241,7 @@ impl Gallery {
                 days: [true, false, true],
             },
             sections: [true, false],
+            tabs: [0, 0],
             checks: Checks {
                 terms: false,
                 mail: true,
@@ -529,6 +534,76 @@ fn collapsibles(sections: [bool; 2], checks: Checks, cx: &mut Context<Gallery>) 
                 .on_change(keep(1))
                 .content(Label::new("The content is the application's own."))}
             {Collapsible::new("locked").title("Disabled").disabled(true)}
+        </div>
+    }
+}
+
+/// Tabs over a panel, the last disabled, and tabs with icons over nothing.
+fn tabs(selected: [usize; 2], checks: Checks, cx: &mut Context<Gallery>) -> Div {
+    let [settings, theme] = selected;
+    let view = cx.entity();
+    // Keeps the tab selected in the row at `index`.
+    let keep = |index: usize| {
+        let view = view.clone();
+        move |tab: &usize, _: &mut Window, cx: &mut App| {
+            let tab = *tab;
+            view.update(cx, |view, cx| {
+                if let Some(selected) = view.tabs.get_mut(index) {
+                    *selected = tab;
+                    cx.notify();
+                }
+            });
+        }
+    };
+    // The content has no spacing of its own: the application gives it.
+    let shown = if settings == 0 {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .child(
+                Checkbox::new("tab-mail")
+                    .label("Mail")
+                    .checked(checks.mail)
+                    .on_change(cx.listener(|view, checked: &bool, _, cx| {
+                        view.checks.mail = *checked;
+                        cx.notify();
+                    })),
+            )
+            .child(
+                Checkbox::new("tab-calendar")
+                    .label("Calendar")
+                    .checked(checks.calendar)
+                    .on_change(cx.listener(|view, checked: &bool, _, cx| {
+                        view.checks.calendar = *checked;
+                        cx.notify();
+                    })),
+            )
+    } else {
+        gpui::div().child(Label::new("The content is the application's own."))
+    };
+    rsx! {
+        <div class="flex flex-col" w_96 gap_6>
+            {Tabs::new("settings")
+                .accessibility_label("Settings")
+                .child(Tab::new().label("General"))
+                .child(Tab::new().label("Accounts"))
+                .child(Tab::new().label("Disabled").disabled(true))
+                .selected_index(settings)
+                .on_click(keep(0))
+                .content(shown)}
+            {Tabs::new("theme")
+                .accessibility_label("Theme")
+                .child(Tab::new().icon(IconName::Sun).label("Light"))
+                .child(Tab::new().icon(IconName::Moon).label("Dark"))
+                .child(
+                    Tab::new()
+                        .icon(IconName::Settings)
+                        .accessibility_label("Custom")
+                        .tooltip("Custom"),
+                )
+                .selected_index(theme)
+                .on_click(keep(1))}
         </div>
     }
 }
@@ -830,6 +905,7 @@ fn page(gallery: &Gallery, cx: &mut Context<Gallery>) -> Div {
         Page::Slider => section("Slider", sliders(gallery.volume, gallery.brightness, cx)),
         Page::Spinner => section("Spinner", spinners()),
         Page::Switch => section("Switch", switches(gallery.wifi, gallery.quiet, cx)),
+        Page::Tabs => section("Tabs", tabs(gallery.tabs, gallery.checks, cx)),
         Page::Textarea => section("Textarea", textareas(&gallery.fields)),
         Page::Toggle => section("Toggle", toggles(gallery.toggles, cx)),
         Page::ToggleGroup => section("ToggleGroup", toggle_groups(gallery.groups, cx)),
