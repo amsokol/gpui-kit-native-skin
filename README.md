@@ -20,6 +20,7 @@ the system's own widgets.
 | `Spinner` | [reference/spinner.md](reference/spinner.md) |
 | `Switch` | [reference/switch.md](reference/switch.md) |
 | `Textarea` | [reference/textarea.md](reference/textarea.md), [its scrollbar](reference/scrollbar.md), [its menu](reference/menu.md) |
+| `Toggle` | [reference/toggle.md](reference/toggle.md) |
 | `Tooltip` | [reference/tooltip.md](reference/tooltip.md) |
 
 Only Linux x86_64 has been looked at by hand. CI, which compiles and tests the library
@@ -219,6 +220,17 @@ use gpui_kit_native_skin::Spinner;
 
 Spinner::new("search").accessibility_label("Searching");
 Spinner::new("sync").accessibility_label("Syncing").size(gpui::px(16.));
+```
+
+A toggle is a button that stays pressed. It takes its value and gives back the new one:
+
+```rust
+use gpui_kit_native_skin::Toggle;
+
+Toggle::new("bold")
+    .label("Bold")
+    .checked(true)
+    .on_click(|checked, _, _| {});
 ```
 
 A switch takes its value, and gives back the new one:

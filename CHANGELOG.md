@@ -30,6 +30,9 @@ everything is under "Unreleased".
 
 ### Added
 
+- `Toggle`, a button that stays pressed, with `Button`'s shape: while on, tinted with the
+  accent on macOS, filled with it on Windows 11, and darker on GNOME. As GPUI Kit's, it
+  takes `checked` and gives `on_click` the new value.
 - `NumberInput`, a field for a number: a stepper beside it on macOS, spin buttons in it on
   Windows 11 and GNOME, and none if asked. As GPUI Kit's, it takes an `InputState` with the
   step and range; the buttons and Up and Down step the value.

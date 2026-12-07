@@ -8,7 +8,7 @@ use std::rc::Rc;
 use gpui::base::Button as BaseButton;
 use gpui::component::{Icon, IconName, Sizable as _};
 use gpui::prelude::*;
-use gpui::{App, ClickEvent, ElementId, SharedString, StyleRefinement, Window, px};
+use gpui::{App, ClickEvent, ElementId, FocusHandle, SharedString, StyleRefinement, Window, px};
 
 use crate::Skin;
 use crate::draw::{GROUP, edge_line, focus_rings, palette, surface};
@@ -17,6 +17,100 @@ use crate::skin::text_size;
 use crate::tooltip::{Tooltip, TooltipExt as _};
 
 type ClickHandler = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
+
+/// Whether to ring a control that is drawn as a button. Like the systems, only for those
+/// who move with the keyboard.
+pub(crate) fn ring_shown(focus: &FocusHandle, disabled: bool, window: &Window) -> bool {
+    !disabled && focus.is_focused(window) && window.last_input_was_keyboard()
+}
+
+/// What a button shows, and a toggle, which the systems draw as a button.
+pub(crate) struct Face {
+    pub(crate) look: Look,
+    pub(crate) skin: Skin,
+    pub(crate) disabled: bool,
+    pub(crate) ring: bool,
+    pub(crate) icon: Option<IconName>,
+    pub(crate) label: Option<SharedString>,
+    pub(crate) tooltip: Option<SharedString>,
+}
+
+impl Face {
+    /// Draws `element`, an unstyled control of `gpui::base`, with `style` over the look.
+    pub(crate) fn draw<E>(self, element: E, style: &StyleRefinement) -> E
+    where
+        E: StatefulInteractiveElement + ParentElement + Styled + FluentBuilder,
+    {
+        let Self {
+            look,
+            skin,
+            disabled,
+            ring,
+            icon,
+            label,
+            tooltip,
+        } = self;
+        let metrics = look.metrics;
+        let paint = if disabled { look.disabled } else { look.rest };
+        let icon_only = icon.is_some() && label.is_none();
+        let padding = if icon.is_some() {
+            metrics.padding_with_icon
+        } else {
+            metrics.padding
+        };
+
+        let mut element = element
+            .group(GROUP)
+            .relative()
+            .flex_shrink_0()
+            .cursor_default()
+            .whitespace_nowrap()
+            .h(px(metrics.height))
+            .map(|this| {
+                if icon_only {
+                    this.w(px(metrics.height))
+                } else {
+                    this.px(px(padding))
+                }
+            })
+            .gap(px(metrics.gap))
+            .map(|this| surface(this, &look, paint, disabled));
+        // The base button drops these while disabled, but its toggle keeps them.
+        if !disabled {
+            element = element
+                .hover(|style| {
+                    style
+                        .bg(look.hover.background)
+                        .text_color(look.hover.foreground)
+                        .border_color(look.hover.border)
+                })
+                .active(|style| {
+                    style
+                        .bg(look.pressed.background)
+                        .text_color(look.pressed.foreground)
+                        .border_color(look.pressed.border)
+                });
+        }
+        if let Some(text) = tooltip {
+            element = element.native_tooltip(Tooltip::new(text).skin(skin));
+        }
+        element.style().refine(style);
+
+        element
+            .children(icon.map(|icon| Icon::new(icon).with_size(px(metrics.icon_size))))
+            .children(label)
+            .children(
+                look.edge
+                    .filter(|_| !disabled)
+                    .map(|(side, color)| edge_line(metrics, side, color)),
+            )
+            .children(
+                ring.then(|| focus_rings(metrics.radius, metrics.border, look.focus))
+                    .into_iter()
+                    .flatten(),
+            )
+    }
+}
 
 /// A push button that looks like the system's. The builder methods have the names of
 /// those of GPUI Kit's button, so it is written the same way, in `rsx!` too.
@@ -136,81 +230,31 @@ impl RenderOnce for Button {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let skin = self.effective_skin(cx);
         let look = self.look(cx);
-        let metrics = look.metrics;
         let disabled = self.disabled;
         let focus_handle = window
             .use_keyed_state(self.id.clone(), cx, |_, cx| cx.focus_handle())
             .read(cx)
             .clone();
-        // Like the systems, show the ring only to those who move with the keyboard.
-        let ring = !disabled && focus_handle.is_focused(window) && window.last_input_was_keyboard();
-
-        let paint = if disabled { look.disabled } else { look.rest };
-        let icon_only = self.icon.is_some() && self.label.is_none();
-        let padding = if self.icon.is_some() {
-            metrics.padding_with_icon
-        } else {
-            metrics.padding
-        };
         let name = self.accessibility_label.or_else(|| self.label.clone());
 
         let mut button = BaseButton::new(self.id)
             .track_focus(&focus_handle)
-            .disabled(disabled)
-            .group(GROUP)
-            .relative()
-            .flex_shrink_0()
-            .cursor_default()
-            .whitespace_nowrap()
-            .h(px(metrics.height))
-            .map(|this| {
-                if icon_only {
-                    this.w(px(metrics.height))
-                } else {
-                    this.px(px(padding))
-                }
-            })
-            .gap(px(metrics.gap))
-            .map(|this| surface(this, &look, paint, disabled))
-            .hover(|style| {
-                style
-                    .bg(look.hover.background)
-                    .text_color(look.hover.foreground)
-                    .border_color(look.hover.border)
-            })
-            .active(|style| {
-                style
-                    .bg(look.pressed.background)
-                    .text_color(look.pressed.foreground)
-                    .border_color(look.pressed.border)
-            });
-
+            .disabled(disabled);
         if let Some(name) = name {
             button = button.accessibility_label(name);
         }
         if let Some(handler) = self.on_click {
             button = button.on_click(move |event, window, cx| handler(event, window, cx));
         }
-        if let Some(text) = self.tooltip {
-            button = button.native_tooltip(Tooltip::new(text).skin(skin));
-        }
-        button.style().refine(&self.style);
-
-        button
-            .children(
-                self.icon
-                    .map(|icon| Icon::new(icon).with_size(px(metrics.icon_size))),
-            )
-            .children(self.label)
-            .children(
-                look.edge
-                    .filter(|_| !disabled)
-                    .map(|(side, color)| edge_line(metrics, side, color)),
-            )
-            .children(
-                ring.then(|| focus_rings(metrics.radius, metrics.border, look.focus))
-                    .into_iter()
-                    .flatten(),
-            )
+        let face = Face {
+            look,
+            skin,
+            disabled,
+            ring: ring_shown(&focus_handle, disabled, window),
+            icon: self.icon,
+            label: self.label,
+            tooltip: self.tooltip,
+        };
+        face.draw(button, &self.style)
     }
 }

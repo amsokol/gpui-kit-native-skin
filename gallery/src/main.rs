@@ -30,8 +30,8 @@ use gpui::prelude::*;
 use gpui::*;
 use gpui_kit_native_skin::{
     Breadcrumb, BreadcrumbItem, Button, Checkbox, Input, NumberInput, Progress, Radio, RadioGroup,
-    Select, Sidebar, Skin, Slider, Spinner, Switch, Textarea, Tooltip, TooltipExt as _, set_skin,
-    skin,
+    Select, Sidebar, Skin, Slider, Spinner, Switch, Textarea, Toggle, Tooltip, TooltipExt as _,
+    set_skin, skin,
 };
 use gpui_rsx::{rsx, rsx_listener};
 
@@ -48,7 +48,7 @@ const SIDEBAR_WIDTH: f32 = 200.;
 /// The path of the Breadcrumb page, from its root.
 const FOLDERS: [&str; 3] = ["Home", "Documents", "Reports"];
 
-const PAGES: [(Page, &str); 14] = [
+const PAGES: [(Page, &str); 15] = [
     (Page::Breadcrumb, "Breadcrumb"),
     (Page::Button, "Button"),
     (Page::Checkbox, "Checkbox"),
@@ -62,6 +62,7 @@ const PAGES: [(Page, &str); 14] = [
     (Page::Spinner, "Spinner"),
     (Page::Switch, "Switch"),
     (Page::Textarea, "Textarea"),
+    (Page::Toggle, "Toggle"),
     (Page::Tooltip, "Tooltip"),
 ];
 
@@ -77,6 +78,14 @@ enum Fruit {
     Apple,
     Banana,
     Cherry,
+}
+
+/// What the toggles of the Toggle page hold.
+#[derive(Debug, Clone, Copy)]
+struct Toggles {
+    bold: bool,
+    italic: bool,
+    starred: bool,
 }
 
 /// The values of the check boxes.
@@ -156,6 +165,7 @@ enum Page {
     Spinner,
     Switch,
     Textarea,
+    Toggle,
     Tooltip,
 }
 
@@ -168,6 +178,8 @@ struct Gallery {
     /// Whether the switches of the Switch page are on.
     wifi: bool,
     quiet: bool,
+    /// What is on, on the Toggle page.
+    toggles: Toggles,
     /// What is checked on the Checkbox page.
     checks: Checks,
     /// What the groups of the Radio page have chosen, the one in a column and in a row.
@@ -193,6 +205,11 @@ impl Gallery {
             sample: Fruit::Apple,
             wifi: true,
             quiet: false,
+            toggles: Toggles {
+                bold: true,
+                italic: false,
+                starred: false,
+            },
             checks: Checks {
                 terms: false,
                 mail: true,
@@ -434,6 +451,34 @@ fn switches(wifi: bool, quiet: bool, cx: &mut Context<Gallery>) -> Div {
     }
 }
 
+/// Two with text, one with an icon alone, and the disabled ones, on and off.
+fn toggles(on: Toggles, cx: &mut Context<Gallery>) -> Div {
+    let Toggles {
+        bold,
+        italic,
+        starred,
+    } = on;
+    rsx! {
+        <div class="flex flex-wrap items-center" gap_3>
+            <Toggle("bold") label="Bold" checked={bold}
+                onClick={rsx_listener!(cx, notify, |view, checked: &bool, _, _| {
+                    view.toggles.bold = *checked;
+                })} />
+            <Toggle("italic") label="Italic" checked={italic}
+                onClick={rsx_listener!(cx, notify, |view, checked: &bool, _, _| {
+                    view.toggles.italic = *checked;
+                })} />
+            <Toggle("starred") icon={IconName::Star} accessibility_label="Starred"
+                tooltip="Starred" checked={starred}
+                onClick={rsx_listener!(cx, notify, |view, checked: &bool, _, _| {
+                    view.toggles.starred = *checked;
+                })} />
+            <Toggle("disabled-on") label="Disabled" checked={true} disabled={true} />
+            <Toggle("disabled-off") label="Disabled" disabled={true} />
+        </div>
+    }
+}
+
 fn checkboxes(checks: Checks, cx: &mut Context<Gallery>) -> Div {
     let Checks {
         terms,
@@ -601,6 +646,7 @@ fn page(gallery: &Gallery, cx: &mut Context<Gallery>) -> Div {
         Page::Spinner => section("Spinner", spinners()),
         Page::Switch => section("Switch", switches(gallery.wifi, gallery.quiet, cx)),
         Page::Textarea => section("Textarea", textareas(&gallery.fields)),
+        Page::Toggle => section("Toggle", toggles(gallery.toggles, cx)),
         Page::Tooltip => section("Tooltip", tooltips(cx)),
     };
     rsx! {

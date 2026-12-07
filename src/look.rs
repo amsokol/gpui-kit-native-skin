@@ -1,6 +1,6 @@
 //! What a button looks like in each skin, and the closed face of a select, which each
-//! system draws as a button. The values and where they come from are in
-//! `reference/button.md`: change them together.
+//! system draws as a button, as it does a toggle. The values and where they come from
+//! are in `reference/button.md` and `reference/toggle.md`: change them together.
 
 use gpui::{FontWeight, Hsla, rgb, rgba, transparent_black};
 
@@ -109,6 +109,20 @@ pub(crate) fn look(skin: Skin, primary: bool, palette: Palette) -> Look {
     }
 }
 
+/// The look of a toggle of `skin`, `on` or not: a button's shape in colors of its own.
+pub(crate) fn toggle_look(skin: Skin, on: bool, palette: Palette) -> Look {
+    match skin {
+        #[cfg(feature = "macos")]
+        Skin::Mac => mac_toggle(on, palette),
+        // WinUI's `ToggleButton` has the colors of a button, and of an accent one while
+        // it is on.
+        #[cfg(feature = "windows")]
+        Skin::Windows => windows(on, palette),
+        #[cfg(feature = "adwaita")]
+        Skin::Adwaita => adwaita_toggle(on, palette),
+    }
+}
+
 /// An opaque color, `0xRRGGBB`.
 pub(crate) fn solid(value: u32) -> Hsla {
     rgb(value).into()
@@ -192,6 +206,40 @@ fn mac(primary: bool, palette: Palette) -> Look {
             offset: 0.,
             inner: Some(accent.opacity(0.15)),
         },
+    }
+}
+
+/// The "Toggle" buttons of Apple's macOS 27 UI kit (`reference/toggle.md`): a push
+/// button's shape, tinted with the accent while on.
+#[cfg(feature = "macos")]
+fn mac_toggle(on: bool, palette: Palette) -> Look {
+    let Palette { dark, accent, .. } = palette;
+    let clear = transparent_black();
+    let filled = |background, foreground| paint(background, foreground, clear);
+    let (rest, pressed, disabled) = if on {
+        (
+            filled(accent.opacity(0.06), accent),
+            filled(accent.opacity(0.16), accent),
+            filled(accent.opacity(0.02), accent.opacity(0.4)),
+        )
+    } else {
+        let (fill, text, faded): (fn(f32) -> Hsla, _, _) = if dark {
+            (white, gpui::white(), white(0.25))
+        } else {
+            (black, black(0.85), black(0.25))
+        };
+        (
+            filled(fill(0.05), text),
+            filled(fill(0.13), text),
+            filled(fill(0.02), faded),
+        )
+    };
+    Look {
+        rest,
+        hover: rest,
+        pressed,
+        disabled,
+        ..mac(false, palette)
     }
 }
 
@@ -349,11 +397,30 @@ fn adwaita(primary: bool, palette: Palette) -> Look {
     }
 }
 
+/// The `:checked` button of libadwaita: darker than a standard one, which it is while
+/// off.
+#[cfg(feature = "adwaita")]
+fn adwaita_toggle(on: bool, palette: Palette) -> Look {
+    let off = adwaita(false, palette);
+    if !on {
+        return off;
+    }
+    let text = off.rest.foreground;
+    let filled = |share| paint(text.opacity(share), text, transparent_black());
+    Look {
+        rest: filled(0.3),
+        hover: filled(0.35),
+        pressed: filled(0.4),
+        disabled: filled(0.3),
+        ..off
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use gpui::{Hsla, rgb, rgba};
 
-    use super::{Palette, Side, argb, look};
+    use super::{Palette, Side, argb, black, look, toggle_look, white};
     use crate::Skin;
 
     const SKINS: [Skin; 3] = [Skin::Mac, Skin::Windows, Skin::Adwaita];
@@ -431,5 +498,68 @@ mod tests {
         assert_eq!(side(false, false), Some(Side::Bottom));
         assert_eq!(side(false, true), Some(Side::Top));
         assert_eq!(side(true, true), Some(Side::Bottom));
+    }
+
+    #[test]
+    fn a_toggle_that_is_on_looks_it() {
+        for skin in SKINS {
+            for dark in [false, true] {
+                let off = toggle_look(skin, false, palette(dark));
+                let on = toggle_look(skin, true, palette(dark));
+                assert_ne!(off.rest, on.rest, "{skin:?} {dark}");
+                assert_ne!(off.disabled, on.disabled, "{skin:?} {dark}");
+                assert_eq!(off.metrics, on.metrics, "{skin:?} {dark}");
+                for look in [off, on] {
+                    assert_ne!(look.rest, look.pressed, "{skin:?} {dark}");
+                    assert!(
+                        look.disabled_opacity < 1. || look.disabled != look.rest,
+                        "{skin:?} {dark}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_toggle_of_windows_is_its_button() {
+        for dark in [false, true] {
+            for on in [false, true] {
+                assert_eq!(
+                    toggle_look(Skin::Windows, on, palette(dark)),
+                    look(Skin::Windows, on, palette(dark))
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_toggle_of_gnome_is_darker_while_on() {
+        for dark in [false, true] {
+            let off = toggle_look(Skin::Adwaita, false, palette(dark));
+            assert_eq!(off, look(Skin::Adwaita, false, palette(dark)));
+            let on = toggle_look(Skin::Adwaita, true, palette(dark));
+            let text = on.rest.foreground;
+            assert_eq!(on.rest.background, text.opacity(0.3));
+            assert_eq!(on.hover.background, text.opacity(0.35));
+            assert_eq!(on.pressed.background, text.opacity(0.4));
+        }
+    }
+
+    #[test]
+    fn a_toggle_of_the_mac_is_tinted_with_the_accent_while_on() {
+        for dark in [false, true] {
+            let fill = if dark { white } else { black };
+            let off = toggle_look(Skin::Mac, false, palette(dark));
+            assert_eq!(off.rest.background, fill(0.05));
+            assert_eq!(off.pressed.background, fill(0.13));
+            assert_eq!(off.disabled.background, fill(0.02));
+
+            let accent = palette(dark).accent;
+            let on = toggle_look(Skin::Mac, true, palette(dark));
+            assert_eq!(on.rest.background, accent.opacity(0.06));
+            assert_eq!(on.rest.foreground, accent);
+            assert_eq!(on.pressed.background, accent.opacity(0.16));
+            assert_eq!(on.disabled.foreground, accent.opacity(0.4));
+        }
     }
 }
