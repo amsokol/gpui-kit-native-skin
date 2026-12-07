@@ -27,7 +27,7 @@ pub(crate) fn renderer(owner: EntityId, look: ScrollbarLook) -> EditorScrollbarR
 /// Every style of `look`, so that nothing of the theme's scrollbar shows through.
 ///
 /// Base counts the gaps at the thumb's two ends in its shortest length.
-fn styled(styles: ScrollbarStyles, look: ScrollbarLook) -> ScrollbarStyles {
+pub(crate) fn styled(styles: ScrollbarStyles, look: ScrollbarLook) -> ScrollbarStyles {
     let thumb = move |thumb: gpui::base::ScrollbarThumbStyle, state: ThumbLook| {
         thumb
             .bg(state.color)

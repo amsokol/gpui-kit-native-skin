@@ -69,6 +69,8 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
         (152., 192., 136.),
         // The buttons that open the dialogs.
         (34., 32., 24.),
+        // Three combo boxes and a select side by side.
+        (34., 32., 24.),
     ];
     for ((page, row), (adwaita, windows, mac)) in [
         (Page::Button, "row-Button"),
@@ -90,6 +92,7 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
         (Page::Collapsible, "row-Collapsible"),
         (Page::Tabs, "row-Tabs"),
         (Page::Dialog, "row-Dialog"),
+        (Page::Combobox, "row-Combobox"),
     ]
     .into_iter()
     .zip(controls)
@@ -141,7 +144,7 @@ fn a_click_in_the_sidebar_shows_that_controls_page(cx: &mut TestAppContext) {
     draw(cx);
     assert!(cx.debug_bounds("page-Button").is_some());
 
-    let select = cx.debug_bounds("native-skin-sidebar-item-10").unwrap();
+    let select = cx.debug_bounds("native-skin-sidebar-item-11").unwrap();
     cx.simulate_click(select.center(), Modifiers::default());
     draw(cx);
     gallery.read_with(cx, |gallery, _| assert_eq!(gallery.page, Page::Select));

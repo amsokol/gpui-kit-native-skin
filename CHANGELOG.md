@@ -30,6 +30,12 @@ everything is under "Unreleased".
 
 ### Added
 
+- `Combobox`, a field to type any text in with a list of values for it: macOS's combo box,
+  Windows' editable combo box, GNOME's entry linked to a button. The list narrows as text
+  is typed, or with `ComboboxMatching::Highlight` stays whole and highlights a match.
+- `Select::searchable`, a field on top of the list that finds the option. Such a list
+  opens below the select and scrolls. `set_select_labels` translates its words and those
+  of `Combobox`.
 - `Dialog` and `AlertDialog`, modal windows: a sheet and a glass alert on the Mac,
   `ContentDialog` on Windows, `AdwDialog` and `AdwAlertDialog` on GNOME. They are written
   in the view and opened with `trigger`, `open` or a `DialogHandle`. An open dialog takes

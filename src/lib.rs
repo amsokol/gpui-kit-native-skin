@@ -13,10 +13,10 @@
 //! one is needed.
 //!
 //! The controls are drawn, not the system's own widgets: [`AlertDialog`],
-//! [`Breadcrumb`], [`Button`], [`Checkbox`], [`Collapsible`], [`Dialog`], [`Input`],
-//! [`Link`], [`NumberInput`], [`Progress`], [`Radio`] in a [`RadioGroup`], [`Select`],
-//! [`Sidebar`], [`Slider`], [`Spinner`], [`Switch`], [`Tabs`], [`Textarea`], [`Toggle`],
-//! [`ToggleGroup`] and [`Tooltip`].
+//! [`Breadcrumb`], [`Button`], [`Checkbox`], [`Collapsible`], [`Combobox`], [`Dialog`],
+//! [`Input`], [`Link`], [`NumberInput`], [`Progress`], [`Radio`] in a [`RadioGroup`],
+//! [`Select`], [`Sidebar`], [`Slider`], [`Spinner`], [`Switch`], [`Tabs`], [`Textarea`],
+//! [`Toggle`], [`ToggleGroup`] and [`Tooltip`].
 
 // A skin left out leaves behind the helpers, values, imports and parameters that it alone
 // used. The build with every skin, the default one, still reports them.
@@ -53,6 +53,7 @@ mod breadcrumb;
 mod button;
 mod checkbox;
 mod collapsible;
+mod combobox;
 mod dialog;
 mod draw;
 mod glass;
@@ -80,13 +81,14 @@ pub use breadcrumb::{Breadcrumb, BreadcrumbItem};
 pub use button::Button;
 pub use checkbox::Checkbox;
 pub use collapsible::Collapsible;
+pub use combobox::{Combobox, ComboboxMatching};
 pub use dialog::{AlertDialog, Dialog, DialogAction, DialogClose, DialogLabels, set_dialog_labels};
 pub use input::{Input, InputMenuLabels, set_input_menu_labels};
 pub use link::Link;
 pub use number_input::{NumberInput, NumberInputLabels, set_number_input_labels};
 pub use progress::Progress;
 pub use radio::{Radio, RadioGroup};
-pub use select::Select;
+pub use select::{Select, SelectLabels, set_select_labels};
 pub use sidebar::Sidebar;
 pub use skin::{Skin, set_adwaita_text_size, set_skin, skin};
 pub use slider::Slider;

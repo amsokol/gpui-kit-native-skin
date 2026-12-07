@@ -91,6 +91,49 @@ pub(crate) fn placement(skin: Skin) -> Placement {
     }
 }
 
+/// The list of a select with a search, which opens below the trigger in every skin: with
+/// the field on top, the chosen option can't lie on the trigger.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct SearchLook {
+    /// From the trigger to the list.
+    pub(crate) gap: f32,
+    /// Between the field and the first option.
+    pub(crate) field_gap: f32,
+    /// The most that the options take before they scroll.
+    pub(crate) list_height: f32,
+    pub(crate) min_width: f32,
+}
+
+pub(crate) fn search_look(skin: Skin) -> SearchLook {
+    match skin {
+        // No source shows a list with a search on a Mac: estimates.
+        #[cfg(feature = "macos")]
+        Skin::Mac => SearchLook {
+            gap: 4.,
+            field_gap: 5.,
+            list_height: 240.,
+            min_width: 200.,
+        },
+        // `ComboBox`'s `MaxDropDownHeight` of 504, less the list's margins; the rest are
+        // estimates.
+        #[cfg(feature = "windows")]
+        Skin::Windows => SearchLook {
+            gap: 4.,
+            field_gap: 4.,
+            list_height: 492.,
+            min_width: 200.,
+        },
+        // `GtkDropDown`: its list is at most 400 px, the search bar has padding 6.
+        #[cfg(feature = "adwaita")]
+        Skin::Adwaita => SearchLook {
+            gap: 6.,
+            field_gap: 6.,
+            list_height: 400.,
+            min_width: 200.,
+        },
+    }
+}
+
 /// From the bottom of the trigger to the top of the list, which `Popup` calls the offset.
 pub(crate) fn menu_offset(
     placement: Placement,
@@ -113,7 +156,7 @@ pub(crate) fn menu_offset(
 mod tests {
     use gpui::rgb;
 
-    use super::{Placement, menu_offset, placement, trigger_look};
+    use super::{Placement, menu_offset, placement, search_look, trigger_look};
     use crate::Skin;
     use crate::look::Palette;
     use crate::menu::look::{Mark, menu_look};
@@ -161,6 +204,12 @@ mod tests {
             });
             assert_eq!(lights, [5, 0, 0]);
         }
+    }
+
+    #[test]
+    fn each_skin_limits_the_height_of_a_searched_list() {
+        let heights = SKINS.map(|skin| search_look(skin).list_height);
+        assert_eq!(heights, [240., 492., 400.]);
     }
 
     #[test]

@@ -29,10 +29,10 @@ use gpui::component::{
 use gpui::prelude::*;
 use gpui::*;
 use gpui_kit_native_skin::{
-    AlertDialog, Breadcrumb, BreadcrumbItem, Button, Checkbox, Collapsible, Dialog, DialogAction,
-    DialogClose, Input, Link, NumberInput, Progress, Radio, RadioGroup, Select, Sidebar, Skin,
-    Slider, Spinner, Switch, Tab, Tabs, Textarea, Toggle, ToggleGroup, Tooltip, TooltipExt as _,
-    set_skin, skin,
+    AlertDialog, Breadcrumb, BreadcrumbItem, Button, Checkbox, Collapsible, Combobox,
+    ComboboxMatching, Dialog, DialogAction, DialogClose, Input, Link, NumberInput, Progress, Radio,
+    RadioGroup, Select, Sidebar, Skin, Slider, Spinner, Switch, Tab, Tabs, Textarea, Toggle,
+    ToggleGroup, Tooltip, TooltipExt as _, set_skin, skin,
 };
 use gpui_rsx::{rsx, rsx_listener};
 
@@ -49,11 +49,12 @@ const SIDEBAR_WIDTH: f32 = 200.;
 /// The path of the Breadcrumb page, from its root.
 const FOLDERS: [&str; 3] = ["Home", "Documents", "Reports"];
 
-const PAGES: [(Page, &str); 20] = [
+const PAGES: [(Page, &str); 21] = [
     (Page::Breadcrumb, "Breadcrumb"),
     (Page::Button, "Button"),
     (Page::Checkbox, "Checkbox"),
     (Page::Collapsible, "Collapsible"),
+    (Page::Combobox, "Combobox"),
     (Page::Dialog, "Dialog"),
     (Page::Input, "Input"),
     (Page::Link, "Link"),
@@ -70,6 +71,62 @@ const PAGES: [(Page, &str); 20] = [
     (Page::Toggle, "Toggle"),
     (Page::ToggleGroup, "ToggleGroup"),
     (Page::Tooltip, "Tooltip"),
+];
+
+/// What the combo boxes offer, more than a list shows at once.
+const FONTS: [&str; 18] = [
+    "Arial",
+    "Avenir",
+    "Baskerville",
+    "Cantarell",
+    "Courier New",
+    "DejaVu Sans",
+    "Futura",
+    "Garamond",
+    "Georgia",
+    "Helvetica",
+    "Inter",
+    "Liberation Mono",
+    "Noto Serif",
+    "Palatino",
+    "Segoe UI",
+    "Times New Roman",
+    "Ubuntu",
+    "Verdana",
+];
+
+/// What the select with a search chooses from.
+const COUNTRIES: [&str; 30] = [
+    "Argentina",
+    "Australia",
+    "Austria",
+    "Belgium",
+    "Brazil",
+    "Canada",
+    "Chile",
+    "Denmark",
+    "Egypt",
+    "Finland",
+    "France",
+    "Germany",
+    "Greece",
+    "Iceland",
+    "India",
+    "Ireland",
+    "Italy",
+    "Japan",
+    "Kenya",
+    "Mexico",
+    "Netherlands",
+    "New Zealand",
+    "Norway",
+    "Poland",
+    "Portugal",
+    "Spain",
+    "Sweden",
+    "Switzerland",
+    "United Kingdom",
+    "United States",
 ];
 
 const FRUITS: [(Fruit, &str); 3] = [
@@ -111,7 +168,7 @@ struct Checks {
     calendar: bool,
 }
 
-/// The text of the fields of the Input, `NumberInput` and Textarea pages.
+/// The text of the fields of the Combobox, Input, `NumberInput` and Textarea pages.
 #[derive(Clone)]
 struct Fields {
     name: Entity<InputState>,
@@ -127,6 +184,11 @@ struct Fields {
     fixed: Entity<InputState>,
     /// The field of the dialog on the Dialog page.
     rename: Entity<InputState>,
+    /// The combo box that narrows its list, the one that highlights in it and a
+    /// disabled one.
+    filtered: Entity<InputState>,
+    highlighted: Entity<InputState>,
+    unused: Entity<InputState>,
 }
 
 impl Fields {
@@ -142,6 +204,9 @@ impl Fields {
         let typed = field(|state| state.placeholder("Year"));
         let fixed = field(|state| state.default_value("42"));
         let rename = field(|state| state.default_value("Report.txt"));
+        let filtered = field(|state| state.placeholder("Font, filtered"));
+        let highlighted = field(|state| state.placeholder("Font, highlighted"));
+        let unused = field(|state| state.default_value("Disabled"));
         let mut area = |build: fn(TextareaState) -> TextareaState| {
             cx.new(|cx| build(TextareaState::new(window, cx)))
         };
@@ -155,6 +220,9 @@ impl Fields {
             typed,
             fixed,
             rename,
+            filtered,
+            highlighted,
+            unused,
             notes: area(|state| {
                 state.rows(4).default_value(
                     "Notes wrap at the words.\nScroll to see the rest of them.\n\
@@ -174,6 +242,7 @@ enum Page {
     Button,
     Checkbox,
     Collapsible,
+    Combobox,
     Dialog,
     Input,
     Link,
@@ -198,6 +267,8 @@ struct Gallery {
     /// How often the counting link of the Link page was followed.
     followed: usize,
     fruit: Fruit,
+    /// Which of [`COUNTRIES`] the Combobox page's select has.
+    country: usize,
     /// What is chosen in the sidebar that the Sidebar page shows.
     sample: Fruit,
     /// Whether the switches of the Switch page are on.
@@ -236,6 +307,7 @@ impl Gallery {
             clicks: 0,
             followed: 0,
             fruit: Fruit::Apple,
+            country: 0,
             sample: Fruit::Apple,
             wifi: true,
             quiet: false,
@@ -436,6 +508,38 @@ fn number_inputs(fields: &Fields) -> Div {
             {NumberInput::new(&fields.ratio).accessibility_label("Ratio").w(width)}
             {NumberInput::new(&fields.typed).accessibility_label("Year").stepper(false).w(width)}
             {NumberInput::new(&fields.fixed).accessibility_label("Disabled").disabled(true).w(width)}
+        </div>
+    }
+}
+
+/// A combo box of each way to follow the text, a disabled one and a select with a search.
+fn comboboxes(fields: &Fields, country: usize, cx: &mut Context<Gallery>) -> Div {
+    let view = cx.entity();
+    let width = px(180.);
+    rsx! {
+        <div class="flex flex-wrap items-center" gap_3>
+            {Combobox::new(&fields.filtered)
+                .options(FONTS)
+                .accessibility_label("Font, filtered")
+                .w(width)}
+            {Combobox::new(&fields.highlighted)
+                .options(FONTS)
+                .matching(ComboboxMatching::Highlight)
+                .accessibility_label("Font, highlighted")
+                .w(width)}
+            {Combobox::new(&fields.unused)
+                .options(FONTS)
+                .accessibility_label("Disabled")
+                .disabled(true)
+                .w(width)}
+            <Select("country") accessibility_label="Country" searchable={true}
+                options={(0..COUNTRIES.len()).zip(COUNTRIES)} selected={country}
+                on_change={move |chosen: &usize, _, cx| {
+                    view.update(cx, |view, cx| {
+                        view.country = *chosen;
+                        cx.notify();
+                    });
+                }} />
         </div>
     }
 }
@@ -957,6 +1061,7 @@ fn page(gallery: &Gallery, cx: &mut Context<Gallery>) -> Div {
             "Collapsible",
             collapsibles(gallery.sections, gallery.checks, cx),
         ),
+        Page::Combobox => section("Combobox", comboboxes(&gallery.fields, gallery.country, cx)),
         Page::Dialog => rsx! {
             <div class="flex flex-col" gap_6>
                 {section("Dialog", dialogs(&gallery.fields, cx))}

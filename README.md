@@ -11,6 +11,7 @@ the system's own widgets.
 | `Button` | [reference/button.md](reference/button.md) |
 | `Checkbox` | [reference/checkbox.md](reference/checkbox.md) |
 | `Collapsible` | [reference/collapsible.md](reference/collapsible.md) |
+| `Combobox` | [reference/combobox.md](reference/combobox.md) |
 | `Dialog`, `AlertDialog` | [reference/dialog.md](reference/dialog.md) |
 | `Input` | [reference/input.md](reference/input.md), [its menu](reference/menu.md) |
 | `Link` | [reference/link.md](reference/link.md) |
@@ -141,6 +142,32 @@ use gpui_kit_native_skin::NumberInput;
 
 let count = cx.new(|cx| InputState::new(window, cx).default_value("1").min(0.).max(10.));
 NumberInput::new(&count).accessibility_label("Count");
+```
+
+A combo box takes it too: the value is the field's text, which need not be an option.
+The list narrows as text is typed, or with `ComboboxMatching::Highlight` stays whole and
+highlights the option that the text begins:
+
+```rust
+use gpui_kit_native_skin::{Combobox, ComboboxMatching};
+
+Combobox::new(&font)
+    .options(["Arial", "Courier", "Garamond"])
+    .matching(ComboboxMatching::Highlight)
+    .accessibility_label("Font");
+```
+
+To choose only from the list, take a `Select`; `searchable` gives its list a field to
+find the option with:
+
+```rust
+use gpui_kit_native_skin::Select;
+
+Select::new("country")
+    .options([(1, "France"), (2, "Germany")])
+    .selected(1)
+    .searchable(true)
+    .on_change(|country, _, _| {});
 ```
 
 A field for several lines takes a `TextareaState`. It wraps the lines at the words, is as

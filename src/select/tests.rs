@@ -9,12 +9,14 @@ use gpui::{
     px,
 };
 
-use super::{OPTION_SELECTOR, Select, TRIGGER_SELECTOR};
+use super::{NO_RESULTS_SELECTOR, Select, TRIGGER_SELECTOR};
+use crate::menu::list::OPTION_SELECTOR;
 use crate::{Button, Skin, set_skin};
 
 const FRUITS: [(u8, &str); 3] = [(1, "Apple"), (2, "Banana"), (3, "Cherry")];
 
 struct Harness {
+    searchable: bool,
     disabled: bool,
     selected: u8,
     changes: Rc<RefCell<Vec<u8>>>,
@@ -27,6 +29,7 @@ impl Render for Harness {
             Select::new("fruit")
                 .options(FRUITS)
                 .selected(self.selected)
+                .searchable(self.searchable)
                 .disabled(self.disabled)
                 .accessibility_label("Fruit")
                 .on_change(move |value, _, cx| {
@@ -45,6 +48,15 @@ fn open_window(
     skin: Skin,
     disabled: bool,
 ) -> (&mut VisualTestContext, Rc<RefCell<Vec<u8>>>) {
+    open_with(cx, skin, disabled, false)
+}
+
+fn open_with(
+    cx: &mut TestAppContext,
+    skin: Skin,
+    disabled: bool,
+    searchable: bool,
+) -> (&mut VisualTestContext, Rc<RefCell<Vec<u8>>>) {
     cx.update(|cx| {
         gpui::init(cx);
         set_skin(cx, skin);
@@ -52,6 +64,7 @@ fn open_window(
     let changes = Rc::new(RefCell::new(Vec::new()));
     let harness_changes = changes.clone();
     let (_, cx) = cx.add_window_view(move |_, _| Harness {
+        searchable,
         disabled,
         selected: 1,
         changes: harness_changes,
@@ -165,8 +178,93 @@ fn a_disabled_select_does_not_open(cx: &mut TestAppContext) {
     assert!(!is_open(cx));
 }
 
+/// What a closed list shows.
+const CLOSED: [usize; 0] = [];
+
+/// The options in the list, by their place among all.
+fn listed(cx: &mut VisualTestContext) -> Vec<usize> {
+    (0..FRUITS.len())
+        .filter(|&index| cx.debug_bounds(option(index)).is_some())
+        .collect()
+}
+
+/// A window with a select with a search, active so that its field hears the keys.
+fn open_search(
+    cx: &mut TestAppContext,
+    skin: Skin,
+) -> (&mut VisualTestContext, Rc<RefCell<Vec<u8>>>) {
+    let (cx, changes) = open_with(cx, skin, false, true);
+    cx.update(|window, _| window.activate_window());
+    draw(cx);
+    (cx, changes)
+}
+
+fn type_text(cx: &mut VisualTestContext, text: &str) {
+    cx.simulate_input(text);
+    draw(cx);
+}
+
+#[gpui::test]
+fn a_search_narrows_the_list_and_enter_chooses(cx: &mut TestAppContext) {
+    for skin in [Skin::Mac, Skin::Windows, Skin::Adwaita] {
+        let (cx, changes) = open_search(cx, skin);
+        click(cx, TRIGGER_SELECTOR);
+        assert_eq!(listed(cx), [0, 1, 2], "{skin:?}");
+        // Below the select, where the chosen option could not lie on it.
+        let trigger = cx.debug_bounds(TRIGGER_SELECTOR).unwrap();
+        let first = cx.debug_bounds(option(0)).unwrap();
+        assert!(first.top() > trigger.bottom(), "{skin:?}");
+        type_text(cx, "AN");
+        assert_eq!(listed(cx), [1], "{skin:?}");
+        press(cx, "enter");
+        assert_eq!(listed(cx), CLOSED, "{skin:?}");
+        assert_eq!(*changes.borrow(), [2], "{skin:?}");
+        // The focus is back on the trigger, and the search is empty again.
+        press(cx, "down");
+        assert_eq!(listed(cx), [0, 1, 2], "{skin:?}");
+    }
+}
+
+#[gpui::test]
+fn the_arrows_walk_the_options_of_a_search(cx: &mut TestAppContext) {
+    let (cx, changes) = open_search(cx, Skin::Adwaita);
+    click(cx, TRIGGER_SELECTOR);
+    // Apple, the chosen one, then down to Banana and Cherry.
+    press(cx, "down");
+    press(cx, "down");
+    press(cx, "enter");
+    assert_eq!(*changes.borrow(), [3]);
+}
+
+#[gpui::test]
+fn a_search_that_finds_nothing_says_so(cx: &mut TestAppContext) {
+    let (cx, changes) = open_search(cx, Skin::Windows);
+    click(cx, TRIGGER_SELECTOR);
+    assert!(cx.debug_bounds(NO_RESULTS_SELECTOR).is_none());
+    type_text(cx, "kiwi");
+    assert_eq!(listed(cx), CLOSED);
+    assert!(cx.debug_bounds(NO_RESULTS_SELECTOR).is_some());
+    press(cx, "enter");
+    assert!(changes.borrow().is_empty());
+    press(cx, "escape");
+    assert!(cx.debug_bounds(NO_RESULTS_SELECTOR).is_none());
+}
+
+#[gpui::test]
+fn escape_leaves_a_search_for_the_select(cx: &mut TestAppContext) {
+    let (cx, changes) = open_search(cx, Skin::Mac);
+    click(cx, TRIGGER_SELECTOR);
+    type_text(cx, "a");
+    press(cx, "escape");
+    assert_eq!(listed(cx), CLOSED);
+    press(cx, "enter");
+    assert_eq!(listed(cx), [0, 1, 2]);
+    assert!(changes.borrow().is_empty());
+}
+
 /// A select between two buttons, in a window whose root moves the focus on Tab.
 struct Neighbors {
+    searchable: bool,
     clicks: Rc<RefCell<Vec<&'static str>>>,
 }
 
@@ -182,18 +280,33 @@ impl Render for Neighbors {
             .size(px(400.))
             .pt(px(150.))
             .child(button("before"))
-            .child(Select::new("fruit").options(FRUITS).selected(1))
+            .child(
+                Select::new("fruit")
+                    .options(FRUITS)
+                    .selected(1)
+                    .searchable(self.searchable),
+            )
             .child(button("after"))
     }
 }
 
 #[gpui::test]
 fn tab_from_the_open_list_goes_to_the_selects_neighbor(cx: &mut TestAppContext) {
+    tab_goes_to_a_neighbor(cx, false);
+}
+
+#[gpui::test]
+fn tab_from_a_search_goes_to_the_selects_neighbor(cx: &mut TestAppContext) {
+    tab_goes_to_a_neighbor(cx, true);
+}
+
+fn tab_goes_to_a_neighbor(cx: &mut TestAppContext, searchable: bool) {
     cx.update(gpui::init);
     let clicks = Rc::new(RefCell::new(Vec::new()));
     let harness_clicks = clicks.clone();
     let (_, cx) = cx.add_window_view(move |window, cx| {
         let view = cx.new(|_| Neighbors {
+            searchable,
             clicks: harness_clicks,
         });
         Root::new(view, window, cx)

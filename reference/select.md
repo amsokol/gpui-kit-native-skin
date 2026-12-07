@@ -94,12 +94,38 @@ Sources:
 | Option | 32 px, padding 12, radius 9, a check after the chosen one |
 | Highlighted | text color at 10% |
 
+## With a search
+
+`Select::searchable(true)` puts a field on top of the list that narrows it to the options
+with the typed text in them, in any case. GNOME has this in `GtkDropDown` with
+`enable-search`
+([`gtkdropdown.ui`](https://github.com/GNOME/gtk/blob/4.20.0/gtk/ui/gtkdropdown.ui),
+GTK 4.20.0, checked on 2026-12-07); neither macOS nor Windows has such a list, so there
+it is the list of a select with the skin's field in it.
+
+| Part | macOS | Windows 11 | GNOME |
+|---|---|---|---|
+| Below the select by | 4 px | 4 px | 6 px |
+| Between the field and the options | 5 px | 4 px | 6 px |
+| Options' height at most | 240 px | 492 px | 400 px |
+| At least as wide as | 200 px | 200 px | 200 px |
+
+GNOME's gaps and height are the source's, and Windows' height is `ComboBox`'s
+`MaxDropDownHeight` less the list's margins. The rest are estimates.
+
+- The list opens below the select in every skin: with the field on top, the chosen option
+  can't lie on the select.
+- The field has a magnifier, the text "Search" and no menu of a right press: GPUI Kit's
+  field has none inside a popup. `set_select_labels` translates the words.
+- It highlights the chosen option when it opens, and the first found as text is typed.
+- Space types; Enter chooses.
+
 ## Everywhere
 
-- The list does not scroll and has no search: keep it short.
+- Without a search the list does not scroll: keep it short.
 - Up and Down move without going round; Enter and Space choose; Escape, Tab or a press
   outside closes without choosing.
 - No system's animation of the list is imitated.
-- Home, End and typing to find an option do nothing in the list.
+- Home, End and, without a search, typing to find an option do nothing in the list.
 - A press on the closed select, dragged to an option and let go, as macOS allows, chooses
   nothing.

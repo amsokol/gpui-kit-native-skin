@@ -1,7 +1,8 @@
-//! The parts of an open menu, which the list of a select and the menus of commands draw
-//! alike. What a part does is its owner's.
+//! The parts of an open menu, which the lists of options (`list`) and the menus of
+//! commands draw alike. What a part does is its owner's.
 
 pub(crate) mod commands;
+pub(crate) mod list;
 pub(crate) mod look;
 
 use gpui::prelude::*;
