@@ -51,6 +51,7 @@ compile_error!(
 mod breadcrumb;
 mod button;
 mod checkbox;
+mod collapsible;
 mod draw;
 mod glass;
 mod input;
@@ -75,6 +76,7 @@ mod tooltip;
 pub use breadcrumb::{Breadcrumb, BreadcrumbItem};
 pub use button::Button;
 pub use checkbox::Checkbox;
+pub use collapsible::Collapsible;
 pub use input::{Input, InputMenuLabels, set_input_menu_labels};
 pub use link::Link;
 pub use number_input::{NumberInput, NumberInputLabels, set_number_input_labels};

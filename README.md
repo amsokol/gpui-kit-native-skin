@@ -10,6 +10,7 @@ the system's own widgets.
 | `Breadcrumb` | [reference/breadcrumb.md](reference/breadcrumb.md) |
 | `Button` | [reference/button.md](reference/button.md) |
 | `Checkbox` | [reference/checkbox.md](reference/checkbox.md) |
+| `Collapsible` | [reference/collapsible.md](reference/collapsible.md) |
 | `Input` | [reference/input.md](reference/input.md), [its menu](reference/menu.md) |
 | `Link` | [reference/link.md](reference/link.md) |
 | `NumberInput` | [reference/number-input.md](reference/number-input.md) |
@@ -222,6 +223,19 @@ use gpui_kit_native_skin::Spinner;
 
 Spinner::new("search").accessibility_label("Searching");
 Spinner::new("sync").accessibility_label("Syncing").size(gpui::px(16.));
+```
+
+A collapsible shows and hides what is under its header. It takes whether it is open,
+and gives back the new value:
+
+```rust
+use gpui_kit_native_skin::Collapsible;
+
+Collapsible::new("advanced")
+    .title("Advanced")
+    .open(true)
+    .content("Settings that few need.")
+    .on_change(|open, _, _| {});
 ```
 
 A link shows its children. A click opens `href` in the system's browser, and then calls

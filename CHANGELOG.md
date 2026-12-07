@@ -30,6 +30,10 @@ everything is under "Unreleased".
 
 ### Added
 
+- `Collapsible`, a section that opens under its header with motion: a disclosure triangle
+  on macOS, WinUI's `Expander` on Windows 11 and GNOME's expander row. `open` and
+  `content` are as in GPUI Kit's, which draws no header; here `title` gives it, and
+  `on_change` the new value. The header answers to the keyboard.
 - `Link`, drawn as the system's: accent text alone on macOS, WinUI's `HyperlinkButton` on
   Windows 11, and GNOME's underlined link button. As GPUI Kit's, it shows its children
   and opens `href`; unlike it, it can be followed with the keyboard, and a disabled one

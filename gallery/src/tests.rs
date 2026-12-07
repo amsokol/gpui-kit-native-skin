@@ -61,6 +61,8 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
         (172., 164., 132.),
         // Two rows of links; the line of text is the higher on a Mac.
         (80., 76., 52.),
+        // Three sections, the first open.
+        (259., 249., 132.),
     ];
     for ((page, row), (adwaita, windows, mac)) in [
         (Page::Button, "row-Button"),
@@ -79,6 +81,7 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
         (Page::Toggle, "row-Toggle"),
         (Page::ToggleGroup, "row-ToggleGroup"),
         (Page::Link, "row-Link"),
+        (Page::Collapsible, "row-Collapsible"),
     ]
     .into_iter()
     .zip(controls)
@@ -93,6 +96,8 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
             (Skin::Mac, mac),
         ] {
             cx.update(|_, cx| set_skin(cx, chosen));
+            // An open section takes a frame to measure its new content.
+            draw(cx);
             draw(cx);
             let bounds = cx.debug_bounds(row).unwrap();
             assert_eq!(bounds.size.height, px(height), "{chosen:?} {row}");
@@ -128,7 +133,7 @@ fn a_click_in_the_sidebar_shows_that_controls_page(cx: &mut TestAppContext) {
     draw(cx);
     assert!(cx.debug_bounds("page-Button").is_some());
 
-    let select = cx.debug_bounds("native-skin-sidebar-item-8").unwrap();
+    let select = cx.debug_bounds("native-skin-sidebar-item-9").unwrap();
     cx.simulate_click(select.center(), Modifiers::default());
     draw(cx);
     gallery.read_with(cx, |gallery, _| assert_eq!(gallery.page, Page::Select));

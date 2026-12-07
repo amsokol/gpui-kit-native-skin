@@ -2,6 +2,8 @@
 //! system draws as a button, as it does a toggle. The values and where they come from
 //! are in `reference/button.md` and `reference/toggle.md`: change them together.
 
+#[cfg(feature = "adwaita")]
+use gpui::Rgba;
 use gpui::{FontWeight, Hsla, rgb, rgba, transparent_black};
 
 use crate::Skin;
@@ -131,6 +133,87 @@ pub(crate) fn solid(value: u32) -> Hsla {
 /// A color written as XAML writes it, `0xAARRGGBB`.
 pub(crate) fn argb(value: u32) -> Hsla {
     rgba(value.rotate_left(8)).into()
+}
+
+/// libadwaita's standalone accent, `--accent-color`, which is readable as text: the
+/// accent with its `OKLab` lightness at most 0.5 in the light style, and at least 0.85
+/// in the dark one.
+#[cfg(feature = "adwaita")]
+pub(crate) fn standalone(accent: Hsla, dark: bool) -> Hsla {
+    fn linear(channel: f32) -> f32 {
+        if channel <= 0.040_45 {
+            channel / 12.92
+        } else {
+            ((channel + 0.055) / 1.055).powf(2.4)
+        }
+    }
+    // Colors out of sRGB are clipped to it, as GTK does.
+    fn encoded(channel: f32) -> f32 {
+        let channel = channel.clamp(0., 1.);
+        if channel <= 0.003_130_8 {
+            channel * 12.92
+        } else {
+            1.055 * channel.powf(1. / 2.4) - 0.055
+        }
+    }
+    fn dot(row: [f32; 3], vector: [f32; 3]) -> f32 {
+        let [first, second, third] = vector;
+        row[0] * first + row[1] * second + row[2] * third
+    }
+    fn apply(matrix: [[f32; 3]; 3], vector: [f32; 3]) -> [f32; 3] {
+        matrix.map(|row| dot(row, vector))
+    }
+
+    let color = Rgba::from(accent);
+    let rgb = [color.r, color.g, color.b].map(linear);
+    // Björn Ottosson's matrices: https://bottosson.github.io/posts/oklab/
+    let cones = apply(
+        [
+            [0.412_221_46, 0.536_332_55, 0.051_445_995],
+            [0.211_903_5, 0.680_699_5, 0.107_396_96],
+            [0.088_302_46, 0.283_718_85, 0.629_978_7],
+        ],
+        rgb,
+    )
+    .map(f32::cbrt);
+    let [lightness, green_red, blue_yellow] = apply(
+        [
+            [0.210_454_26, 0.793_617_8, -0.004_072_047],
+            [1.977_998_5, -2.428_592_2, 0.450_593_7],
+            [0.025_904_037, 0.782_771_77, -0.808_675_77],
+        ],
+        cones,
+    );
+    let lightness = if dark {
+        lightness.max(0.85)
+    } else {
+        lightness.min(0.5)
+    };
+    let cones = apply(
+        [
+            [1., 0.396_337_78, 0.215_803_76],
+            [1., -0.105_561_346, -0.063_854_17],
+            [1., -0.089_484_18, -1.291_485_5],
+        ],
+        [lightness, green_red, blue_yellow],
+    )
+    .map(|cone| cone * cone * cone);
+    let [red, green, blue] = apply(
+        [
+            [4.076_741_7, -3.307_711_6, 0.230_969_94],
+            [-1.268_438, 2.609_757_4, -0.341_319_38],
+            [-0.004_196_086_3, -0.703_418_6, 1.707_614_7],
+        ],
+        cones,
+    )
+    .map(encoded);
+    Rgba {
+        r: red,
+        g: green,
+        b: blue,
+        a: color.a,
+    }
+    .into()
 }
 
 pub(crate) fn black(alpha: f32) -> Hsla {

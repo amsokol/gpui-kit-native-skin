@@ -29,9 +29,9 @@ use gpui::component::{
 use gpui::prelude::*;
 use gpui::*;
 use gpui_kit_native_skin::{
-    Breadcrumb, BreadcrumbItem, Button, Checkbox, Input, Link, NumberInput, Progress, Radio,
-    RadioGroup, Select, Sidebar, Skin, Slider, Spinner, Switch, Textarea, Toggle, ToggleGroup,
-    Tooltip, TooltipExt as _, set_skin, skin,
+    Breadcrumb, BreadcrumbItem, Button, Checkbox, Collapsible, Input, Link, NumberInput, Progress,
+    Radio, RadioGroup, Select, Sidebar, Skin, Slider, Spinner, Switch, Textarea, Toggle,
+    ToggleGroup, Tooltip, TooltipExt as _, set_skin, skin,
 };
 use gpui_rsx::{rsx, rsx_listener};
 
@@ -48,10 +48,11 @@ const SIDEBAR_WIDTH: f32 = 200.;
 /// The path of the Breadcrumb page, from its root.
 const FOLDERS: [&str; 3] = ["Home", "Documents", "Reports"];
 
-const PAGES: [(Page, &str); 17] = [
+const PAGES: [(Page, &str); 18] = [
     (Page::Breadcrumb, "Breadcrumb"),
     (Page::Button, "Button"),
     (Page::Checkbox, "Checkbox"),
+    (Page::Collapsible, "Collapsible"),
     (Page::Input, "Input"),
     (Page::Link, "Link"),
     (Page::NumberInput, "NumberInput"),
@@ -165,6 +166,7 @@ enum Page {
     Breadcrumb,
     Button,
     Checkbox,
+    Collapsible,
     Input,
     Link,
     NumberInput,
@@ -196,6 +198,8 @@ struct Gallery {
     toggles: Toggles,
     /// What is on, on the `ToggleGroup` page.
     groups: Groups,
+    /// Which sections of the Collapsible page are open.
+    sections: [bool; 2],
     /// What is checked on the Checkbox page.
     checks: Checks,
     /// What the groups of the Radio page have chosen, the one in a column and in a row.
@@ -232,6 +236,7 @@ impl Gallery {
                 marks: [false, true, false],
                 days: [true, false, true],
             },
+            sections: [true, false],
             checks: Checks {
                 terms: false,
                 mail: true,
@@ -469,6 +474,61 @@ fn switches(wifi: bool, quiet: bool, cx: &mut Context<Gallery>) -> Div {
                 })} />
             <Switch("disabled-on") label="Disabled" checked={true} disabled={true} />
             <Switch("disabled-off") label="Disabled" disabled={true} />
+        </div>
+    }
+}
+
+/// One with controls inside, open at first, one with text, and a disabled one.
+fn collapsibles(sections: [bool; 2], checks: Checks, cx: &mut Context<Gallery>) -> Div {
+    let [accounts, about] = sections;
+    let view = cx.entity();
+    // Keeps whether the section at `index` is open.
+    let keep = |index: usize| {
+        let view = view.clone();
+        move |open: &bool, _: &mut Window, cx: &mut App| {
+            let open = *open;
+            view.update(cx, |view, cx| {
+                if let Some(section) = view.sections.get_mut(index) {
+                    *section = open;
+                    cx.notify();
+                }
+            });
+        }
+    };
+    let mail = Checkbox::new("section-mail")
+        .label("Mail")
+        .checked(checks.mail)
+        .on_change(cx.listener(|view, checked: &bool, _, cx| {
+            view.checks.mail = *checked;
+            cx.notify();
+        }));
+    let calendar = Checkbox::new("section-calendar")
+        .label("Calendar")
+        .checked(checks.calendar)
+        .on_change(cx.listener(|view, checked: &bool, _, cx| {
+            view.checks.calendar = *checked;
+            cx.notify();
+        }));
+    // The content has no spacing of its own: the application gives it.
+    let both = gpui::div()
+        .flex()
+        .flex_col()
+        .gap_2()
+        .child(mail)
+        .child(calendar);
+    rsx! {
+        <div class="flex flex-col" w_96 gap_3>
+            {Collapsible::new("accounts")
+                .title("Accounts")
+                .open(accounts)
+                .on_change(keep(0))
+                .content(both)}
+            {Collapsible::new("about")
+                .title("About")
+                .open(about)
+                .on_change(keep(1))
+                .content(Label::new("The content is the application's own."))}
+            {Collapsible::new("locked").title("Disabled").disabled(true)}
         </div>
     }
 }
@@ -756,6 +816,10 @@ fn page(gallery: &Gallery, cx: &mut Context<Gallery>) -> Div {
         },
         Page::Breadcrumb => section("Breadcrumb", breadcrumbs(gallery.depth, cx)),
         Page::Checkbox => section("Checkbox", checkboxes(gallery.checks, cx)),
+        Page::Collapsible => section(
+            "Collapsible",
+            collapsibles(gallery.sections, gallery.checks, cx),
+        ),
         Page::Input => section("Input", inputs(&gallery.fields)),
         Page::Link => section("Link", links(gallery.followed, cx)),
         Page::NumberInput => section("NumberInput", number_inputs(&gallery.fields)),
