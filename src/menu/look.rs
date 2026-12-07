@@ -80,6 +80,59 @@ pub(crate) struct MenuLook {
     pub(crate) shortcut_gap: f32,
 }
 
+/// How a command that is picked from a group is marked.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) enum RadioMark {
+    /// A check, as the Mac has for both.
+    Check,
+    /// A dot this wide.
+    Dot(f32),
+    /// A ring this wide in this color, with a dot in it while chosen.
+    Ring { size: f32, dot: f32, color: Hsla },
+}
+
+/// The title of a group of commands.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct HeaderLook {
+    pub(crate) height: f32,
+    /// Its own text size, when it is not the menu's.
+    pub(crate) text_size: Option<f32>,
+    pub(crate) text_weight: FontWeight,
+    pub(crate) color: Hsla,
+    pub(crate) padding: f32,
+}
+
+/// A menu of commands: the panel and rows of `menu`, and what a command can have besides
+/// its label.
+#[derive(Debug)]
+pub(crate) struct CommandLook {
+    pub(crate) menu: MenuLook,
+    /// Before a row's content in a menu with a column for checks.
+    pub(crate) tick_padding: f32,
+    pub(crate) tick_width: f32,
+    /// After the column of checks.
+    pub(crate) tick_gap: f32,
+    /// The check's size.
+    pub(crate) tick_size: f32,
+    /// The color of a check or dot of a resting row, when it is not the label's.
+    pub(crate) tick_color: Option<Hsla>,
+    pub(crate) radio: RadioMark,
+    pub(crate) icon_size: f32,
+    /// After an icon.
+    pub(crate) icon_gap: f32,
+    pub(crate) header: HeaderLook,
+    /// The arrow of a submenu.
+    pub(crate) chevron_size: f32,
+    /// Its color on a resting row, when it is not the label's.
+    pub(crate) chevron_color: Option<Hsla>,
+    /// Between the label or the keys and the arrow.
+    pub(crate) chevron_gap: f32,
+    /// How far the arrow goes into the row's end padding.
+    pub(crate) chevron_nudge: f32,
+    /// The row of a submenu that is open, while the pointer is elsewhere.
+    pub(crate) open: RowPaint,
+}
+
 pub(crate) fn menu_look(skin: Skin, palette: Palette) -> MenuLook {
     match skin {
         #[cfg(feature = "macos")]
@@ -92,7 +145,7 @@ pub(crate) fn menu_look(skin: Skin, palette: Palette) -> MenuLook {
 }
 
 /// The menu of commands of `skin`: the list's panel, with rows for commands.
-pub(crate) fn commands_look(skin: Skin, palette: Palette) -> MenuLook {
+pub(crate) fn commands_look(skin: Skin, palette: Palette) -> CommandLook {
     let menu = menu_look(skin, palette);
     match skin {
         #[cfg(feature = "macos")]
@@ -104,15 +157,28 @@ pub(crate) fn commands_look(skin: Skin, palette: Palette) -> MenuLook {
     }
 }
 
-/// The page "Menus" of Apple's macOS 27 UI kit, without a column for a check.
+/// The page "Menus" of Apple's macOS 27 UI kit.
 #[cfg(feature = "macos")]
-fn mac_commands(menu: MenuLook, palette: Palette) -> MenuLook {
-    let (disabled, line) = if palette.dark {
-        (white(0.3), white(0.08))
+fn mac_commands(menu: MenuLook, palette: Palette) -> CommandLook {
+    let (disabled, line, header, chevron, open) = if palette.dark {
+        (
+            white(0.3),
+            white(0.08),
+            solid(0x008a_8a8a),
+            white(0.75),
+            white(0.08),
+        )
     } else {
-        (black(0.3), black(0.07))
+        (
+            black(0.3),
+            black(0.07),
+            solid(0x0073_7373),
+            solid(0x004c_4c4c),
+            black(0.07),
+        )
     };
-    MenuLook {
+    let open = row(open, menu.row.foreground);
+    let menu = MenuLook {
         mark: Mark::None,
         row_padding: 11.,
         row_padding_end: 11.,
@@ -125,18 +191,41 @@ fn mac_commands(menu: MenuLook, palette: Palette) -> MenuLook {
         shortcut: disabled,
         shortcut_size: menu.text_size,
         ..menu
+    };
+    CommandLook {
+        tick_padding: 5.,
+        tick_width: 14.,
+        tick_gap: 4.,
+        tick_size: 12.,
+        tick_color: None,
+        radio: RadioMark::Check,
+        icon_size: 16.,
+        icon_gap: 8.,
+        header: HeaderLook {
+            height: 24.,
+            text_size: None,
+            text_weight: FontWeight::BOLD,
+            color: header,
+            padding: 11.,
+        },
+        chevron_size: 12.,
+        chevron_color: Some(chevron),
+        chevron_gap: 8.,
+        chevron_nudge: 0.,
+        open,
+        menu,
     }
 }
 
 /// The values of `WinUI`'s `MenuFlyout`, with the padding it takes for a mouse.
 #[cfg(feature = "windows")]
-fn windows_commands(menu: MenuLook, palette: Palette) -> MenuLook {
-    let (disabled, line, shortcut) = if palette.dark {
+fn windows_commands(menu: MenuLook, palette: Palette) -> CommandLook {
+    let (disabled, line, secondary) = if palette.dark {
         (argb(0x5dff_ffff), argb(0x15ff_ffff), argb(0xc5ff_ffff))
     } else {
         (argb(0x5c00_0000), argb(0x0f00_0000), argb(0x9e00_0000))
     };
-    MenuLook {
+    let menu = MenuLook {
         mark: Mark::None,
         padding_x: 4.,
         padding_y: 2.,
@@ -153,16 +242,40 @@ fn windows_commands(menu: MenuLook, palette: Palette) -> MenuLook {
             margin_x: -4.,
             margin_y: 1.,
         },
-        shortcut,
+        shortcut: secondary,
         ..menu
+    };
+    CommandLook {
+        tick_padding: 11.,
+        tick_width: 12.,
+        tick_gap: 16.,
+        tick_size: 12.,
+        tick_color: Some(secondary),
+        radio: RadioMark::Dot(6.),
+        icon_size: 16.,
+        icon_gap: 12.,
+        // WinUI's menu has no titles; this one is an estimate.
+        header: HeaderLook {
+            height: 28.,
+            text_size: Some(12.),
+            text_weight: FontWeight::NORMAL,
+            color: secondary,
+            padding: 11.,
+        },
+        chevron_size: 12.,
+        chevron_color: Some(secondary),
+        chevron_gap: 24.,
+        chevron_nudge: 0.,
+        open: menu.highlighted,
+        menu,
     }
 }
 
 /// The values of libadwaita's popover menu.
 #[cfg(feature = "adwaita")]
-fn adwaita_commands(menu: MenuLook) -> MenuLook {
+fn adwaita_commands(menu: MenuLook) -> CommandLook {
     let text = menu.row.foreground;
-    MenuLook {
+    let menu = MenuLook {
         mark: Mark::None,
         disabled: text.opacity(0.5),
         separator: SeparatorLook {
@@ -172,7 +285,37 @@ fn adwaita_commands(menu: MenuLook) -> MenuLook {
         },
         shortcut: text.opacity(0.55),
         shortcut_size: menu.text_size,
+        shortcut_gap: 12.,
         ..menu
+    };
+    CommandLook {
+        // The padding of 12, less the 2 the check goes into it.
+        tick_padding: 10.,
+        // 14 px and 2 px of padding on each side.
+        tick_width: 18.,
+        tick_gap: 6.,
+        tick_size: 14.,
+        tick_color: None,
+        radio: RadioMark::Ring {
+            size: 18.,
+            dot: 6.,
+            color: text.opacity(0.3),
+        },
+        icon_size: 16.,
+        icon_gap: 6.,
+        header: HeaderLook {
+            height: 26.,
+            text_size: None,
+            text_weight: FontWeight::BOLD,
+            color: text,
+            padding: 32.,
+        },
+        chevron_size: 16.,
+        chevron_color: Some(text.opacity(0.3)),
+        chevron_gap: 6.,
+        chevron_nudge: 2.,
+        open: menu.row,
+        menu,
     }
 }
 
@@ -361,7 +504,7 @@ fn adwaita(palette: Palette) -> MenuLook {
 mod tests {
     use gpui::rgb;
 
-    use super::{Mark, commands_look, menu_look};
+    use super::{Mark, RadioMark, commands_look, menu_look};
     use crate::Skin;
     use crate::look::Palette;
 
@@ -381,7 +524,7 @@ mod tests {
         for skin in SKINS {
             for dark in [false, true] {
                 let list = menu_look(skin, palette(dark));
-                let commands = commands_look(skin, palette(dark));
+                let commands = commands_look(skin, palette(dark)).menu;
                 assert_eq!(commands.background, list.background, "{skin:?} {dark}");
                 assert_eq!(commands.radius, list.radius, "{skin:?} {dark}");
                 assert_eq!(commands.shadows, list.shadows, "{skin:?} {dark}");
@@ -394,10 +537,30 @@ mod tests {
     fn a_command_that_cant_be_chosen_is_fainter() {
         for skin in SKINS {
             for dark in [false, true] {
-                let menu = commands_look(skin, palette(dark));
+                let menu = commands_look(skin, palette(dark)).menu;
                 assert!(menu.disabled.a < menu.row.foreground.a, "{skin:?} {dark}");
                 assert!(menu.separator.color.a > 0., "{skin:?} {dark}");
             }
         }
+    }
+
+    #[test]
+    fn each_system_marks_one_of_a_group_its_way() {
+        let radio = |skin| commands_look(skin, palette(false)).radio;
+        assert_eq!(radio(Skin::Mac), RadioMark::Check);
+        assert_eq!(radio(Skin::Windows), RadioMark::Dot(6.));
+        assert!(matches!(radio(Skin::Adwaita), RadioMark::Ring { .. }));
+    }
+
+    #[test]
+    fn the_columns_of_checks_start_the_labels_where_each_system_does() {
+        let label = |skin| {
+            let look = commands_look(skin, palette(false));
+            look.tick_padding + look.tick_width + look.tick_gap
+        };
+        assert_eq!(
+            [Skin::Mac, Skin::Windows, Skin::Adwaita].map(label),
+            [23., 39., 34.]
+        );
     }
 }

@@ -71,6 +71,8 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
         (34., 32., 24.),
         // Three combo boxes and a select side by side.
         (34., 32., 24.),
+        // Buttons with menus, the area with a menu, and a line of text.
+        (174., 172., 164.),
     ];
     for ((page, row), (adwaita, windows, mac)) in [
         (Page::Button, "row-Button"),
@@ -93,6 +95,7 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
         (Page::Tabs, "row-Tabs"),
         (Page::Dialog, "row-Dialog"),
         (Page::Combobox, "row-Combobox"),
+        (Page::Menu, "row-Menu"),
     ]
     .into_iter()
     .zip(controls)
@@ -144,12 +147,38 @@ fn a_click_in_the_sidebar_shows_that_controls_page(cx: &mut TestAppContext) {
     draw(cx);
     assert!(cx.debug_bounds("page-Button").is_some());
 
-    let select = cx.debug_bounds("native-skin-sidebar-item-11").unwrap();
+    let select = cx.debug_bounds("native-skin-sidebar-item-12").unwrap();
     cx.simulate_click(select.center(), Modifiers::default());
     draw(cx);
     gallery.read_with(cx, |gallery, _| assert_eq!(gallery.page, Page::Select));
     assert!(cx.debug_bounds("page-Select").is_some());
     assert!(cx.debug_bounds("row-Button").is_none());
+}
+
+/// The sidebar keeps the focus after a click on it, and the menu's actions go from there.
+#[gpui::test]
+fn the_file_menu_works_after_a_click_in_the_sidebar(cx: &mut TestAppContext) {
+    cx.update(gpui::init);
+    let (gallery, cx) = cx.add_window_view(Gallery::new);
+    cx.update(|window, _| window.activate_window());
+    draw(cx);
+    let menu = cx.debug_bounds("native-skin-sidebar-item-8").unwrap();
+    cx.simulate_click(menu.center(), Modifiers::default());
+    draw(cx);
+
+    // The File button is the first in the row.
+    let row = cx.debug_bounds("row-Menu").unwrap();
+    cx.simulate_click(
+        row.origin + gpui::point(px(10.), px(10.)),
+        Modifiers::default(),
+    );
+    draw(cx);
+    let first = cx.debug_bounds("native-skin-command-0").unwrap();
+    cx.simulate_click(first.center(), Modifiers::default());
+    draw(cx);
+    gallery.read_with(cx, |gallery, _| {
+        assert_eq!(gallery.menus.last, "New Window");
+    });
 }
 
 #[gpui::test]

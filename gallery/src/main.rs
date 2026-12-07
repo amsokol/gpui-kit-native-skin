@@ -30,9 +30,10 @@ use gpui::prelude::*;
 use gpui::*;
 use gpui_kit_native_skin::{
     AlertDialog, Breadcrumb, BreadcrumbItem, Button, Checkbox, Collapsible, Combobox,
-    ComboboxMatching, Dialog, DialogAction, DialogClose, Input, Link, NumberInput, Progress, Radio,
-    RadioGroup, Select, Sidebar, Skin, Slider, Spinner, Switch, Tab, Tabs, Textarea, Toggle,
-    ToggleGroup, Tooltip, TooltipExt as _, set_skin, skin,
+    ComboboxMatching, ContextMenu, Dialog, DialogAction, DialogClose, Input, Link, MenuButton,
+    NumberInput, PopupMenu, PopupMenuItem, Progress, Radio, RadioGroup, Select, Sidebar, Skin,
+    Slider, Spinner, Switch, Tab, Tabs, Textarea, Toggle, ToggleGroup, Tooltip, TooltipExt as _,
+    set_skin, skin,
 };
 use gpui_rsx::{rsx, rsx_listener};
 
@@ -49,7 +50,22 @@ const SIDEBAR_WIDTH: f32 = 200.;
 /// The path of the Breadcrumb page, from its root.
 const FOLDERS: [&str; 3] = ["Home", "Documents", "Reports"];
 
-const PAGES: [(Page, &str); 21] = [
+actions!(
+    gallery,
+    [
+        /// The commands of the File menu of the Menu page, which have keys.
+        NewWindow,
+        /// Opens a file: the Open… command of that menu.
+        OpenFile,
+        /// Saves: the Save command of that menu.
+        SaveFile
+    ]
+);
+
+/// The ways the View menu of the Menu page sorts by.
+const SORTS: [&str; 3] = ["Name", "Date", "Size"];
+
+const PAGES: [(Page, &str); 22] = [
     (Page::Breadcrumb, "Breadcrumb"),
     (Page::Button, "Button"),
     (Page::Checkbox, "Checkbox"),
@@ -58,6 +74,7 @@ const PAGES: [(Page, &str); 21] = [
     (Page::Dialog, "Dialog"),
     (Page::Input, "Input"),
     (Page::Link, "Link"),
+    (Page::Menu, "Menu"),
     (Page::NumberInput, "NumberInput"),
     (Page::Progress, "Progress"),
     (Page::Radio, "Radio"),
@@ -149,6 +166,15 @@ struct Toggles {
     bold: bool,
     italic: bool,
     starred: bool,
+}
+
+/// What was last done by the menus of the Menu page, and what their checks show.
+#[derive(Debug, Clone, Copy)]
+struct Menus {
+    last: &'static str,
+    /// Which of [`SORTS`].
+    sort: usize,
+    hidden: bool,
 }
 
 /// What is on in the groups of the `ToggleGroup` page.
@@ -246,6 +272,7 @@ enum Page {
     Dialog,
     Input,
     Link,
+    Menu,
     NumberInput,
     Progress,
     Radio,
@@ -278,6 +305,8 @@ struct Gallery {
     toggles: Toggles,
     /// What is on, on the `ToggleGroup` page.
     groups: Groups,
+    /// What the menus of the Menu page hold.
+    menus: Menus,
     /// Which sections of the Collapsible page are open.
     sections: [bool; 2],
     /// How the last dialog of the Dialog page was answered.
@@ -320,6 +349,11 @@ impl Gallery {
                 side: [true, false, false],
                 marks: [false, true, false],
                 days: [true, false, true],
+            },
+            menus: Menus {
+                last: "none yet",
+                sort: 0,
+                hidden: false,
             },
             sections: [true, false],
             answer: "not yet",
@@ -963,6 +997,109 @@ fn radios(size: usize, align: usize, cx: &mut Context<Gallery>) -> Div {
     }
 }
 
+/// A command of a menu that changes what the page holds.
+fn command(
+    label: &'static str,
+    cx: &mut Context<Gallery>,
+    change: impl Fn(&mut Menus) + 'static,
+) -> PopupMenuItem {
+    let view = cx.entity();
+    PopupMenuItem::new(label).on_click(move |_, cx| {
+        view.update(cx, |view, cx| {
+            view.menus.last = label;
+            change(&mut view.menus);
+            cx.notify();
+        });
+    })
+}
+
+/// A handler of an action of the File menu, which names it as the last command.
+fn did<A>(
+    name: &'static str,
+    cx: &mut Context<Gallery>,
+) -> impl Fn(&A, &mut Window, &mut App) + 'static {
+    cx.listener(move |view, _: &A, _, cx| {
+        view.menus.last = name;
+        cx.notify();
+    })
+}
+
+fn file_menu(cx: &mut Context<Gallery>) -> PopupMenu {
+    // The keys of these are those bound to their actions.
+    PopupMenu::new()
+        .item(PopupMenuItem::new("New Window").action(Box::new(NewWindow)))
+        .item(
+            PopupMenuItem::new("Open…")
+                .icon(IconName::FolderOpen)
+                .action(Box::new(OpenFile)),
+        )
+        .item(PopupMenuItem::new("Save").action(Box::new(SaveFile)))
+        .item(PopupMenuItem::new("Revert").disabled(true))
+        .separator()
+        .item(command("Delete", cx, |_| {}).icon(IconName::Delete))
+}
+
+fn view_menu(menus: Menus, cx: &mut Context<Gallery>) -> PopupMenu {
+    let mut menu = PopupMenu::new().header("Sort By");
+    for (index, name) in SORTS.into_iter().enumerate() {
+        menu = menu
+            .item(command(name, cx, move |menus| menus.sort = index).selected(menus.sort == index));
+    }
+    let hidden = command("Show Hidden Files", cx, |menus| {
+        menus.hidden = !menus.hidden;
+    })
+    .checked(menus.hidden);
+    let share = PopupMenu::new()
+        .item(command("Mail", cx, |_| {}))
+        .item(command("Messages", cx, |_| {}))
+        .item(
+            PopupMenuItem::new("More").submenu(PopupMenu::new().item(command("Print", cx, |_| {}))),
+        );
+    menu.separator()
+        .item(hidden)
+        .item(PopupMenuItem::new("Share").submenu(share))
+}
+
+fn menus(menus: Menus, cx: &mut Context<Gallery>) -> Div {
+    let border = cx.theme().border;
+    let area = PopupMenu::new()
+        .item(command("Cut", cx, |_| {}))
+        .item(command("Copy", cx, |_| {}).icon(IconName::Copy))
+        .item(command("Paste", cx, |_| {}));
+    let file = MenuButton::new("file-menu")
+        .label("File")
+        .menu(file_menu(cx));
+    let view = MenuButton::new("view-menu")
+        .label("View")
+        .menu(view_menu(menus, cx));
+    let more = MenuButton::new("more-menu")
+        .icon(IconName::Ellipsis)
+        .accessibility_label("More")
+        .menu(PopupMenu::new().item(command("Settings", cx, |_| {})));
+    rsx! {
+        <div class="flex flex-col items-start" gap_3>
+            <div class="flex flex-wrap items-center" gap_3>
+                {file}
+                {view}
+                {more}
+                {MenuButton::new("disabled-menu").label("Disabled").disabled(true)}
+            </div>
+            {ContextMenu::new("area-menu")
+                .menu(area)
+                .flex()
+                .items_center()
+                .justify_center()
+                .w(px(320.))
+                .h(px(96.))
+                .rounded(px(8.))
+                .border_1()
+                .border_color(border)
+                .child("Right-click here")}
+            <Label(format!("Last command: {}", menus.last)) />
+        </div>
+    }
+}
+
 /// A handler that keeps what a control chose: a radio group's index, a slider's value.
 fn chosen<T: Copy + 'static>(
     cx: &mut Context<Gallery>,
@@ -1070,6 +1207,7 @@ fn page(gallery: &Gallery, cx: &mut Context<Gallery>) -> Div {
         },
         Page::Input => section("Input", inputs(&gallery.fields)),
         Page::Link => section("Link", links(gallery.followed, cx)),
+        Page::Menu => section("Menu", menus(gallery.menus, cx)),
         Page::NumberInput => section("NumberInput", number_inputs(&gallery.fields)),
         Page::Progress => section("Progress", progress_bars(gallery.done, cx)),
         Page::Radio => section("Radio", radios(gallery.size, gallery.align, cx)),
@@ -1098,7 +1236,11 @@ impl Render for Gallery {
         // The sidebar paints its own background into this corner of the window.
         let corner = window_corner_radii(window, cx).bottom_left;
         rsx! {
-            <div class="size-full flex flex-col">
+            // The actions of the Menu page's File menu, heard from wherever the focus is.
+            <div class="size-full flex flex-col"
+                on_action={did::<NewWindow>("New Window", cx)}
+                on_action={did::<OpenFile>("Open…", cx)}
+                on_action={did::<SaveFile>("Save", cx)}>
                 {title_bar(cx)}
                 <div class="flex-1 flex overflow-hidden">
                     <Sidebar("pages") accessibility_label="Controls" items={PAGES}
@@ -1127,6 +1269,11 @@ fn main() {
         .with_assets(gpui::assets::Assets)
         .run(|cx: &mut App| {
             gpui::init(cx);
+            cx.bind_keys([
+                KeyBinding::new("ctrl-n", NewWindow, None),
+                KeyBinding::new("ctrl-o", OpenFile, None),
+                KeyBinding::new("ctrl-s", SaveFile, None),
+            ]);
             cx.on_window_closed(|cx, _| {
                 if cx.windows().is_empty() {
                     cx.quit();

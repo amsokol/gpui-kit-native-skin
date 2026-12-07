@@ -19,8 +19,10 @@ use super::look::{FieldPaint, InputLook};
 use super::menu;
 use crate::Skin;
 use crate::draw::{focus_rings, overlay, palette};
-use crate::menu::commands::{self, CommandMenu};
+use crate::menu::commands::{self, CommandMenu, Opening};
 use crate::menu::look::commands_look;
+use crate::menu::place::At;
+use crate::menu::rows;
 use crate::scroll;
 use crate::scroll::look::scrollbar_look;
 use crate::skin::text_size;
@@ -95,13 +97,13 @@ impl<M: InputModeKind> Field<M> {
         }
         field.style().refine(&style);
 
-        let menu = (!disabled)
-            .then(|| {
-                let mut look = commands_look(skin, palette(cx));
-                look.text_size = text_size(skin, look.text_size, cx);
-                commands::render(&menu, &look, cx)
-            })
-            .flatten();
+        let menu = if disabled {
+            Vec::new()
+        } else {
+            let mut look = commands_look(skin, palette(cx));
+            look.menu.text_size = text_size(skin, look.menu.text_size, cx);
+            rows::render(&menu, &look, window, cx)
+        };
 
         field
             .child(border(&look, paint))
@@ -255,8 +257,14 @@ fn follow_presses<M: InputModeKind>(
                 let has_value = field
                     .upgrade()
                     .is_some_and(|state| !state.read(cx).value().is_empty());
-                let entries = menu::entries(skin, can, has_value, cx);
-                commands::open(&menu, entries, position, owner.clone(), window, cx);
+                let opening = Opening {
+                    entries: menu::entries(skin, can, has_value, cx).into(),
+                    at: At::Pointer(position),
+                    owner: owner.clone(),
+                    skin,
+                    by_keyboard: false,
+                };
+                commands::open(&menu, opening, window, cx);
             }
         }));
     });

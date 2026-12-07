@@ -14,7 +14,7 @@ use super::Textarea;
 use crate::draw::palette;
 use crate::input::FIELD_SELECTOR;
 use crate::input::look::input_look;
-use crate::menu::commands::{COMMAND_SELECTOR, MENU_SELECTOR};
+use crate::menu::rows::{COMMAND_SELECTOR, MENU_SELECTOR};
 use crate::scroll::look::{ThumbLook, scrollbar_look};
 use crate::{Skin, set_skin};
 

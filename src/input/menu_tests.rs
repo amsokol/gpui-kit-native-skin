@@ -12,7 +12,7 @@ use gpui::{
 
 use super::{FIELD_SELECTOR, Input};
 use crate::draw::FOCUS_RING_SELECTOR;
-use crate::menu::commands::{COMMAND_SELECTOR, MENU_SELECTOR};
+use crate::menu::rows::{COMMAND_SELECTOR, MENU_SELECTOR};
 use crate::{Skin, set_skin};
 
 struct Harness {
@@ -299,4 +299,18 @@ fn a_disabled_field_has_no_menu(cx: &mut TestAppContext) {
     let (cx, _) = open(cx, Skin::Windows, ada, true);
     right_press(cx);
     assert!(!is_open(cx));
+}
+
+#[gpui::test]
+fn the_menu_of_gnome_is_centered_under_the_pointer(cx: &mut TestAppContext) {
+    let (cx, _) = open(cx, Skin::Adwaita, ada, false);
+    let field = cx.debug_bounds(FIELD_SELECTOR).unwrap();
+    let at = point(field.center().x, field.center().y);
+    cx.simulate_mouse_down(at, MouseButton::Right, Modifiers::default());
+    cx.simulate_mouse_up(at, MouseButton::Right, Modifiers::default());
+    draw(cx);
+    let menu = cx.debug_bounds(MENU_SELECTOR).unwrap();
+    // Past the arrow.
+    assert!((menu.top() - at.y - px(12.)).abs() <= px(1.));
+    assert!((menu.center().x - at.x).abs() <= px(1.));
 }

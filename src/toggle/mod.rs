@@ -160,6 +160,7 @@ impl RenderOnce for Toggle {
             ring: ring_shown(&focus_handle, disabled, window),
             icon: self.icon,
             label: self.label,
+            trailing: None,
             tooltip: self.tooltip,
         };
         face.draw(toggle, &self.style)

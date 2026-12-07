@@ -13,8 +13,8 @@ use gpui::{
 
 use super::{BUTTON_SELECTOR, Combobox, ComboboxMatching, view};
 use crate::input::FIELD_SELECTOR;
-use crate::menu::commands::MENU_SELECTOR;
 use crate::menu::list::OPTION_SELECTOR;
+use crate::menu::rows::MENU_SELECTOR;
 use crate::{Button, Skin, set_skin};
 
 const SKINS: [Skin; 3] = [Skin::Mac, Skin::Windows, Skin::Adwaita];

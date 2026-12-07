@@ -12,9 +12,11 @@ the system's own widgets.
 | `Checkbox` | [reference/checkbox.md](reference/checkbox.md) |
 | `Collapsible` | [reference/collapsible.md](reference/collapsible.md) |
 | `Combobox` | [reference/combobox.md](reference/combobox.md) |
+| `ContextMenu` | [reference/menu.md](reference/menu.md) |
 | `Dialog`, `AlertDialog` | [reference/dialog.md](reference/dialog.md) |
 | `Input` | [reference/input.md](reference/input.md), [its menu](reference/menu.md) |
 | `Link` | [reference/link.md](reference/link.md) |
+| `MenuButton` | [reference/menu-button.md](reference/menu-button.md), [its menu](reference/menu.md) |
 | `NumberInput` | [reference/number-input.md](reference/number-input.md) |
 | `Progress` | [reference/progress.md](reference/progress.md) |
 | `Radio`, `RadioGroup` | [reference/radio.md](reference/radio.md) |
@@ -168,6 +170,30 @@ Select::new("country")
     .selected(1)
     .searchable(true)
     .on_change(|country, _, _| {});
+```
+
+A menu is a `PopupMenu`, written anew as the window draws. A `MenuButton` opens it
+below itself, and a `ContextMenu` gives it to what it wraps, on a right click. A command
+sends an action, calls `on_click`, or both; the keys bound to the action are written
+beside it:
+
+```rust
+use gpui_kit_native_skin::{ContextMenu, MenuButton, PopupMenu, PopupMenuItem};
+
+MenuButton::new("view").label("View").menu(
+    PopupMenu::new()
+        .item(PopupMenuItem::new("Copy").action(Box::new(gpui::base::input::Copy)))
+        .separator()
+        .item(PopupMenuItem::new("Show Hidden Files").checked(true).on_click(|_, _| {}))
+        .item(
+            PopupMenuItem::new("Share")
+                .submenu(PopupMenu::new().item(PopupMenuItem::new("Mail"))),
+        ),
+);
+
+ContextMenu::new("canvas")
+    .menu(PopupMenu::new().item(PopupMenuItem::new("Paste").on_click(|_, _| {})))
+    .child("Right-click here");
 ```
 
 A field for several lines takes a `TextareaState`. It wraps the lines at the words, is as

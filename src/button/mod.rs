@@ -8,7 +8,9 @@ use std::rc::Rc;
 use gpui::base::Button as BaseButton;
 use gpui::component::{Icon, IconName, Sizable as _};
 use gpui::prelude::*;
-use gpui::{App, ClickEvent, ElementId, FocusHandle, SharedString, StyleRefinement, Window, px};
+use gpui::{
+    AnyElement, App, ClickEvent, ElementId, FocusHandle, SharedString, StyleRefinement, Window, px,
+};
 
 use crate::Skin;
 use crate::draw::{GROUP, edge_line, focus_rings, palette, surface};
@@ -41,6 +43,8 @@ pub(crate) struct Face {
     pub(crate) ring: bool,
     pub(crate) icon: Option<IconName>,
     pub(crate) label: Option<SharedString>,
+    /// What stands after the label, such as the arrow of a button with a menu.
+    pub(crate) trailing: Option<AnyElement>,
     pub(crate) tooltip: Option<SharedString>,
 }
 
@@ -57,11 +61,12 @@ impl Face {
             ring,
             icon,
             label,
+            trailing,
             tooltip,
         } = self;
         let metrics = look.metrics;
         let paint = if disabled { look.disabled } else { look.rest };
-        let icon_only = icon.is_some() && label.is_none();
+        let icon_only = icon.is_some() && label.is_none() && trailing.is_none();
         let padding = if icon.is_some() {
             metrics.padding_with_icon
         } else {
@@ -108,6 +113,7 @@ impl Face {
         element
             .children(icon.map(|icon| Icon::new(icon).with_size(px(metrics.icon_size))))
             .children(label)
+            .children(trailing)
             .children(
                 look.edge
                     .filter(|_| !disabled)
@@ -290,6 +296,7 @@ impl RenderOnce for Button {
             ring: ring_shown(&focus_handle, disabled, window),
             icon: self.icon,
             label: self.label,
+            trailing: None,
             tooltip: self.tooltip,
         };
         face.draw(button, &self.style)

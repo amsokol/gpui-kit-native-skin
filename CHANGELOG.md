@@ -30,6 +30,10 @@ everything is under "Unreleased".
 
 ### Added
 
+- `MenuButton`, a button with a menu, and `ContextMenu`, the menu of a right click, with
+  `PopupMenu` and `PopupMenuItem`: commands with icons, the keys bound to their actions,
+  checks and groups of one, titles and submenus. The menu of GNOME's skin has an arrow
+  toward what opened it, also in a text field.
 - `Combobox`, a field to type any text in with a list of values for it: macOS's combo box,
   Windows' editable combo box, GNOME's entry linked to a button. The list narrows as text
   is typed, or with `ComboboxMatching::Highlight` stays whole and highlights a match.

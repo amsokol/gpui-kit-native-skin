@@ -5,7 +5,7 @@ use gpui::base::input::{Copy, Cut, Delete, InputContextMenuCapabilities, Paste, 
 use gpui::{Action, App, Global, SharedString};
 
 use crate::Skin;
-use crate::menu::commands::{Command, Entry};
+use crate::menu::commands::{Command, Entry, Keys, Tick};
 
 /// What the menu of a field is made of text: English unless the application sets its own
 /// with [`set_input_menu_labels`].
@@ -72,12 +72,19 @@ pub(super) fn entries(
     let editable = can.is_editable();
     let entry = |label: SharedString, keys: &'static str, enabled, action: Box<dyn Action>| {
         // Windows writes the keys beside a command; the others don't here.
-        let shortcut = shows_keys(skin).then(|| keys.into());
+        let keys = if shows_keys(skin) {
+            Keys::Written(keys.into())
+        } else {
+            Keys::Unwritten
+        };
         Entry::Command(Command {
             label,
-            shortcut,
+            icon: None,
+            tick: Tick::None,
+            keys,
             enabled,
-            action,
+            action: Some(action),
+            on_click: None,
         })
     };
     let cut = entry(

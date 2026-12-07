@@ -2,8 +2,12 @@
 //! commands draw alike. What a part does is its owner's.
 
 pub(crate) mod commands;
+pub(crate) mod items;
+mod keys;
 pub(crate) mod list;
 pub(crate) mod look;
+pub(crate) mod place;
+pub(crate) mod rows;
 
 use gpui::prelude::*;
 use gpui::{Div, ElementId, Pixels, Stateful, div, px};
