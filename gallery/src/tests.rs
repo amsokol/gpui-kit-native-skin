@@ -182,6 +182,33 @@ fn the_file_menu_works_after_a_click_in_the_sidebar(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn the_title_bars_menu_reaches_the_application(cx: &mut TestAppContext) {
+    cx.update(gpui::init);
+    let (gallery, cx) = cx.add_window_view(Gallery::new);
+    cx.update(|window, cx| {
+        window.activate_window();
+        set_skin(cx, Skin::Windows);
+    });
+    let click = |cx: &mut VisualTestContext, selector: &'static str| {
+        draw(cx);
+        let at = cx.debug_bounds(selector).unwrap().center();
+        cx.simulate_click(at, Modifiers::default());
+        draw(cx);
+    };
+    click(cx, "native-skin-app-menu-title-0");
+    click(cx, "native-skin-command-0");
+    gallery.read_with(cx, |gallery, _| {
+        assert_eq!(gallery.menus.last, "New Window");
+    });
+
+    // View, Theme, Dark.
+    click(cx, "native-skin-app-menu-title-2");
+    click(cx, "native-skin-command-0");
+    click(cx, "native-skin-command-1-1");
+    cx.update(|_, cx| assert!(cx.theme().mode.is_dark()));
+}
+
+#[gpui::test]
 fn the_sidebar_page_has_room_for_its_whole_sample(cx: &mut TestAppContext) {
     cx.update(gpui::init);
     let (gallery, cx) = cx.add_window_view(Gallery::new);

@@ -69,8 +69,9 @@ decides when to release.
   Don't write it here, and don't wrap `gpui::component`'s styled controls. Five
   exceptions, each the owner's: `gpui::base` has no menu, so `src/menu/commands.rs` has
   the keys, highlight and closing of a menu of commands (2026-12-05) and of its
-  submenus, `src/context_menu/` opens one by the system's presses and keys, and
-  `src/menu_button/` by Down (2026-12-07); its textarea keeps
+  submenus, `src/context_menu/` opens one by the system's presses and keys,
+  `src/menu_button/` by Down, and `src/app_menu_bar/` moves along the application's
+  menu bar and takes Alt and F10 (2026-12-07); its textarea keeps
   Tab to indent, so `src/input/field.rs` moves the focus out of a `Textarea` by the
   system's keys (2026-12-05); and its toggle group is a container alone, so
   `src/toggle_group/` works out the new values of a click, as GPUI Kit's group does
@@ -81,7 +82,7 @@ decides when to release.
   (2026-12-07).
 - Menus draw their panel and rows with `src/menu/`; the lists of options of `Select` and
   `Combobox` are `src/menu/list.rs`. A menu of commands is `src/menu/commands.rs` and
-  `rows.rs`, for the field, the button and the area alike.
+  `rows.rs`, for the field, the button, the area and the application's menu alike.
 - `Input` and `Textarea` are one field, `src/input/field.rs`. A scrollbar takes its look
   from `src/scroll/`.
 - A look is data: a pure function of `Skin` and the application's colors

@@ -19,7 +19,7 @@ use self::look::{MenuButtonLook, menu_button_look};
 use crate::Skin;
 use crate::button::{Face, ring_shown};
 use crate::draw::palette;
-use crate::menu::commands::{self, CommandMenu, Entry, Opening};
+use crate::menu::commands::{self, CommandMenu, Entry, OnFlag, Opening};
 use crate::menu::items::PopupMenu;
 use crate::menu::look::commands_look;
 use crate::menu::place::At;
@@ -140,7 +140,6 @@ impl Styled for MenuButton {
 }
 
 /// What opening the menu from the button takes.
-#[derive(Clone)]
 struct Trigger {
     menu: Entity<CommandMenu>,
     entries: Rc<[Entry]>,
@@ -159,46 +158,46 @@ impl Trigger {
             owner,
             skin: self.skin,
             by_keyboard,
+            ends: None,
         };
         commands::open(&self.menu, opening, window, cx);
     }
+}
 
-    fn toggle(&self, by_keyboard: bool, window: &mut Window, cx: &mut App) {
-        if self.menu.read(cx).is_open() {
-            commands::close(&self.menu, window, cx);
-        } else {
-            self.open(by_keyboard, window, cx);
-        }
-    }
-
-    /// Lets the presses and keys of `button` open and close the menu.
-    fn listen(self, button: BaseButton) -> BaseButton {
-        let (pressed, clicked, keyed) = (self.clone(), self.clone(), self);
-        button
-            .on_mouse_down(MouseButton::Left, move |_, window, cx| {
-                // The focus stays where it is, and a title bar under the button does
-                // not start to move the window.
-                window.prevent_default();
+/// Lets the presses and keys of `button` open and close `menu`, which `open` opens.
+pub(crate) fn listen(button: BaseButton, menu: &Entity<CommandMenu>, open: OnFlag) -> BaseButton {
+    let toggle = {
+        let (menu, open) = (menu.clone(), open.clone());
+        Rc::new(move |by_keyboard, window: &mut Window, cx: &mut App| {
+            if menu.read(cx).is_open() {
+                commands::close(&menu, window, cx);
+            } else {
+                open(by_keyboard, window, cx);
+            }
+        })
+    };
+    let (clicked, menu) = (toggle.clone(), menu.clone());
+    button
+        .on_mouse_down(MouseButton::Left, move |_, window, cx| {
+            // The focus stays where it is, and a title bar under the button does not
+            // start to move the window.
+            window.prevent_default();
+            cx.stop_propagation();
+            toggle(false, window, cx);
+        })
+        // A press has done its part; this is Enter and Space.
+        .on_click(move |event, window, cx| {
+            if event.is_keyboard() {
+                clicked(true, window, cx);
+            }
+        })
+        .on_key_down(move |event: &KeyDownEvent, window, cx| {
+            let stroke = &event.keystroke;
+            if stroke.key == "down" && !stroke.modifiers.modified() && !menu.read(cx).is_open() {
                 cx.stop_propagation();
-                pressed.toggle(false, window, cx);
-            })
-            // A press has done its part; this is Enter and Space.
-            .on_click(move |event, window, cx| {
-                if event.is_keyboard() {
-                    clicked.toggle(true, window, cx);
-                }
-            })
-            .on_key_down(move |event: &KeyDownEvent, window, cx| {
-                let stroke = &event.keystroke;
-                if stroke.key == "down"
-                    && !stroke.modifiers.modified()
-                    && !keyed.menu.read(cx).is_open()
-                {
-                    cx.stop_propagation();
-                    keyed.open(true, window, cx);
-                }
-            })
-    }
+                open(true, window, cx);
+            }
+        })
 }
 
 impl RenderOnce for MenuButton {
@@ -263,7 +262,11 @@ impl RenderOnce for MenuButton {
             button = button.accessibility_label(name);
         }
         if !disabled {
-            button = trigger.listen(button);
+            button = listen(
+                button,
+                &menu,
+                Rc::new(move |by_keyboard, window, cx| trigger.open(by_keyboard, window, cx)),
+            );
         }
         let control = menu.clone();
         let mut look = commands_look(skin, palette(cx));

@@ -30,6 +30,8 @@ everything is under "Unreleased".
 
 ### Added
 
+- `AppMenuBar`, the menu of `cx.set_menus` in a window: a menu bar in Windows' skin, a
+  button in GNOME's, nothing in the Mac's.
 - `MenuButton`, a button with a menu, and `ContextMenu`, the menu of a right click, with
   `PopupMenu` and `PopupMenuItem`: commands with icons, the keys bound to their actions,
   checks and groups of one, titles and submenus. The menu of GNOME's skin has an arrow

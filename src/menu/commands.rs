@@ -19,6 +19,10 @@ use crate::Skin;
 /// What a command calls when it is chosen.
 pub(crate) type OnClick = Rc<dyn Fn(&mut Window, &mut App)>;
 
+/// What a bar calls to go to a neighbor of the menu, after it if true, and a button to
+/// open its menu, by the keyboard if true.
+pub(crate) type OnFlag = Rc<dyn Fn(bool, &mut Window, &mut App)>;
+
 /// What stands before a command's label to say it is on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Tick {
@@ -134,6 +138,15 @@ pub(crate) fn manners(skin: Skin) -> Manners {
     }
 }
 
+/// What the menu of a bar does past its ends.
+#[derive(Clone)]
+pub(crate) struct Ends {
+    /// Left or Right with nowhere to go in the menu: to the neighbor, after it if true.
+    pub(crate) step: OnFlag,
+    /// Escape has closed the whole menu.
+    pub(crate) escaped: OnClick,
+}
+
 /// The menu itself, or one of its open submenus.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Level {
@@ -152,6 +165,7 @@ pub(crate) struct Open {
     active: usize,
     /// What had the focus, which gets it back and then the command chosen.
     pub(crate) owner: FocusHandle,
+    ends: Option<Ends>,
     /// Where the rows that open submenus were drawn, by level and line.
     pub(crate) rows: HashMap<(usize, usize), Bounds<Pixels>>,
     /// Where each panel was drawn, by level.
@@ -340,19 +354,23 @@ fn key(menu: &Entity<CommandMenu>, stroke: &Keystroke, window: &mut Window, cx: 
         return false;
     }
     let key = stroke.key.as_str();
-    let Some((skin, depth, highlighted, stops, levels)) = menu.read(cx).open.as_ref().map(|open| {
-        let depth = open.active;
-        (
-            open.skin,
-            depth,
-            open.highlighted(depth),
-            open.stops(depth),
-            open.levels.len(),
-        )
-    }) else {
+    let Some(open) = menu.read(cx).open.as_ref() else {
         return false;
     };
-    let manners = manners(skin);
+    let depth = open.active;
+    let highlighted = open.highlighted(depth);
+    let stops = open.stops(depth);
+    let levels = open.levels.len();
+    let manners = manners(open.skin);
+    let ends = open.ends.clone();
+    // The line of a submenu under the highlight.
+    let submenu = match highlighted {
+        Some(Stop::Row(row)) => open
+            .entries(depth)
+            .is_some_and(|entries| entries.get(row).and_then(Entry::submenu).is_some())
+            .then_some(row),
+        _ => None,
+    };
     match key {
         "down" => walk(menu, depth, step(&stops, highlighted, true), cx),
         "up" => walk(menu, depth, step(&stops, highlighted, false), cx),
@@ -364,13 +382,19 @@ fn key(menu: &Entity<CommandMenu>, stroke: &Keystroke, window: &mut Window, cx: 
             }
         }
         "right" => {
-            if let Some(Stop::Row(row)) = highlighted {
+            if let Some(row) = submenu {
                 change(menu, cx, |open| open.expand(depth, row, true));
+            } else if let Some(ends) = ends {
+                (ends.step)(true, window, cx);
             }
         }
         "left" => {
+            if depth == 0 {
+                if let Some(ends) = ends {
+                    (ends.step)(false, window, cx);
+                }
             // A submenu in the menu's place is left by its row that goes back.
-            if !manners.slides || highlighted == Some(Stop::Back) {
+            } else if !manners.slides || highlighted == Some(Stop::Back) {
                 change(menu, cx, |open| open.go_back(depth));
             }
         }
@@ -379,6 +403,9 @@ fn key(menu: &Entity<CommandMenu>, stroke: &Keystroke, window: &mut Window, cx: 
                 change(menu, cx, |open| open.go_back(levels - 1));
             } else {
                 close(menu, window, cx);
+                if let Some(ends) = ends {
+                    (ends.escaped)(window, cx);
+                }
             }
         }
         "tab" => close(menu, window, cx),
@@ -550,6 +577,8 @@ pub(crate) struct Opening {
     pub(crate) skin: Skin,
     /// The keyboard opened it, so its first row is highlighted.
     pub(crate) by_keyboard: bool,
+    /// For the menu of a bar.
+    pub(crate) ends: Option<Ends>,
 }
 
 /// Opens the menu, and gives it the focus. A menu with no lines does not open.
@@ -565,6 +594,7 @@ pub(crate) fn open(
         owner,
         skin,
         by_keyboard,
+        ends,
     } = opening;
     if entries.is_empty() {
         return;
@@ -581,6 +611,7 @@ pub(crate) fn open(
             }],
             active: 0,
             owner,
+            ends,
             rows: HashMap::new(),
             panels: HashMap::new(),
             _popover: popover,

@@ -263,6 +263,7 @@ fn follow_presses<M: InputModeKind>(
                     owner: owner.clone(),
                     skin,
                     by_keyboard: false,
+                    ends: None,
                 };
                 commands::open(&menu, opening, window, cx);
             }

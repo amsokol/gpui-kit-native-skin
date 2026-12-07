@@ -123,6 +123,7 @@ impl Area {
             owner,
             skin: self.skin,
             by_keyboard,
+            ends: None,
         };
         commands::open(&self.menu, opening, window, cx);
     }

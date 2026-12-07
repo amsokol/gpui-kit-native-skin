@@ -7,6 +7,7 @@ the system's own widgets.
 
 | Control | Reference |
 |---|---|
+| `AppMenuBar` | [reference/app-menu-bar.md](reference/app-menu-bar.md), [its menu](reference/menu.md) |
 | `Breadcrumb` | [reference/breadcrumb.md](reference/breadcrumb.md) |
 | `Button` | [reference/button.md](reference/button.md) |
 | `Checkbox` | [reference/checkbox.md](reference/checkbox.md) |
@@ -194,6 +195,23 @@ MenuButton::new("view").label("View").menu(
 ContextMenu::new("canvas")
     .menu(PopupMenu::new().item(PopupMenuItem::new("Paste").on_click(|_, _| {})))
     .child("Right-click here");
+```
+
+The application's own menu is what you give `cx.set_menus`. Put an `AppMenuBar` in the
+window's title bar: it is a menu bar in Windows' skin, a button with all the menus in
+GNOME's, and nothing in the Mac's, where the system shows the menu at the top of the
+screen. Handle the actions at the window's root or with `cx.on_action`: a command that
+nothing handles can't be chosen. After a second `set_menus`, call `cx.refresh_windows()`.
+
+```rust
+use gpui::{Menu, MenuItem, actions};
+use gpui_kit_native_skin::AppMenuBar;
+
+actions!(app, [NewWindow]);
+
+cx.set_menus([Menu::new("File").items([MenuItem::action("New Window", NewWindow)])]);
+// In the title bar:
+AppMenuBar::new("app-menu");
 ```
 
 A field for several lines takes a `TextareaState`. It wraps the lines at the words, is as

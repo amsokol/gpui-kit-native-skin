@@ -29,7 +29,7 @@ use gpui::component::{
 use gpui::prelude::*;
 use gpui::*;
 use gpui_kit_native_skin::{
-    AlertDialog, Breadcrumb, BreadcrumbItem, Button, Checkbox, Collapsible, Combobox,
+    AlertDialog, AppMenuBar, Breadcrumb, BreadcrumbItem, Button, Checkbox, Collapsible, Combobox,
     ComboboxMatching, ContextMenu, Dialog, DialogAction, DialogClose, Input, Link, MenuButton,
     NumberInput, PopupMenu, PopupMenuItem, Progress, Radio, RadioGroup, Select, Sidebar, Skin,
     Slider, Spinner, Switch, Tab, Tabs, Textarea, Toggle, ToggleGroup, Tooltip, TooltipExt as _,
@@ -58,7 +58,13 @@ actions!(
         /// Opens a file: the Open… command of that menu.
         OpenFile,
         /// Saves: the Save command of that menu.
-        SaveFile
+        SaveFile,
+        /// Closes the gallery: the application's menu.
+        Quit,
+        /// Takes the light theme: the application's menu.
+        LightTheme,
+        /// Takes the dark theme: the application's menu.
+        DarkTheme
     ]
 );
 
@@ -331,6 +337,7 @@ struct Gallery {
 
 impl Gallery {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        cx.set_menus(app_menus(cx.theme().mode));
         Self {
             page: Page::Button,
             clicks: 0,
@@ -374,6 +381,31 @@ impl Gallery {
     }
 }
 
+/// The application's menu, which the title bar shows in the skins of Windows and GNOME,
+/// and a Mac at the top of the screen.
+fn app_menus(mode: ThemeMode) -> [Menu; 3] {
+    let theme = Menu::new("Theme").items([
+        MenuItem::action("Light", LightTheme).checked(!mode.is_dark()),
+        MenuItem::action("Dark", DarkTheme).checked(mode.is_dark()),
+    ]);
+    [
+        Menu::new("File").items([
+            MenuItem::action("New Window", NewWindow),
+            MenuItem::action("Open…", OpenFile),
+            MenuItem::action("Save", SaveFile),
+            MenuItem::separator(),
+            MenuItem::action("Quit", Quit),
+        ]),
+        // A field of text does these: without one in focus they can't be chosen.
+        Menu::new("Edit").items([
+            MenuItem::os_action("Cut", gpui::base::input::Cut, OsAction::Cut),
+            MenuItem::os_action("Copy", gpui::base::input::Copy, OsAction::Copy),
+            MenuItem::os_action("Paste", gpui::base::input::Paste, OsAction::Paste),
+        ]),
+        Menu::new("View").items([MenuItem::submenu(theme)]),
+    ]
+}
+
 /// Sets the mode, and over the theme's own values the system's font and, if it has one,
 /// its accent. This is the window's theme, which the controls take.
 fn apply_theme(mode: ThemeMode, window: Option<&mut Window>, cx: &mut App) {
@@ -386,6 +418,9 @@ fn apply_theme(mode: ThemeMode, window: Option<&mut Window>, cx: &mut App) {
             theme.primary_foreground = accent.foreground();
         });
     }
+    // The menu's check follows.
+    cx.set_menus(app_menus(mode));
+    cx.refresh_windows();
 }
 
 /// The system's light or dark mode, to start in. On Linux "light" cannot be told apart
@@ -428,7 +463,10 @@ fn title_bar(cx: &App) -> impl IntoElement {
     rsx! {
         <TitleBar::new h={px(TITLE_BAR_HEIGHT)}>
             <div class="flex-1 flex items-center justify-between">
-                <Label("Gallery") />
+                <div class="flex items-center" gap_2>
+                    <AppMenuBar("app-menu") />
+                    <Label("Gallery") />
+                </div>
                 // Occluded, so that Windows takes no press here for a drag of the window.
                 <div class="flex items-center" pr_2 gap_2 occlude>
                     <Select("platform") accessibility_label="Platform"
@@ -1236,8 +1274,14 @@ impl Render for Gallery {
         // The sidebar paints its own background into this corner of the window.
         let corner = window_corner_radii(window, cx).bottom_left;
         rsx! {
-            // The actions of the Menu page's File menu, heard from wherever the focus is.
+            // The actions of the menus, heard from wherever the focus is.
             <div class="size-full flex flex-col"
+                on_action={|_: &LightTheme, window, cx| {
+                    apply_theme(ThemeMode::Light, Some(window), cx);
+                }}
+                on_action={|_: &DarkTheme, window, cx| {
+                    apply_theme(ThemeMode::Dark, Some(window), cx);
+                }}
                 on_action={did::<NewWindow>("New Window", cx)}
                 on_action={did::<OpenFile>("Open…", cx)}
                 on_action={did::<SaveFile>("Save", cx)}>
@@ -1274,6 +1318,7 @@ fn main() {
                 KeyBinding::new("ctrl-o", OpenFile, None),
                 KeyBinding::new("ctrl-s", SaveFile, None),
             ]);
+            cx.on_action(|_: &Quit, cx| cx.quit());
             cx.on_window_closed(|cx, _| {
                 if cx.windows().is_empty() {
                     cx.quit();

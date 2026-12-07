@@ -21,6 +21,7 @@ use super::{Common, DialogLabels, OpenChange};
 use crate::button::ring_shown;
 use crate::draw::{focus_rings, palette};
 use crate::look::{FocusRing, look};
+use crate::modal::{self, Modal};
 use crate::skin::text_size;
 use crate::{Button, Skin};
 
@@ -59,6 +60,8 @@ struct State {
     /// Whether the focus has been given back for a close that is yet to be drawn.
     given_back: bool,
     opened_by_trigger: bool,
+    /// Held while the dialog is open.
+    modal: Option<Modal>,
 }
 
 pub(super) fn render(
@@ -78,6 +81,7 @@ pub(super) fn render(
             was_open: false,
             given_back: false,
             opened_by_trigger: false,
+            modal: None,
         },
     );
     let open = common.handle.as_ref().map_or_else(
@@ -158,6 +162,10 @@ fn follow_focus(state: &Entity<State>, open: bool, window: &mut Window, cx: &mut
     };
     if open == was_open && !given_back {
         return;
+    }
+    if open != was_open {
+        let modal = open.then(|| modal::register(window, cx));
+        state.update(cx, |state, _| state.modal = modal);
     }
     let focused = window.focused(cx);
     state.update(cx, |state, _| {

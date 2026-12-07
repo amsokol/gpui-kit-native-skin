@@ -13,7 +13,7 @@
 //! one is needed.
 //!
 //! The controls are drawn, not the system's own widgets: [`AlertDialog`],
-//! [`Breadcrumb`], [`Button`], [`Checkbox`], [`Collapsible`], [`Combobox`],
+//! [`AppMenuBar`], [`Breadcrumb`], [`Button`], [`Checkbox`], [`Collapsible`], [`Combobox`],
 //! [`ContextMenu`], [`Dialog`], [`Input`], [`Link`], [`MenuButton`], [`NumberInput`],
 //! [`Progress`], [`Radio`] in a [`RadioGroup`], [`Select`], [`Sidebar`], [`Slider`],
 //! [`Spinner`], [`Switch`], [`Tabs`], [`Textarea`], [`Toggle`], [`ToggleGroup`] and
@@ -50,6 +50,7 @@ compile_error!(
      `windows` and `adwaita`"
 );
 
+mod app_menu_bar;
 mod breadcrumb;
 mod button;
 mod checkbox;
@@ -64,6 +65,7 @@ mod link;
 mod look;
 mod menu;
 mod menu_button;
+mod modal;
 mod number_input;
 mod progress;
 mod radio;
@@ -80,6 +82,7 @@ mod toggle;
 mod toggle_group;
 mod tooltip;
 
+pub use app_menu_bar::AppMenuBar;
 pub use breadcrumb::{Breadcrumb, BreadcrumbItem};
 pub use button::Button;
 pub use checkbox::Checkbox;
