@@ -30,8 +30,8 @@ use gpui::prelude::*;
 use gpui::*;
 use gpui_kit_native_skin::{
     Breadcrumb, BreadcrumbItem, Button, Checkbox, Input, NumberInput, Progress, Radio, RadioGroup,
-    Select, Sidebar, Skin, Slider, Spinner, Switch, Textarea, Toggle, Tooltip, TooltipExt as _,
-    set_skin, skin,
+    Select, Sidebar, Skin, Slider, Spinner, Switch, Textarea, Toggle, ToggleGroup, Tooltip,
+    TooltipExt as _, set_skin, skin,
 };
 use gpui_rsx::{rsx, rsx_listener};
 
@@ -48,7 +48,7 @@ const SIDEBAR_WIDTH: f32 = 200.;
 /// The path of the Breadcrumb page, from its root.
 const FOLDERS: [&str; 3] = ["Home", "Documents", "Reports"];
 
-const PAGES: [(Page, &str); 15] = [
+const PAGES: [(Page, &str); 16] = [
     (Page::Breadcrumb, "Breadcrumb"),
     (Page::Button, "Button"),
     (Page::Checkbox, "Checkbox"),
@@ -63,6 +63,7 @@ const PAGES: [(Page, &str); 15] = [
     (Page::Switch, "Switch"),
     (Page::Textarea, "Textarea"),
     (Page::Toggle, "Toggle"),
+    (Page::ToggleGroup, "ToggleGroup"),
     (Page::Tooltip, "Tooltip"),
 ];
 
@@ -86,6 +87,14 @@ struct Toggles {
     bold: bool,
     italic: bool,
     starred: bool,
+}
+
+/// What is on in the groups of the `ToggleGroup` page.
+#[derive(Debug, Clone, Copy)]
+struct Groups {
+    side: [bool; 3],
+    marks: [bool; 3],
+    days: [bool; 3],
 }
 
 /// The values of the check boxes.
@@ -166,6 +175,7 @@ enum Page {
     Switch,
     Textarea,
     Toggle,
+    ToggleGroup,
     Tooltip,
 }
 
@@ -180,6 +190,8 @@ struct Gallery {
     quiet: bool,
     /// What is on, on the Toggle page.
     toggles: Toggles,
+    /// What is on, on the `ToggleGroup` page.
+    groups: Groups,
     /// What is checked on the Checkbox page.
     checks: Checks,
     /// What the groups of the Radio page have chosen, the one in a column and in a row.
@@ -209,6 +221,11 @@ impl Gallery {
                 bold: true,
                 italic: false,
                 starred: false,
+            },
+            groups: Groups {
+                side: [true, false, false],
+                marks: [false, true, false],
+                days: [true, false, true],
             },
             checks: Checks {
                 terms: false,
@@ -479,6 +496,77 @@ fn toggles(on: Toggles, cx: &mut Context<Gallery>) -> Div {
     }
 }
 
+/// One of three, any of three, three buttons and a disabled group.
+fn toggle_groups(on: Groups, cx: &mut Context<Gallery>) -> Div {
+    let Groups { side, marks, days } = on;
+    let side_toggles = |id: [&'static str; 3]| {
+        id.into_iter()
+            .zip(["Left", "Center", "Right"])
+            .zip(side)
+            .map(|((id, label), on)| Toggle::new(id).label(label).checked(on))
+    };
+    let side_group = ToggleGroup::new("side")
+        .segmented()
+        .single()
+        .children(side_toggles(["left", "center", "right"]))
+        .on_click(cx.listener(|view, values: &Vec<bool>, _, cx| {
+            set(&mut view.groups.side, values);
+            cx.notify();
+        }));
+    let mark_group = ToggleGroup::new("marks")
+        .segmented()
+        .children(
+            [
+                ("star", "Starred", IconName::Star),
+                ("heart", "Liked", IconName::Heart),
+                ("eye", "Watched", IconName::Eye),
+            ]
+            .into_iter()
+            .zip(marks)
+            .map(|((id, name, icon), on)| {
+                Toggle::new(id)
+                    .icon(icon)
+                    .accessibility_label(name)
+                    .tooltip(name)
+                    .checked(on)
+            }),
+        )
+        .on_click(cx.listener(|view, values: &Vec<bool>, _, cx| {
+            set(&mut view.groups.marks, values);
+            cx.notify();
+        }));
+    let day_group = ToggleGroup::new("days")
+        .children(
+            ["Mon", "Tue", "Wed"]
+                .into_iter()
+                .zip(days)
+                .map(|(day, on)| Toggle::new(day).label(day).checked(on)),
+        )
+        .on_click(cx.listener(|view, values: &Vec<bool>, _, cx| {
+            set(&mut view.groups.days, values);
+            cx.notify();
+        }));
+    let disabled_group = ToggleGroup::new("disabled-group")
+        .segmented()
+        .disabled(true)
+        .children(side_toggles(["off-left", "off-center", "off-right"]));
+    rsx! {
+        <div class="flex flex-col items-start" gap_3>
+            {side_group}
+            {mark_group}
+            {day_group}
+            {disabled_group}
+        </div>
+    }
+}
+
+/// Takes the new values of a group, in the order of its toggles.
+fn set(values: &mut [bool; 3], new: &[bool]) {
+    for (value, new) in values.iter_mut().zip(new) {
+        *value = *new;
+    }
+}
+
 fn checkboxes(checks: Checks, cx: &mut Context<Gallery>) -> Div {
     let Checks {
         terms,
@@ -647,6 +735,7 @@ fn page(gallery: &Gallery, cx: &mut Context<Gallery>) -> Div {
         Page::Switch => section("Switch", switches(gallery.wifi, gallery.quiet, cx)),
         Page::Textarea => section("Textarea", textareas(&gallery.fields)),
         Page::Toggle => section("Toggle", toggles(gallery.toggles, cx)),
+        Page::ToggleGroup => section("ToggleGroup", toggle_groups(gallery.groups, cx)),
         Page::Tooltip => section("Tooltip", tooltips(cx)),
     };
     rsx! {

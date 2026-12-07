@@ -30,6 +30,10 @@ everything is under "Unreleased".
 
 ### Added
 
+- `ToggleGroup`, toggles that belong together, with `single` for one of many. `segmented`
+  draws them as the system's segmented control: macOS', the Windows Community Toolkit's
+  `Segmented` and libadwaita's `AdwToggleGroup`. As GPUI Kit's, `on_click` gives the new
+  value of every toggle.
 - `Toggle`, a button that stays pressed, with `Button`'s shape: while on, tinted with the
   accent on macOS, filled with it on Windows 11, and darker on GNOME. As GPUI Kit's, it
   takes `checked` and gives `on_click` the new value.

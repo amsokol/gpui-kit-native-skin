@@ -66,11 +66,13 @@ decides when to release.
 ## Controls
 
 - Behavior comes from `gpui::base` alone: clicks, focus, keyboard and accessibility.
-  Don't write it here, and don't wrap `gpui::component`'s styled controls. Two exceptions
-  (the owner, 2026-12-05): `gpui::base` has no menu, so `src/menu/commands.rs` has the
-  keys, highlight and closing of a menu of commands; and its textarea keeps Tab to
-  indent, so `src/input/field.rs` moves the focus out of a `Textarea` by the system's
-  keys.
+  Don't write it here, and don't wrap `gpui::component`'s styled controls. Three
+  exceptions, each the owner's: `gpui::base` has no menu, so `src/menu/commands.rs` has
+  the keys, highlight and closing of a menu of commands (2026-12-05); its textarea keeps
+  Tab to indent, so `src/input/field.rs` moves the focus out of a `Textarea` by the
+  system's keys (2026-12-05); and its toggle group is a container alone, so
+  `src/toggle_group/` works out the new values of a click, as GPUI Kit's group does
+  (2026-12-07).
 - Menus draw their panel and rows with `src/menu/`, the list of a select too.
 - `Input` and `Textarea` are one field, `src/input/field.rs`. A scrollbar takes its look
   from `src/scroll/`.

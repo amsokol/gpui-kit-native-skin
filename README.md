@@ -21,6 +21,7 @@ the system's own widgets.
 | `Switch` | [reference/switch.md](reference/switch.md) |
 | `Textarea` | [reference/textarea.md](reference/textarea.md), [its scrollbar](reference/scrollbar.md), [its menu](reference/menu.md) |
 | `Toggle` | [reference/toggle.md](reference/toggle.md) |
+| `ToggleGroup` | [reference/toggle-group.md](reference/toggle-group.md) |
 | `Tooltip` | [reference/tooltip.md](reference/tooltip.md) |
 
 Only Linux x86_64 has been looked at by hand. CI, which compiles and tests the library
@@ -231,6 +232,20 @@ Toggle::new("bold")
     .label("Bold")
     .checked(true)
     .on_click(|checked, _, _| {});
+```
+
+A toggle group takes toggles and gives back the new value of every one. `segmented` draws
+them as one control; `single` lets at most one be on:
+
+```rust
+use gpui_kit_native_skin::{Toggle, ToggleGroup};
+
+ToggleGroup::new("side")
+    .segmented()
+    .single()
+    .child(Toggle::new("left").label("Left").checked(true))
+    .child(Toggle::new("right").label("Right"))
+    .on_click(|values, _, _| {});
 ```
 
 A switch takes its value, and gives back the new one:

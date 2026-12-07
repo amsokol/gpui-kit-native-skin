@@ -26,16 +26,16 @@ type ClickHandler = Rc<dyn Fn(&bool, &mut Window, &mut App)>;
 /// [`Styled`] methods apply on top of the skin's look.
 #[derive(IntoElement)]
 pub struct Toggle {
-    id: ElementId,
-    label: Option<SharedString>,
-    icon: Option<IconName>,
-    checked: bool,
-    disabled: bool,
-    skin: Option<Skin>,
-    tooltip: Option<SharedString>,
-    accessibility_label: Option<SharedString>,
-    on_click: Option<ClickHandler>,
-    style: StyleRefinement,
+    pub(crate) id: ElementId,
+    pub(crate) label: Option<SharedString>,
+    pub(crate) icon: Option<IconName>,
+    pub(crate) checked: bool,
+    pub(crate) disabled: bool,
+    pub(crate) skin: Option<Skin>,
+    pub(crate) tooltip: Option<SharedString>,
+    pub(crate) accessibility_label: Option<SharedString>,
+    pub(crate) on_click: Option<ClickHandler>,
+    pub(crate) style: StyleRefinement,
 }
 
 impl Toggle {

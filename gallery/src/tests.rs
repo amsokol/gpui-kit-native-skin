@@ -57,6 +57,8 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
         (91., 86., 75.),
         // Toggles side by side.
         (34., 32., 24.),
+        // Four groups under one another.
+        (172., 164., 132.),
     ];
     for ((page, row), (adwaita, windows, mac)) in [
         (Page::Button, "row-Button"),
@@ -73,6 +75,7 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
         (Page::NumberInput, "row-NumberInput"),
         (Page::Textarea, "row-Textarea"),
         (Page::Toggle, "row-Toggle"),
+        (Page::ToggleGroup, "row-ToggleGroup"),
     ]
     .into_iter()
     .zip(controls)
