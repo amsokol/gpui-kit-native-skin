@@ -99,6 +99,9 @@ Not as in the source:
 
 - Up and Down stop at the first and the last item. Only GTK's source (above) says so;
   for macOS and Windows no source was found.
+- With no item current, Down chooses the first (`gpui::base`'s tree alone would choose
+  the second).
+- With no item current, the keyboard's ring is on the first item.
 - Tab reaches the sidebar and the next Tab leaves it; the arrows move within it.
 - Home, End, Page Up, Page Down and typing to find an item do nothing: `gpui::base::Tree`
   has none of them.

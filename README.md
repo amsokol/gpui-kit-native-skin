@@ -18,6 +18,7 @@ the system's own widgets.
 | `GroupBox`, `GroupRow` | [reference/group-box.md](reference/group-box.md) |
 | `Input` | [reference/input.md](reference/input.md), [its menu](reference/menu.md) |
 | `Link` | [reference/link.md](reference/link.md) |
+| `ListBox`, `ListRow` | [reference/list-box.md](reference/list-box.md) |
 | `MenuButton` | [reference/menu-button.md](reference/menu-button.md), [its menu](reference/menu.md) |
 | `NumberInput` | [reference/number-input.md](reference/number-input.md) |
 | `Popover` | [reference/popover.md](reference/popover.md) |
@@ -247,6 +248,23 @@ GroupBox::new("network")
             .child(Switch::new("wifi-switch").accessibility_label("Wi-Fi")),
     )
     .row(GroupRow::new("proxy", "Proxy").icon(IconName::Globe).on_click(|_, _, _| {}));
+```
+
+A `ListBox` is a list in a frame to choose one row of: a click or the arrows Up and Down
+choose. A `ListRow` has a value, a title, and a description and an icon if you give them.
+The list scrolls in the height you give it. Like a `Sidebar`, it holds no choice of its
+own: give it `selected` and take the new value in `on_change`.
+
+```rust
+use gpui::{Styled as _, px};
+use gpui_kit_native_skin::{ListBox, ListRow};
+
+ListBox::new("fruits")
+    .row(ListRow::new("apple", "Apple").description("Red"))
+    .row(ListRow::new("banana", "Banana").description("Yellow"))
+    .selected("apple")
+    .on_change(|_value, _window, _cx| {})
+    .h(px(240.));
 ```
 
 A field for several lines takes a `TextareaState`. It wraps the lines at the words, is as

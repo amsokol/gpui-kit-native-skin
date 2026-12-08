@@ -161,3 +161,22 @@ fn tab_reaches_the_sidebar_and_leaves_it_both_ways(cx: &mut TestAppContext) {
     press(cx, "up");
     assert_eq!(*changes.borrow(), [2, 3]);
 }
+
+#[gpui::test]
+fn with_nothing_chosen_down_takes_the_first_item(cx: &mut TestAppContext) {
+    let (view, cx, changes) = open_window(cx, Skin::Adwaita);
+    // No item has this value.
+    view.update(cx, |harness, cx| {
+        harness.selected = 0;
+        cx.notify();
+    });
+    draw(cx);
+    cx.update(Window::focus_next);
+    // A key that chooses nothing, so that the keyboard was the last input.
+    press(cx, "shift");
+    let ring = cx.debug_bounds(FOCUS_RING_SELECTOR).unwrap();
+    let first = cx.debug_bounds(item(0)).unwrap();
+    assert!(ring.contains(&first.center()));
+    press(cx, "down");
+    assert_eq!(*changes.borrow(), [1]);
+}

@@ -31,9 +31,9 @@ use gpui::*;
 use gpui_kit_native_skin::{
     AlertDialog, AppMenuBar, Breadcrumb, BreadcrumbItem, Button, Checkbox, Collapsible, Combobox,
     ComboboxMatching, ContextMenu, Dialog, DialogAction, DialogClose, GroupBox, GroupRow, Input,
-    Link, MenuButton, NumberInput, Popover, PopupMenu, PopupMenuItem, Progress, Radio, RadioGroup,
-    Select, Sidebar, Skin, Slider, Spinner, Switch, Tab, Tabs, Textarea, Toggle, ToggleGroup,
-    Tooltip, TooltipExt as _, set_skin, skin,
+    Link, ListBox, ListRow, MenuButton, NumberInput, Popover, PopupMenu, PopupMenuItem, Progress,
+    Radio, RadioGroup, Select, Sidebar, Skin, Slider, Spinner, Switch, Tab, Tabs, Textarea, Toggle,
+    ToggleGroup, Tooltip, TooltipExt as _, set_skin, skin,
 };
 use gpui_rsx::{rsx, rsx_listener};
 
@@ -71,7 +71,7 @@ actions!(
 /// The ways the View menu of the Menu page sorts by.
 const SORTS: [&str; 3] = ["Name", "Date", "Size"];
 
-const PAGES: [(Page, &str); 24] = [
+const PAGES: [(Page, &str); 25] = [
     (Page::Breadcrumb, "Breadcrumb"),
     (Page::Button, "Button"),
     (Page::Checkbox, "Checkbox"),
@@ -81,6 +81,7 @@ const PAGES: [(Page, &str); 24] = [
     (Page::GroupBox, "GroupBox"),
     (Page::Input, "Input"),
     (Page::Link, "Link"),
+    (Page::ListBox, "ListBox"),
     (Page::Menu, "Menu"),
     (Page::NumberInput, "NumberInput"),
     (Page::Popover, "Popover"),
@@ -281,6 +282,7 @@ enum Page {
     GroupBox,
     Input,
     Link,
+    ListBox,
     Menu,
     NumberInput,
     Popover,
@@ -305,6 +307,8 @@ struct Gallery {
     followed: usize,
     /// How often the rows of the `GroupBox` page that open something were pressed.
     opened: usize,
+    /// Which of [`PLACES`] the list of the `ListBox` page has chosen.
+    place: usize,
     fruit: Fruit,
     /// Which of [`COUNTRIES`] the Combobox page's select has.
     country: usize,
@@ -349,6 +353,7 @@ impl Gallery {
             clicks: 0,
             followed: 0,
             opened: 0,
+            place: 0,
             fruit: Fruit::Apple,
             country: 0,
             sample: Fruit::Apple,
@@ -927,6 +932,48 @@ fn tabs(selected: [usize; 2], checks: Checks, cx: &mut Context<Gallery>) -> Div 
     }
 }
 
+/// The rows of the `ListBox` page: a title and a description.
+const PLACES: [(&str, &str); 8] = [
+    ("Home", "Your own folder"),
+    ("Desktop", "What is on the screen"),
+    ("Documents", "Letters and reports"),
+    ("Downloads", "From the network"),
+    ("Music", "Songs and recordings"),
+    ("Pictures", "Photos and drawings"),
+    ("Videos", "Films and clips"),
+    ("Trash", "Deleted files"),
+];
+
+/// A list that scrolls, with an icon and a description in each row.
+fn list_boxes(place: usize, cx: &mut Context<Gallery>) -> Div {
+    let rows = PLACES
+        .iter()
+        .enumerate()
+        .map(|(index, &(title, description))| {
+            let icon = match index {
+                0 => IconName::Inbox,
+                7 => IconName::Delete,
+                _ => IconName::Folder,
+            };
+            ListRow::new(index, title)
+                .description(description)
+                .icon(icon)
+        });
+    let list = ListBox::new("places")
+        .accessibility_label("Places")
+        .rows(rows)
+        .selected(place)
+        .h(px(240.))
+        .on_change(chosen(cx, |view, place| view.place = place));
+    let name = PLACES.get(place).map_or("nothing", |&(title, _)| title);
+    rsx! {
+        <div class="flex flex-col w-full" gap_3 max_w={px(360.)}>
+            {list}
+            <Label(format!("Selected: {name}")) />
+        </div>
+    }
+}
+
 /// One that opens the browser, one that the application counts, a disabled one, and one
 /// beside text.
 fn links(followed: usize, cx: &mut Context<Gallery>) -> Div {
@@ -1393,6 +1440,7 @@ fn page(gallery: &Gallery, cx: &mut Context<Gallery>) -> Div {
         Page::GroupBox => section("GroupBox", group_boxes(gallery, cx)),
         Page::Input => section("Input", inputs(&gallery.fields)),
         Page::Link => section("Link", links(gallery.followed, cx)),
+        Page::ListBox => section("ListBox", list_boxes(gallery.place, cx)),
         Page::Menu => section("Menu", menus(gallery.menus, cx)),
         Page::NumberInput => section("NumberInput", number_inputs(&gallery.fields)),
         Page::Popover => section("Popover", popovers(gallery.wifi, gallery.fruit, cx)),

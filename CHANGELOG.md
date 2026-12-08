@@ -22,6 +22,9 @@ everything is under "Unreleased".
 
 ### Fixed
 
+- `Sidebar`: Down with no item current chose the second item, not the first.
+- `Sidebar`: with no item current, the keyboard's focus did not show; the first item has
+  the ring now.
 - `Select`: Tab and Shift+Tab from the open list went to the first and the last control of
   the window, not to the select's neighbors.
 - Windows' skin: the second border line of `Button` and `Select` goes while they are
@@ -30,6 +33,8 @@ everything is under "Unreleased".
 
 ### Added
 
+- `ListBox` and `ListRow`, a list in a frame to choose one row of: a table on macOS,
+  `WinUI`'s `ListView` on Windows and GTK's framed list on GNOME.
 - `GroupBox` and `GroupRow`, the groups of a settings window: macOS' grouped form, the
   settings cards of Windows 11 and GNOME's boxed list. A row can open something.
 - `Popover`, a panel with your content beside the `Button` or `Toggle` that opens it:

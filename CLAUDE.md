@@ -66,7 +66,7 @@ decides when to release.
 ## Controls
 
 - Behavior comes from `gpui::base` alone: clicks, focus, keyboard and accessibility.
-  Don't write it here, and don't wrap `gpui::component`'s styled controls. Five
+  Don't write it here, and don't wrap `gpui::component`'s styled controls. Six
   exceptions, each the owner's: `gpui::base` has no menu, so `src/menu/commands.rs` has
   the keys, highlight and closing of a menu of commands (2026-12-05) and of its
   submenus, `src/context_menu/` opens one by the system's presses and keys,
@@ -79,12 +79,14 @@ decides when to release.
   dialog and back as it closes (2026-12-07). Its combobox and select leave to the
   application how typed text picks options, so `src/menu/list.rs` matches it, and over a
   field `src/combobox/` opens the list on typing and lets Enter pass a closed one
-  (2026-12-07).
+  (2026-12-07). Its tree skips the first item when Down is pressed with nothing chosen,
+  so `src/chooser.rs` chooses it (2026-12-08).
 - `gpui::base`'s popover only slides its panel into the window, so `src/popover/place.rs`
   picks the other side when there is no room (2026-12-07).
 - Menus draw their panel and rows with `src/menu/`; the lists of options of `Select` and
   `Combobox` are `src/menu/list.rs`. A menu of commands is `src/menu/commands.rs` and
   `rows.rs`, for the field, the button, the area and the application's menu alike.
+- `Sidebar` and `ListBox` share their behavior, `gpui::base`'s tree, in `src/chooser.rs`.
 - `Input` and `Textarea` are one field, `src/input/field.rs`. A scrollbar takes its look
   from `src/scroll/`.
 - A look is data: a pure function of `Skin` and the application's colors
