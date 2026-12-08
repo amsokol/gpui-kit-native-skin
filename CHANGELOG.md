@@ -30,6 +30,8 @@ everything is under "Unreleased".
 
 ### Added
 
+- `GroupBox` and `GroupRow`, the groups of a settings window: macOS' grouped form, the
+  settings cards of Windows 11 and GNOME's boxed list. A row can open something.
 - `Popover`, a panel with your content beside the `Button` or `Toggle` that opens it:
   macOS', `WinUI`'s flyout and GTK's popover.
 - `AppMenuBar`, the menu of `cx.set_menus` in a window: a menu bar in Windows' skin, a

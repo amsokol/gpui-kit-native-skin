@@ -73,6 +73,8 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
         (34., 32., 24.),
         // Buttons with menus, the area with a menu, and a line of text.
         (174., 172., 164.),
+        // A group of four rows over one of a row and a slider.
+        (456., 522., 388.),
     ];
     for ((page, row), (adwaita, windows, mac)) in [
         (Page::Button, "row-Button"),
@@ -96,6 +98,7 @@ fn each_row_is_as_high_as_its_control(cx: &mut TestAppContext) {
         (Page::Dialog, "row-Dialog"),
         (Page::Combobox, "row-Combobox"),
         (Page::Menu, "row-Menu"),
+        (Page::GroupBox, "row-GroupBox"),
     ]
     .into_iter()
     .zip(controls)
@@ -147,7 +150,7 @@ fn a_click_in_the_sidebar_shows_that_controls_page(cx: &mut TestAppContext) {
     draw(cx);
     assert!(cx.debug_bounds("page-Button").is_some());
 
-    let select = cx.debug_bounds("native-skin-sidebar-item-13").unwrap();
+    let select = cx.debug_bounds("native-skin-sidebar-item-14").unwrap();
     cx.simulate_click(select.center(), Modifiers::default());
     draw(cx);
     gallery.read_with(cx, |gallery, _| assert_eq!(gallery.page, Page::Select));
@@ -162,7 +165,7 @@ fn the_file_menu_works_after_a_click_in_the_sidebar(cx: &mut TestAppContext) {
     let (gallery, cx) = cx.add_window_view(Gallery::new);
     cx.update(|window, _| window.activate_window());
     draw(cx);
-    let menu = cx.debug_bounds("native-skin-sidebar-item-8").unwrap();
+    let menu = cx.debug_bounds("native-skin-sidebar-item-9").unwrap();
     cx.simulate_click(menu.center(), Modifiers::default());
     draw(cx);
 

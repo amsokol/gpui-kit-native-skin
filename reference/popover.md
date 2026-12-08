@@ -24,8 +24,8 @@ of its shadow are those of a menu, in [select.md](select.md).
 | Part | macOS | Windows 11 | GNOME |
 |---|---|---|---|
 | Side | below (estimate: the application picks it) | above (`WinUI`'s default `Placement`, not checked in these files) | below |
-| Radius | 20, down to 10 on a short edge with the arrow (estimate) | 8 | 15 |
-| Padding | 16 (estimate) | 16, and 15 above, 17 below | 8 |
+| Radius | 20, down to 8 on a low or narrow panel with an arrow (estimate) | 8 | 15 |
+| Padding | 10 above and below, 14 at the sides (the owner's choice) | 16, and 15 above, 17 below | 8 |
 | Width | as the content | 96 to 456 | as the content |
 | Height | as the content | at least 40 | as the content |
 | Shadow | black 25% (dark 45%), 18 down, blur 46 (48) | an estimate, a menu's | libadwaita's three |

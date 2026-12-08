@@ -30,10 +30,10 @@ use gpui::prelude::*;
 use gpui::*;
 use gpui_kit_native_skin::{
     AlertDialog, AppMenuBar, Breadcrumb, BreadcrumbItem, Button, Checkbox, Collapsible, Combobox,
-    ComboboxMatching, ContextMenu, Dialog, DialogAction, DialogClose, Input, Link, MenuButton,
-    NumberInput, Popover, PopupMenu, PopupMenuItem, Progress, Radio, RadioGroup, Select, Sidebar,
-    Skin, Slider, Spinner, Switch, Tab, Tabs, Textarea, Toggle, ToggleGroup, Tooltip,
-    TooltipExt as _, set_skin, skin,
+    ComboboxMatching, ContextMenu, Dialog, DialogAction, DialogClose, GroupBox, GroupRow, Input,
+    Link, MenuButton, NumberInput, Popover, PopupMenu, PopupMenuItem, Progress, Radio, RadioGroup,
+    Select, Sidebar, Skin, Slider, Spinner, Switch, Tab, Tabs, Textarea, Toggle, ToggleGroup,
+    Tooltip, TooltipExt as _, set_skin, skin,
 };
 use gpui_rsx::{rsx, rsx_listener};
 
@@ -71,13 +71,14 @@ actions!(
 /// The ways the View menu of the Menu page sorts by.
 const SORTS: [&str; 3] = ["Name", "Date", "Size"];
 
-const PAGES: [(Page, &str); 23] = [
+const PAGES: [(Page, &str); 24] = [
     (Page::Breadcrumb, "Breadcrumb"),
     (Page::Button, "Button"),
     (Page::Checkbox, "Checkbox"),
     (Page::Collapsible, "Collapsible"),
     (Page::Combobox, "Combobox"),
     (Page::Dialog, "Dialog"),
+    (Page::GroupBox, "GroupBox"),
     (Page::Input, "Input"),
     (Page::Link, "Link"),
     (Page::Menu, "Menu"),
@@ -277,6 +278,7 @@ enum Page {
     Collapsible,
     Combobox,
     Dialog,
+    GroupBox,
     Input,
     Link,
     Menu,
@@ -301,6 +303,8 @@ struct Gallery {
     clicks: usize,
     /// How often the counting link of the Link page was followed.
     followed: usize,
+    /// How often the rows of the `GroupBox` page that open something were pressed.
+    opened: usize,
     fruit: Fruit,
     /// Which of [`COUNTRIES`] the Combobox page's select has.
     country: usize,
@@ -344,6 +348,7 @@ impl Gallery {
             page: Page::Button,
             clicks: 0,
             followed: 0,
+            opened: 0,
             fruit: Fruit::Apple,
             country: 0,
             sample: Fruit::Apple,
@@ -1245,6 +1250,72 @@ fn sliders(volume: f32, brightness: f32, cx: &mut Context<Gallery>) -> Div {
     }
 }
 
+/// A group with controls in its rows and rows that open something, and one with content
+/// that is not a row.
+fn group_boxes(gallery: &Gallery, cx: &mut Context<Gallery>) -> Div {
+    let view = cx.entity();
+    let open = move |_: &ClickEvent, _: &mut Window, cx: &mut App| {
+        view.update(cx, |view, cx| {
+            view.opened += 1;
+            cx.notify();
+        });
+    };
+    let network = GroupBox::new("network")
+        .title("Network")
+        .description("How this computer connects.")
+        .row(
+            GroupRow::new("group-wifi", "Wi-Fi")
+                .description("Home")
+                .child(
+                    Switch::new("group-wifi-switch")
+                        .accessibility_label("Wi-Fi")
+                        .checked(gallery.wifi)
+                        .on_change(chosen(cx, |view, wifi| view.wifi = wifi)),
+                ),
+        )
+        .row(
+            GroupRow::new("group-fruit", "Fruit").child(
+                Select::new("group-fruit-select")
+                    .accessibility_label("Fruit")
+                    .options(FRUITS)
+                    .selected(gallery.fruit)
+                    .on_change(chosen(cx, |view, fruit| view.fruit = fruit)),
+            ),
+        )
+        .row(
+            GroupRow::new("group-proxy", "Proxy")
+                .description(format!("Opened {} times", gallery.opened))
+                .icon(IconName::Globe)
+                .on_click(open.clone()),
+        )
+        .row(
+            GroupRow::new("group-vpn", "VPN")
+                .icon(IconName::Moon)
+                .disabled(true)
+                .on_click(open),
+        );
+    let sound = GroupBox::new("sound")
+        .title("Sound")
+        .row(
+            GroupRow::new("group-alerts", "Alerts")
+                .icon(IconName::Bell)
+                .child(Button::new("group-test").label("Test")),
+        )
+        .child(
+            Slider::new("group-volume")
+                .accessibility_label("Volume")
+                .value(gallery.volume)
+                .on_change(chosen(cx, |view, volume| view.volume = volume))
+                .w_full(),
+        );
+    rsx! {
+        <div class="flex flex-col w-full" gap_6 max_w={px(520.)}>
+            {network}
+            {sound}
+        </div>
+    }
+}
+
 fn progress_bars(done: f32, cx: &mut Context<Gallery>) -> Div {
     rsx! {
         <div class="flex flex-col items-start" gap_3>
@@ -1319,6 +1390,7 @@ fn page(gallery: &Gallery, cx: &mut Context<Gallery>) -> Div {
                 <Label(format!("Last answer: {}", gallery.answer)) />
             </div>
         },
+        Page::GroupBox => section("GroupBox", group_boxes(gallery, cx)),
         Page::Input => section("Input", inputs(&gallery.fields)),
         Page::Link => section("Link", links(gallery.followed, cx)),
         Page::Menu => section("Menu", menus(gallery.menus, cx)),

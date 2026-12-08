@@ -15,6 +15,7 @@ the system's own widgets.
 | `Combobox` | [reference/combobox.md](reference/combobox.md) |
 | `ContextMenu` | [reference/menu.md](reference/menu.md) |
 | `Dialog`, `AlertDialog` | [reference/dialog.md](reference/dialog.md) |
+| `GroupBox`, `GroupRow` | [reference/group-box.md](reference/group-box.md) |
 | `Input` | [reference/input.md](reference/input.md), [its menu](reference/menu.md) |
 | `Link` | [reference/link.md](reference/link.md) |
 | `MenuButton` | [reference/menu-button.md](reference/menu-button.md), [its menu](reference/menu.md) |
@@ -226,6 +227,26 @@ use gpui_kit_native_skin::{Button, Popover};
 Popover::new("details")
     .trigger(Button::new("details-button").label("Details"))
     .child(div().child("Edited today."));
+```
+
+A `GroupBox` holds the rows of a settings window: a form on macOS, cards on Windows and a
+boxed list on GNOME. A `GroupRow` has a title, a description and an icon if you give
+them, and your controls at its end. With `on_click` the whole row is a button, with a
+chevron. Give each control an accessibility label: the row can't name it.
+
+```rust
+use gpui::ParentElement as _;
+use gpui::component::IconName;
+use gpui_kit_native_skin::{GroupBox, GroupRow, Switch};
+
+GroupBox::new("network")
+    .title("Network")
+    .row(
+        GroupRow::new("wifi", "Wi-Fi")
+            .description("Home")
+            .child(Switch::new("wifi-switch").accessibility_label("Wi-Fi")),
+    )
+    .row(GroupRow::new("proxy", "Proxy").icon(IconName::Globe).on_click(|_, _, _| {}));
 ```
 
 A field for several lines takes a `TextareaState`. It wraps the lines at the words, is as

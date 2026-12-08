@@ -14,10 +14,10 @@
 //!
 //! The controls are drawn, not the system's own widgets: [`AlertDialog`],
 //! [`AppMenuBar`], [`Breadcrumb`], [`Button`], [`Checkbox`], [`Collapsible`], [`Combobox`],
-//! [`ContextMenu`], [`Dialog`], [`Input`], [`Link`], [`MenuButton`], [`NumberInput`],
-//! [`Popover`], [`Progress`], [`Radio`] in a [`RadioGroup`], [`Select`], [`Sidebar`], [`Slider`],
-//! [`Spinner`], [`Switch`], [`Tabs`], [`Textarea`], [`Toggle`], [`ToggleGroup`] and
-//! [`Tooltip`].
+//! [`ContextMenu`], [`Dialog`], [`GroupBox`] with its [`GroupRow`]s, [`Input`], [`Link`],
+//! [`MenuButton`], [`NumberInput`], [`Popover`], [`Progress`], [`Radio`] in a [`RadioGroup`],
+//! [`Select`], [`Sidebar`], [`Slider`], [`Spinner`], [`Switch`], [`Tabs`], [`Textarea`],
+//! [`Toggle`], [`ToggleGroup`] and [`Tooltip`].
 
 // A skin left out leaves behind the helpers, values, imports and parameters that it alone
 // used. The build with every skin, the default one, still reports them.
@@ -60,6 +60,7 @@ mod context_menu;
 mod dialog;
 mod draw;
 mod glass;
+mod group_box;
 mod input;
 mod link;
 mod look;
@@ -91,6 +92,7 @@ pub use collapsible::Collapsible;
 pub use combobox::{Combobox, ComboboxMatching};
 pub use context_menu::ContextMenu;
 pub use dialog::{AlertDialog, Dialog, DialogAction, DialogClose, DialogLabels, set_dialog_labels};
+pub use group_box::{GroupBox, GroupRow};
 pub use input::{Input, InputMenuLabels, set_input_menu_labels};
 pub use link::Link;
 pub use menu::items::{PopupMenu, PopupMenuItem};
