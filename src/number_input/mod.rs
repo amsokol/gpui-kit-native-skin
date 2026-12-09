@@ -6,7 +6,10 @@ pub(crate) mod look;
 mod tests;
 
 use gpui::base::input::InputState;
-use gpui::base::{Button as BaseButton, Decrement, Increment, NumberInput as BaseNumberInput};
+use gpui::base::{
+    Button as BaseButton, Decrement, Increment, NumberInput as BaseNumberInput, StepAction,
+    step_value,
+};
 use gpui::prelude::*;
 use gpui::{
     Action, AnyElement, App, Entity, Global, SharedString, StyleRefinement, Window, div, px, svg,
@@ -85,9 +88,13 @@ pub fn set_number_input_labels(cx: &mut App, labels: NumberInputLabels) {
 ///     })
 /// }
 ///
-/// // In `render`.
+/// // In `render`. `min` and `max` are for the buttons: those of Windows and GNOME are
+/// // disabled at the end of the range.
 /// fn field(state: &Entity<InputState>) -> NumberInput {
-///     NumberInput::new(state).accessibility_label("Copies")
+///     NumberInput::new(state)
+///         .min(0.)
+///         .max(10.)
+///         .accessibility_label("Copies")
 /// }
 /// ```
 ///
@@ -100,6 +107,8 @@ pub struct NumberInput {
     state: Entity<InputState>,
     disabled: bool,
     stepper: bool,
+    min: Option<f64>,
+    max: Option<f64>,
     skin: Option<Skin>,
     tooltip: Option<SharedString>,
     accessibility_label: Option<SharedString>,
@@ -114,6 +123,8 @@ impl NumberInput {
             state: state.clone(),
             disabled: false,
             stepper: true,
+            min: None,
+            max: None,
             skin: None,
             tooltip: None,
             accessibility_label: None,
@@ -133,6 +144,23 @@ impl NumberInput {
     #[must_use]
     pub fn stepper(mut self, stepper: bool) -> Self {
         self.stepper = stepper;
+        self
+    }
+
+    /// The least the value can be, as the state's `min`. Windows and GNOME disable the
+    /// button that takes a step away at it; the state does the clamping, this only tells
+    /// the buttons, as the state does not say.
+    #[must_use]
+    pub fn min(mut self, min: f64) -> Self {
+        self.min = Some(min);
+        self
+    }
+
+    /// The most the value can be, as the state's `max`. Windows and GNOME disable the
+    /// button that adds a step at it. See [`Self::min`].
+    #[must_use]
+    pub fn max(mut self, max: f64) -> Self {
+        self.max = Some(max);
         self
     }
 
@@ -164,6 +192,21 @@ impl Styled for NumberInput {
     }
 }
 
+impl NumberInput {
+    /// Whether a step by the button that adds, and by the one that takes away, would not
+    /// move the value: it is at the end of the range, which the buttons of some systems
+    /// show. The state's own check, [`step_value`], tells.
+    fn at_the_ends(&self, look: &StepperLook, cx: &App) -> [bool; 2] {
+        if !look.stops_at_bounds {
+            return [false; 2];
+        }
+        let value = self.state.read(cx).unmask_value();
+        // Any step above 0 gives the same answer.
+        let stuck = |action| step_value(&value, action, 1., self.min, self.max).is_none();
+        [stuck(StepAction::Increment), stuck(StepAction::Decrement)]
+    }
+}
+
 impl RenderOnce for NumberInput {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let skin = self.skin.unwrap_or_else(|| crate::skin(cx));
@@ -172,9 +215,10 @@ impl RenderOnce for NumberInput {
         look.text_size = text_size(skin, look.text_size, cx);
         look.padding_left = stepper.padding_left;
 
+        let ends = self.at_the_ends(&stepper, cx);
         let buttons = self
             .stepper
-            .then(|| buttons(&self.state, &stepper, &look, self.disabled, cx));
+            .then(|| buttons(&self.state, &stepper, &look, self.disabled, ends, cx));
         let (inside, beside) = match (stepper.arrangement, buttons) {
             (_, None) => (Vec::new(), None),
             (
@@ -249,6 +293,7 @@ fn buttons(
     stepper: &StepperLook,
     field: &InputLook,
     disabled: bool,
+    [up_ends, down_ends]: [bool; 2],
     cx: &App,
 ) -> [AnyElement; 2] {
     let labels = cx
@@ -258,7 +303,7 @@ fn buttons(
     let up = button(
         state,
         stepper,
-        disabled,
+        disabled || up_ends,
         Step {
             id: INCREMENT_SELECTOR,
             label: labels.increment,
@@ -269,7 +314,7 @@ fn buttons(
     let down = button(
         state,
         stepper,
-        disabled,
+        disabled || down_ends,
         Step {
             id: DECREMENT_SELECTOR,
             label: labels.decrement,
@@ -306,7 +351,7 @@ struct Step {
     action: fn() -> Box<dyn Action>,
 }
 
-/// One button, without its shape.
+/// One button, without its shape: `disabled` is that of the field, or of the end of the range.
 fn button(
     state: &Entity<InputState>,
     look: &StepperLook,

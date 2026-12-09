@@ -85,7 +85,7 @@ Not as in the source:
   keys move and check, skipping disabled buttons and going round: the behavior of
   `gpui::base::RadioGroup`, which follows the ARIA radio group pattern. Whether each
   system does the same was not checked.
-- `gpui::base::RadioGroup` of GPUI Kit 0.12.0 picks its tab stop during a frame and asks
+- `gpui::base::RadioGroup` of GPUI Kit 0.13.0 picks its tab stop during a frame and asks
   for the next one in a way that does nothing then. The library asks for it again, after
   the frame; without that Tab skips a group just shown.
 - Space checks the focused button. Enter does too, as GPUI clicks the focused element.

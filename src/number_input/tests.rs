@@ -16,26 +16,44 @@ struct Harness {
     state: Entity<InputState>,
     disabled: bool,
     stepper: bool,
+    /// Whether the field is told the state's range, for its buttons.
+    told: bool,
 }
 
 impl Render for Harness {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        div().size(px(300.)).child(
-            NumberInput::new(&self.state)
-                .disabled(self.disabled)
-                .stepper(self.stepper)
-                .w(px(200.)),
-        )
+        let field = NumberInput::new(&self.state)
+            .disabled(self.disabled)
+            .stepper(self.stepper)
+            .w(px(200.));
+        let field = if self.told {
+            field.min(0.).max(3.)
+        } else {
+            field
+        };
+        div().size(px(300.)).child(field)
     }
 }
 
-/// A window with a number from 0 to 3 that holds `value`.
+/// A window with a number from 0 to 3 that holds `value`, and a field told the range.
 fn open<'a>(
     cx: &'a mut TestAppContext,
     skin: Skin,
     value: &'static str,
     disabled: bool,
     stepper: bool,
+) -> (&'a mut VisualTestContext, Entity<InputState>) {
+    open_told(cx, skin, value, disabled, stepper, true)
+}
+
+/// As [`open`], with the field told the range or not.
+fn open_told<'a>(
+    cx: &'a mut TestAppContext,
+    skin: Skin,
+    value: &'static str,
+    disabled: bool,
+    stepper: bool,
+    told: bool,
 ) -> (&'a mut VisualTestContext, Entity<InputState>) {
     cx.update(|cx| {
         gpui::init(cx);
@@ -50,6 +68,7 @@ fn open<'a>(
         }),
         disabled,
         stepper,
+        told,
     });
     cx.update(|window, _| window.activate_window());
     draw(cx);
@@ -91,6 +110,74 @@ fn the_buttons_step_the_value_within_its_range(cx: &mut TestAppContext) {
             click(cx, DECREMENT_SELECTOR);
             assert_eq!(value(cx, &state), expected, "{skin:?}");
         }
+    }
+}
+
+/// Whether a press of the button reaches the field, which then has the focus: a button that
+/// is disabled takes no click.
+fn answers(cx: &mut VisualTestContext, state: &Entity<InputState>, selector: &'static str) -> bool {
+    cx.update(Window::blur);
+    click(cx, selector);
+    is_focused(cx, state)
+}
+
+#[gpui::test]
+fn windows_and_gnome_disable_the_button_at_the_end_of_the_range(cx: &mut TestAppContext) {
+    for skin in [Skin::Windows, Skin::Adwaita] {
+        let (cx, state) = open(cx, skin, "3", false, true);
+        assert!(!answers(cx, &state, INCREMENT_SELECTOR), "{skin:?} at max");
+        assert_eq!(value(cx, &state), "3", "{skin:?}");
+        assert!(
+            answers(cx, &state, DECREMENT_SELECTOR),
+            "{skin:?} below max"
+        );
+        assert_eq!(value(cx, &state), "2", "{skin:?}");
+
+        let (cx, state) = open(cx, skin, "0", false, true);
+        assert!(!answers(cx, &state, DECREMENT_SELECTOR), "{skin:?} at min");
+        assert!(
+            answers(cx, &state, INCREMENT_SELECTOR),
+            "{skin:?} above min"
+        );
+        assert_eq!(value(cx, &state), "1", "{skin:?}");
+
+        // Within the range both answer, and it is told by the value now shown.
+        let (cx, state) = open(cx, skin, "2", false, true);
+        assert!(answers(cx, &state, INCREMENT_SELECTOR), "{skin:?}");
+        assert!(
+            !answers(cx, &state, INCREMENT_SELECTOR),
+            "{skin:?} reached max"
+        );
+        assert!(answers(cx, &state, DECREMENT_SELECTOR), "{skin:?}");
+    }
+}
+
+#[gpui::test]
+fn the_mac_keeps_both_buttons_at_the_end_of_the_range(cx: &mut TestAppContext) {
+    let (cx, state) = open(cx, Skin::Mac, "3", false, true);
+    assert!(answers(cx, &state, INCREMENT_SELECTOR));
+    assert_eq!(value(cx, &state), "3");
+    let (cx, state) = open(cx, Skin::Mac, "0", false, true);
+    assert!(answers(cx, &state, DECREMENT_SELECTOR));
+}
+
+#[gpui::test]
+fn a_field_not_told_the_range_disables_nothing(cx: &mut TestAppContext) {
+    for skin in SKINS {
+        let (cx, state) = open_told(cx, skin, "3", false, true, false);
+        assert!(answers(cx, &state, INCREMENT_SELECTOR), "{skin:?}");
+        let (cx, state) = open_told(cx, skin, "0", false, true, false);
+        assert!(answers(cx, &state, DECREMENT_SELECTOR), "{skin:?}");
+    }
+}
+
+#[gpui::test]
+fn with_no_value_only_the_button_that_takes_away_waits_for_one(cx: &mut TestAppContext) {
+    for skin in [Skin::Windows, Skin::Adwaita] {
+        let (cx, state) = open(cx, skin, "", false, true);
+        assert!(!answers(cx, &state, DECREMENT_SELECTOR), "{skin:?}");
+        assert!(answers(cx, &state, INCREMENT_SELECTOR), "{skin:?}");
+        assert_eq!(value(cx, &state), "1", "{skin:?}");
     }
 }
 

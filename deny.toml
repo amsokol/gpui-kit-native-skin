@@ -66,3 +66,7 @@ allow-wildcard-paths = true
 unknown-registry = "deny"
 unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+# The gallery's allocator, mimalloc, from Microsoft's repository, which has its Rust crate in
+# `contrib/rust`: the owner asked for it rather than for a crate of someone else (2026-12-09).
+# The release tag is in gallery/Cargo.toml, and its commit in Cargo.lock.
+allow-git = ["https://github.com/microsoft/mimalloc"]

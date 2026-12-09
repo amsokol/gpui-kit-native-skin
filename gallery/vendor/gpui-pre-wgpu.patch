@@ -1,12 +1,12 @@
 --- a/src/cosmic_text_system.rs
 +++ b/src/cosmic_text_system.rs
 @@ -1,3 +1,6 @@
-+// Modified from gpui-pre-wgpu 0.3.15: a variable font is loaded, shaped, measured and drawn
++// Modified from gpui-pre-wgpu 0.3.16: a variable font is loaded, shaped, measured and drawn
 +// at the requested weight. The change is in vendor/gpui-pre-wgpu.patch.
 +
  use anyhow::{Context as _, Ok, Result};
- use collections::HashMap;
  use cosmic_text::{
+     Attrs, AttrsList, Ellipsize, Family, Font as CosmicTextFont,
 @@ -44,6 +47,7 @@
  struct LoadedFontKey {
      database_id: cosmic_text::fontdb::ID,
@@ -16,11 +16,11 @@
  
  struct CosmicTextSystemState {
 @@ -56,13 +60,17 @@
-     loaded_font_ids_by_key: HashMap<LoadedFontKey, FontId>,
+     loaded_font_ids_by_key: FxHashMap<LoadedFontKey, FontId>,
      /// Caches the `FontId`s associated with a specific family to avoid iterating the font database
      /// for every font face in a family.
--    font_ids_by_family_cache: HashMap<FontKey, SmallVec<[FontId; 4]>>,
-+    font_ids_by_family_cache: HashMap<(FontKey, Weight), SmallVec<[FontId; 4]>>,
+-    font_ids_by_family_cache: FxHashMap<FontKey, SmallVec<[FontId; 4]>>,
++    font_ids_by_family_cache: FxHashMap<(FontKey, Weight), SmallVec<[FontId; 4]>>,
      system_font_fallback: String,
      missing_glyph_sink: Option<Arc<dyn MissingGlyphSink>>,
  }
@@ -32,7 +32,7 @@
 +    /// Where `weight` is on a variable font's axes; empty for a static font.
 +    coords: Arc<[swash::NormalizedCoord]>,
      features: CosmicFontFeatures,
-     is_known_emoji_font: bool,
+     has_color_glyphs: bool,
      /// resolved at load time so `layout_line` shares one chain across faces.
 @@ -70,6 +78,24 @@
      user_fallback_chain: Arc<[(FontId, SharedString)]>,
@@ -164,7 +164,7 @@
 +                weight: instance_weight,
                  font,
                  features: cosmic_features.clone(),
-                 is_known_emoji_font: check_is_known_emoji_font(&postscript_name),
+                 has_color_glyphs: has_color_glyphs(self.font_system.db(), database_id),
 @@ -445,8 +479,27 @@
          Ok(loaded_font_ids)
      }
@@ -194,7 +194,7 @@
          Ok(Size {
              width: glyph_metrics.advance_width(glyph_id.0 as u16),
              height: glyph_metrics.advance_height(glyph_id.0 as u16),
-@@ -525,6 +578,7 @@
+@@ -529,6 +582,7 @@
          let mut scaler = self
              .swash_scale_context
              .builder(font_ref)
@@ -202,7 +202,7 @@
              .size(pixel_size * params.scale_factor)
              .hint(true)
              .build();
-@@ -563,17 +617,22 @@
+@@ -565,20 +619,27 @@
      /// `LoadedFont.features`, as it will have an arbitrarily chosen or empty value. The only
      /// current use of this field is for the *input* of `layout_line`, and so it's fine to use
      /// `font_id_for_cosmic_id` when computing the *output* of `layout_line`.
@@ -226,18 +226,14 @@
 -                .get_font(id, cosmic_text::Weight::NORMAL)
 +                .get_font(id, weight)
                  .context("failed to get fallback font from cosmic-text font system")?;
-             let face = self
-                 .font_system
-@@ -583,6 +642,8 @@
- 
              let font_id = FontId(self.loaded_fonts.len());
              self.loaded_fonts.push(LoadedFont {
 +                coords: variation_coords(&font, weight),
 +                weight,
                  font,
                  features: CosmicFontFeatures::new(),
-                 is_known_emoji_font: check_is_known_emoji_font(&face.post_script_name),
-@@ -792,7 +853,7 @@
+                 has_color_glyphs: has_color_glyphs(self.font_system.db(), id),
+@@ -781,7 +842,7 @@
              let mut font_id = FontId(glyph.metadata);
              let mut loaded_font = self.loaded_font(font_id);
              if loaded_font.font.id() != glyph.font_id {
@@ -246,7 +242,7 @@
                      std::result::Result::Ok(resolved_id) => {
                          font_id = resolved_id;
                          loaded_font = self.loaded_font(font_id);
-@@ -1026,7 +1087,8 @@
+@@ -1008,7 +1069,8 @@
              cosmic_text::Style::Italic | cosmic_text::Style::Oblique
          );
          let style_penalty: u32 = if is_italic == target_italic { 0 } else { 1000 };

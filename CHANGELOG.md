@@ -8,6 +8,13 @@ everything is under "Unreleased".
 
 ### Changed
 
+- The library needs GPUI Kit 0.13.0, in place of 0.12.0: an application that uses it
+  takes the same version. The gallery opens its window with the asynchronous
+  `open_window` of that version.
+- Gallery: its global allocator is Microsoft's mimalloc, from the release v3.7.2 of
+  `microsoft/mimalloc` (`contrib/rust`).
+- Gallery: on Linux the window has rounded corners, 15 px as GNOME's, in place of square
+  ones.
 - The Mac skin shows macOS 27, with the values of Apple's UI kit for it, in place of
   estimates of macOS 11 to 15. Controls are higher (a button 24 px, not 22 px), buttons,
   check boxes and radio buttons lose their borders and shadows, the thumbs of the switch
@@ -77,7 +84,8 @@ everything is under "Unreleased".
   takes `checked` and gives `on_click` the new value.
 - `NumberInput`, a field for a number: a stepper beside it on macOS, spin buttons in it on
   Windows 11 and GNOME, and none if asked. As GPUI Kit's, it takes an `InputState` with the
-  step and range; the buttons and Up and Down step the value.
+  step and range; the buttons and Up and Down step the value. Pass the range to the field
+  with `min` and `max` too: Windows' and GNOME's buttons are disabled at the end of it.
   `set_number_input_labels` names the buttons for a screen reader.
 - `Textarea`, a field for several lines: `Input`'s look, grown to the rows of the
   `TextareaState` that the application holds, with the same menu and a scrollbar drawn as

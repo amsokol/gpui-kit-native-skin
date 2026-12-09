@@ -1,6 +1,6 @@
 # gpui-kit-native-skin
 
-A library of controls for GPUI Kit 0.12.0 that look like those of macOS, Windows 11 and
+A library of controls for GPUI Kit 0.13.0 that look like those of macOS, Windows 11 and
 GNOME (Adwaita). Controls are added one at a time, as an application needs them.
 
 ## Commands
@@ -42,7 +42,7 @@ The library holds controls, nothing else.
 ## Patched dependency
 
 The gallery's, not the library's. `gallery/vendor/gpui-pre-wgpu/` is `gpui-pre-wgpu`
-0.3.15, GPUI's text system and renderer on Linux, with one fix. Unpatched, it draws
+0.3.16, GPUI's text system and renderer on Linux, with one fix. Unpatched, it draws
 every variable font at its default weight, so GNOME's UI font may have no bold.
 `gallery/tests/font_weights.rs` fails without the fix.
 
@@ -66,7 +66,7 @@ decides when to release.
 ## Controls
 
 - Behavior comes from `gpui::base` alone: clicks, focus, keyboard and accessibility.
-  Don't write it here, and don't wrap `gpui::component`'s styled controls. Six
+  Don't write it here, and don't wrap `gpui::component`'s styled controls. Seven
   exceptions, each the owner's: `gpui::base` has no menu, so `src/menu/commands.rs` has
   the keys, highlight and closing of a menu of commands (2026-12-05) and of its
   submenus, `src/context_menu/` opens one by the system's presses and keys,
@@ -80,7 +80,10 @@ decides when to release.
   application how typed text picks options, so `src/menu/list.rs` matches it, and over a
   field `src/combobox/` opens the list on typing and lets Enter pass a closed one
   (2026-12-07). Its tree skips the first item when Down is pressed with nothing chosen,
-  so `src/chooser.rs` chooses it (2026-12-08).
+  so `src/chooser.rs` chooses it (2026-12-08). Its number field disables only its own
+  buttons at the end of the range, and the library draws its own, so `src/number_input/`
+  disables them in Windows' and GNOME's skins, with the range that `NumberInput::min` and
+  `max` tell it and `gpui::base::step_value` to check (2026-12-09).
 - `gpui::base`'s popover only slides its panel into the window, so `src/popover/place.rs`
   picks the other side when there is no room (2026-12-07).
 - Menus draw their panel and rows with `src/menu/`; the lists of options of `Select` and
@@ -166,7 +169,7 @@ settings in
 
 For any GPUI work, use the skills in `.claude/skills/`: `gpui-kit` (setup, components,
 GPUI mechanics, Coding Guides) and `gpui-kit-design-guides` (read before changing UI).
-They are unmodified copies from the `v0.12.0` tag of
+They are unmodified copies from the `v0.13.0` tag of
 <https://github.com/longbridge/gpui-kit> (Apache-2.0). Don't edit them by hand.
 
 How they apply here:
@@ -218,3 +221,13 @@ must always come from the tag that matches the version in `Cargo.toml`, never fr
    If `$tmp/skills/` has other skills, or one of these two is gone, tell the owner.
 3. Update this file and `README.md`: the versions, the skills tag, and the notes.
 4. Run `mise run gate`, then the gallery. Review the `Cargo.lock` diff.
+
+**Other dependencies.** Look at what has passed the quarantine at each update of
+`gpui-kit` and after it.
+
+- The library's `Cargo.toml` (root) names no version but the `=X.Y.Z` of `gpui-kit`: what
+  it depends on besides moves in `Cargo.lock` (`cargo update -p <crate>`), not in the
+  manifest.
+- The gallery's `gallery/Cargo.toml` names its versions: change them there, then
+  `cargo update -p <crate>` for the lock. `ashpd` stays at the version GPUI uses.
+- Review the `Cargo.lock` diff after either.

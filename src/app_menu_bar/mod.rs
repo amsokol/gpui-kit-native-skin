@@ -297,7 +297,7 @@ fn lines(
 ) -> Rc<[Entry]> {
     let button = matches!(drawn(skin, palette(cx)), Drawn::Button(_));
     let mut can = |action: &dyn Action| {
-        window.is_action_available_in(action, owner) || cx.is_action_available(action)
+        window.is_action_available_in(action, owner, cx) || cx.is_action_available(action)
     };
     if button {
         entries::in_one(menus, &mut can)

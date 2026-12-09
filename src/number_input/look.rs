@@ -67,6 +67,9 @@ pub(crate) struct StepPaint {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct StepperLook {
     pub(crate) arrangement: Arrangement,
+    /// Whether a button is disabled while a step that way would not move the value, at the
+    /// end of the range.
+    pub(crate) stops_at_bounds: bool,
     /// From the field's edge to its text, in place of that of a field of text.
     pub(crate) padding_left: f32,
     pub(crate) width: f32,
@@ -113,6 +116,8 @@ fn mac(palette: Palette) -> StepperLook {
             line_width: 14.,
             line,
         },
+        // NSStepper has no source that says it does.
+        stops_at_bounds: false,
         padding_left: 6.,
         width: 20.,
         height: 12.,
@@ -166,6 +171,7 @@ fn windows(palette: Palette) -> StepperLook {
     let paint = |fill, glyph| StepPaint { fill, glyph };
     StepperLook {
         arrangement: Arrangement::Spinners { margin: 4. },
+        stops_at_bounds: true,
         padding_left: 11.,
         width: 32.,
         // The field's 32 px less the margins.
@@ -194,6 +200,7 @@ fn adwaita(palette: Palette) -> StepperLook {
         arrangement: Arrangement::Divided {
             line: text.opacity(0.1),
         },
+        stops_at_bounds: true,
         padding_left: 6.,
         // 22 px, the padding of an image button, 5 px each side, and the line.
         width: 33.,
@@ -253,6 +260,12 @@ mod tests {
             matches!(adwaita, Arrangement::Divided { .. }),
             "{adwaita:?}"
         );
+    }
+
+    #[test]
+    fn only_the_mac_keeps_its_buttons_at_the_end_of_the_range() {
+        let ends = SKINS.map(|skin| stepper_look(skin, palette(false)).stops_at_bounds);
+        assert_eq!(ends, [false, true, true]);
     }
 
     #[test]

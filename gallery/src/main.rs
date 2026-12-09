@@ -36,6 +36,11 @@ use gpui_kit_native_skin::{
     ToggleGroup, Tooltip, TooltipExt as _, set_skin, skin,
 };
 use gpui_rsx::{rsx, rsx_listener};
+use mimalloc::MiMalloc;
+
+/// Microsoft's mimalloc, for the whole application.
+#[global_allocator]
+static ALLOCATOR: MiMalloc = MiMalloc;
 
 /// Room for the controls of every skin, the tallest being 34 px.
 const TITLE_BAR_HEIGHT: f32 = 48.;
@@ -46,6 +51,10 @@ const APPEARANCE_WAIT: Duration = Duration::from_millis(100);
 const APPEARANCE_POLL: Duration = Duration::from_millis(5);
 
 const SIDEBAR_WIDTH: f32 = 200.;
+
+/// The corner radius of the window where it draws its own frame (on Linux): that of
+/// GNOME's, libadwaita's `--window-radius` of 15 px. Elsewhere the system draws the corners.
+const WINDOW_RADIUS: Pixels = px(15.);
 
 /// The path of the Breadcrumb page, from its root.
 const FOLDERS: [&str; 3] = ["Home", "Documents", "Reports"];
@@ -423,7 +432,10 @@ fn app_menus(mode: ThemeMode) -> [Menu; 3] {
 fn apply_theme(mode: ThemeMode, window: Option<&mut Window>, cx: &mut App) {
     Theme::change(mode, window, cx);
     let family = system_font::family(cx);
-    Theme::update(cx, |theme| theme.font_family = family);
+    Theme::update(cx, |theme| {
+        theme.font_family = family;
+        theme.window_radius = WINDOW_RADIUS;
+    });
     if let Some(accent) = accent::current(cx) {
         Theme::update(cx, |theme| {
             theme.primary = accent.color();
@@ -448,21 +460,23 @@ async fn system_mode(cx: &mut AsyncApp) -> ThemeMode {
     read(cx)
 }
 
-fn open_gallery(mode: ThemeMode, cx: &mut App) {
+/// Opens the window. The task is the opening: dropping it before it finishes cancels it.
+fn open_gallery(mode: ThemeMode, cx: &mut App) -> Task<Result<(), String>> {
     let options = WindowOptions {
         titlebar: Some(TitleBar::title_bar_options()),
         window_decorations: Some(WindowDecorations::Client),
         ..TitleBar::window_options()
     };
-    let opened = gpui::open_window(options, cx, |window, cx| {
+    let opened = gpui::open_window(options, cx, move |window, cx| {
         apply_theme(mode, Some(window), cx);
         cx.new(|cx| Gallery::new(window, cx))
     });
-    if let Err(error) = opened {
-        eprintln!("failed to open window: {error:?}");
-        std::process::exit(1);
-    }
-    cx.activate(true);
+    cx.spawn(async move |_| {
+        opened
+            .await
+            .map(|_| ())
+            .map_err(|error| format!("{error:?}"))
+    })
 }
 
 /// The title, and the choice of what the page shows.
@@ -588,8 +602,10 @@ fn number_inputs(fields: &Fields) -> Div {
     let width = px(140.);
     rsx! {
         <div class="flex flex-wrap items-center" gap_3>
-            {NumberInput::new(&fields.count).accessibility_label("Count").w(width)}
-            {NumberInput::new(&fields.ratio).accessibility_label("Ratio").w(width)}
+            {NumberInput::new(&fields.count).min(0.).max(10.)
+                .accessibility_label("Count").w(width)}
+            {NumberInput::new(&fields.ratio).min(0.).max(1.)
+                .accessibility_label("Ratio").w(width)}
             {NumberInput::new(&fields.typed).accessibility_label("Year").stepper(false).w(width)}
             {NumberInput::new(&fields.fixed).accessibility_label("Disabled").disabled(true).w(width)}
         </div>
@@ -1530,11 +1546,16 @@ fn main() {
             cx.spawn(async move |cx| {
                 let mode = system_mode(cx).await;
                 let font = system_font::read(cx).await;
-                cx.update(|cx| {
+                let opened = cx.update(|cx| {
                     system_font::set(cx, &font);
-                    open_gallery(mode, cx);
                     system_font::watch(cx, reapply_theme);
+                    open_gallery(mode, cx)
                 });
+                if let Err(error) = opened.await {
+                    eprintln!("failed to open window: {error}");
+                    std::process::exit(1);
+                }
+                cx.update(|cx| cx.activate(true));
             })
             .detach();
         });

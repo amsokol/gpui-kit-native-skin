@@ -1,6 +1,6 @@
 # gpui-kit-native-skin
 
-Controls for [GPUI Kit](https://gpui-kit.com) 0.12.0 that look like those of macOS,
+Controls for [GPUI Kit](https://gpui-kit.com) 0.13.0 that look like those of macOS,
 Windows 11 and GNOME (Adwaita). The unstyled controls of `gpui::base` do the behavior
 (clicks, focus, keyboard, accessibility); this library draws them. They are drawn, not
 the system's own widgets.
@@ -67,7 +67,7 @@ At least one feature is needed.
 ```toml
 [dependencies]
 # The library expects GPUI Kit under this name, at the same version.
-gpui = { package = "gpui-kit", version = "=0.12.0" }
+gpui = { package = "gpui-kit", version = "=0.13.0" }
 gpui-kit-native-skin = { git = "https://github.com/amsokol/gpui-kit-native-skin", rev = "…" }
 ```
 
@@ -83,7 +83,7 @@ window: the controls take what the application's window gives them.
 | Font family | the text around the control | [gallery/src/system_font.rs](gallery/src/system_font.rs) |
 | GNOME's text size | `set_adwaita_text_size` | the same file |
 
-A control that is bold in its system asks for a bold font. On Linux, GPUI 0.12.0 draws
+A control that is bold in its system asks for a bold font. On Linux, GPUI 0.13.0 draws
 variable fonts without bold. The library does not patch that; an application may, as
 the gallery does with `gallery/vendor/gpui-pre-wgpu.patch`.
 
@@ -139,7 +139,9 @@ Input::new(&name).aria_label("Name");
 ```
 
 A number field takes the same `InputState`, which has its step and range. The buttons,
-and the Up and Down keys, step by 1 unless the state says otherwise.
+and the Up and Down keys, step by 1 unless the state says otherwise. The state does not
+tell its range to the field, so pass `min` and `max` to it too: in Windows' skin and in
+GNOME's the button that cannot move the value is disabled at the end of the range.
 `set_number_input_labels` names the buttons for a screen reader in other text than
 English.
 
@@ -147,7 +149,10 @@ English.
 use gpui_kit_native_skin::NumberInput;
 
 let count = cx.new(|cx| InputState::new(window, cx).default_value("1").min(0.).max(10.));
-NumberInput::new(&count).accessibility_label("Count");
+NumberInput::new(&count)
+    .min(0.)
+    .max(10.)
+    .accessibility_label("Count");
 ```
 
 A combo box takes it too: the value is the field's text, which need not be an option.

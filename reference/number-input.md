@@ -40,6 +40,10 @@ Sources:
 
 - [Microsoft Learn: Number box](https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/number-box):
   pictures and use.
+- [`NumberBox.cpp`](https://github.com/microsoft/microsoft-ui-xaml/blob/main/controls/dev/NumberBox/NumberBox.cpp),
+  `UpdateSpinButtonEnabled`: the buttons are enabled while the value is below the maximum
+  and above the minimum, and both while wrapping is on (or when invalid values are kept);
+  and both disabled when it is not a number.
 - [`NumberBox.xaml`](https://github.com/microsoft/microsoft-ui-xaml/blob/winui3/release/2.7.0/src/controls/dev/NumberBox/NumberBox.xaml):
   the inline spin buttons, their size and margins.
 - [`TextBox_themeresources.xaml`](https://github.com/microsoft/microsoft-ui-xaml/blob/winui3/release/2.7.0/src/controls/dev/CommonStyles/TextBox_themeresources.xaml)
@@ -74,6 +78,9 @@ Sources:
 - [`_buttons.scss`](https://github.com/GNOME/libadwaita/blob/1.10.0/src/stylesheet/widgets/_buttons.scss)
   and [`_colors.scss`](https://github.com/GNOME/libadwaita/blob/1.10.0/src/stylesheet/_colors.scss):
   the padding of a button with an icon, and the fills under the pointer.
+- [`gtkspinbutton.c`](https://gitlab.gnome.org/GNOME/gtk/-/blob/main/gtk/gtkspinbutton.c),
+  `update_buttons_sensitivity`: a button is insensitive at its end of the range, unless
+  the spin button wraps.
 
 | Part | Value |
 |---|---|
@@ -94,10 +101,15 @@ Not as in the source:
   `min` and `max` bound it, and a screen reader meets a spin button with its number.
 - The value is clamped to its range when it is stepped and when the field loses focus.
 - The buttons take no focus: the field keeps it, and gets it when one is pressed.
+- At the end of the range the button that cannot move the value is disabled, in the skins
+  of Windows and GNOME: the one that adds at the `max`, the one that takes away at the
+  `min`. Not on the Mac: no source says that `NSStepper` does. GPUI Kit's own buttons do
+  this since 0.13, but the library draws its own, and the state keeps its `min` and
+  `max` to itself, so the field is told them with `min` and `max`, as well as the state.
+  The check is GPUI Kit's `step_value`, so an empty field has its button that takes away
+  disabled and the one that adds enabled, as in GPUI Kit's; `NumberBox` disables both.
 
 Not as in the systems, as GPUI Kit's control has none of these:
 
 - Holding a button steps once, not again and again.
 - The wheel and Page Up and Page Down step nothing.
-- A button at the end of the range looks and answers as the others, though it changes
-  nothing.

@@ -316,6 +316,17 @@ fn the_theme_takes_the_systems_accent_in_both_modes(cx: &mut TestAppContext) {
     });
 }
 
+#[gpui::test]
+fn the_window_has_the_corners_of_gnome_in_both_modes(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        gpui::init(cx);
+        for mode in [ThemeMode::Dark, ThemeMode::Light] {
+            apply_theme(mode, None, cx);
+            assert_eq!(cx.theme().window_radius, px(15.), "{mode:?}");
+        }
+    });
+}
+
 #[test]
 fn text_on_the_accent_stays_readable() {
     assert_eq!(Accent([0xE9, 0x54, 0x20]).foreground(), gpui::white());
