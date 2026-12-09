@@ -499,7 +499,7 @@ fn title_bar(cx: &App) -> impl IntoElement {
                         options={[
                             (Skin::Mac, "macOS"),
                             (Skin::Windows, "Windows 11"),
-                            (Skin::Adwaita, "GNOME"),
+                            (Skin::Adwaita, "Adwaita"),
                         ]}
                         selected={skin(cx)}
                         on_change={|chosen: &Skin, _, cx| set_skin(cx, *chosen)} />

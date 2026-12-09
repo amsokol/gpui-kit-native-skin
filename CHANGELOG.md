@@ -13,6 +13,8 @@ everything is under "Unreleased".
   `open_window` of that version.
 - Gallery: its global allocator is Microsoft's mimalloc, from the release v3.7.2 of
   `microsoft/mimalloc` (`contrib/rust`).
+- Gallery: the platform selector names the third skin "Adwaita", in place of "GNOME": it
+  is a look, which other desktops may use.
 - Gallery: on Linux the window has rounded corners, 15 px as GNOME's, in place of square
   ones.
 - The Mac skin shows macOS 27, with the values of Apple's UI kit for it, in place of
